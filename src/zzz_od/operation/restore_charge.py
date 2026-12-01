@@ -127,7 +127,7 @@ class RestoreCharge(ZOperation):
         if exchange_amount is None:
             return self.round_retry('未识别到兑换数量', wait=0.5)
 
-        log.info(f'{source} 兑换数量 {exchange_amount}')
+        log.info(f'{source} exchange amount {exchange_amount}')
         if exchange_amount > current_amount:
             return self.round_retry('兑换数量大于当前数量', wait=0.5)
 
@@ -189,7 +189,7 @@ def __debug_charge():
     part = cv2_utils.crop_image_only(screen, amount_area.rect)
     ocr_result = ctx.ocr.run_ocr_single_line(part)
     current_amount = str_utils.get_positive_digits(ocr_result, 0)
-    print(f'当前数量识别结果: {current_amount}')
+    print(f'Current amount recognition result: {current_amount}')
     cv2_utils.show_image(part, wait=0)
     print(ocr_result)
 

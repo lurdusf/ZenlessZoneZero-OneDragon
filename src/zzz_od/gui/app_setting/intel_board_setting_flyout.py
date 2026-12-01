@@ -36,7 +36,7 @@ class IntelBoardSettingFlyout(AppSettingFlyout):
         layout.addWidget(self.auto_battle_opt)
 
         self.exp_grind_switch = SwitchSettingCard(
-            icon='', title='刷满经验',
+            icon='', title='Max Out EXP',
             margins=self.card_margins,
         )
         layout.addWidget(self.exp_grind_switch)

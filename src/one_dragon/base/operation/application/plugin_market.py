@@ -227,7 +227,7 @@ class PluginMarketService:
         try:
             payload = self._download()
         except Exception as exc:  # noqa: BLE001 - 网络异常统一降级
-            log.error(f'拉取插件市场数据失败: {exc}')
+            log.error(f'Failed to fetch Plugin Market data: {exc}')
             cached = self._read_cache()
             if cached is not None:
                 return MarketSnapshot(plugins=cached.plugins, fetched_at=cached.fetched_at, from_cache=True)
@@ -241,7 +241,7 @@ class PluginMarketService:
     def _download(self) -> list[MarketPlugin]:
         urls = dict(self._env_config.repo_config.plugin_market_urls)
         if not urls:
-            raise RuntimeError('插件市场索引地址未配置，请检查 config/repository.yml')
+            raise RuntimeError('Plugin Market index URL is not configured, please check config/repository.yml')
         settings = self._env_config.get_resource_download_settings()
         temp_root = Path(os_utils.get_path_under_work_dir('config', 'temp'))
         temp_root.mkdir(parents=True, exist_ok=True)
@@ -265,13 +265,13 @@ class PluginMarketService:
                 fallback_on_slow=settings.fallback_on_slow,
             )
             if not ok or not target.exists():
-                raise RuntimeError('插件市场数据下载失败')
+                raise RuntimeError('Failed to download Plugin Market data')
             payload = json.loads(target.read_text(encoding='utf-8'))
         finally:
             # 原始索引解析完就删：留下的只有解析后的快照缓存一份
             shutil.rmtree(work_dir, ignore_errors=True)
         if not isinstance(payload, dict | list):
-            raise RuntimeError('插件市场数据格式异常')
+            raise RuntimeError('Plugin Market data has an invalid format')
         return parse_market_payload(payload)
 
     def _read_cache(self) -> MarketSnapshot | None:
@@ -289,7 +289,7 @@ class PluginMarketService:
                 from_cache=True,
             )
         except Exception as exc:  # noqa: BLE001 - 缓存损坏时按无缓存处理
-            log.warning(f'读取插件市场缓存失败: {exc}')
+            log.warning(f'Failed to read Plugin Market cache: {exc}')
             return None
 
     def _write_cache(self, snapshot: MarketSnapshot) -> None:
@@ -319,7 +319,7 @@ class PluginMarketService:
                 encoding='utf-8',
             )
         except Exception as exc:  # noqa: BLE001 - 缓存写入失败不影响主流程
-            log.warning(f'写入插件市场缓存失败: {exc}')
+            log.warning(f'Failed to write Plugin Market cache: {exc}')
 
 
 def _release_to_raw(release: MarketRelease | None) -> dict | None:

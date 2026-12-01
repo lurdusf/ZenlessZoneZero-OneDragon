@@ -258,5 +258,5 @@ class NotoriousHuntConfig(ApplicationConfig):
         """
         mission_types = [m.value for m in ctx.compendium_service.get_notorious_hunt_plan_mission_type_list(item.category_name)]
         if item.mission_type_name not in mission_types:
-            return f'mission_type {item.mission_type_name} 不合法(合法: {mission_types})'
+            return f'mission_type {item.mission_type_name} is invalid (valid: {mission_types})'
         return None

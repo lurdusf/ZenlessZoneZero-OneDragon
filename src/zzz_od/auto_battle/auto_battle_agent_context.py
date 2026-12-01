@@ -109,7 +109,7 @@ class TeamInfo:
                 if same_as_confirmed:
                     # 名单跟已确认的一致 说明认准了 直接退出全量
                     self.should_check_all_agents = False
-                    log.debug("停止识别新角色")
+                    log.debug("Stopped recognizing new characters")
             else:
                 if not same_as_confirmed:
                     if self.agent_list_diff_since == 0:
@@ -121,7 +121,7 @@ class TeamInfo:
                             self.should_check_all_agents = True
                             self.agent_list_diff_since = 0
                             self.agent_count_max = 0
-                            log.warning('代理人名单持续 %.1f 秒对不上，下一次识别重新全量识别所有角色', diff_seconds)
+                            log.warning('Agent list mismatched for %.1f seconds, next recognition will fully re-detect all characters', diff_seconds)
                 else:
                     self.agent_list_diff_since = 0
 
@@ -407,7 +407,7 @@ class AutoBattleAgentContext:
 
             self.ctx.auto_battle_context.state_record_service.batch_update_states(update_state_record_list)
         except Exception:
-            log.error('识别画面角色失败', exc_info=True)
+            log.error('Failed to recognize characters on screen', exc_info=True)
         finally:
             self._check_agent_lock.release()
 
@@ -423,7 +423,7 @@ class AutoBattleAgentContext:
             if agent is not None:
                 return False
 
-        log.debug('当前识别不到任何角色，下一次截图强制重新识别所有角色')
+        log.debug('No characters currently recognized, next screenshot will force re-detection of all characters')
         return True
 
     def _check_agent_in_parallel(self, screen: MatLike) -> list[tuple[Agent, str | None]]:
@@ -469,7 +469,7 @@ class AutoBattleAgentContext:
                 result_agent, result_template_id = future.result()
                 result_agent_list.append((result_agent, result_template_id))
             except Exception:
-                log.error('识别角色头像失败', exc_info=True)
+                log.error('Failed to recognize character avatars', exc_info=True)
                 result_agent_list.append((None, None))
 
         if result_agent_list[1][0] is not None and result_agent_list[2][0] is not None:  # 3人
@@ -562,7 +562,7 @@ class AutoBattleAgentContext:
                 if record is not None:
                     result_list.append(record)
             except Exception:
-                log.error('识别角色状态失败', exc_info=True)
+                log.error('Failed to recognize character state', exc_info=True)
 
         return result_list
 
@@ -930,7 +930,7 @@ class AutoBattleAgentContext:
                     self.ctx.auto_battle_context.auto_op.is_running):
                     # 前台角色终结技可用，且配置已开启，且自动战斗正在运行
                     if update_time - self._last_ultimate_time > 2.0:  # 冷却时间2秒，防止重复释放
-                        log.info(f'检测到前台角色 {agent.agent_name} 终结技可用，增加状态[自定义-终结技被强制释放]')
+                        log.info(f'Detected foreground character {agent.agent_name} Ultimate available, adding state [Custom-Ultimate Force-Released]')
                         state_records.append(StateRecord('自定义-终结技被强制释放', update_time, is_clear=False))
                         self._last_ultimate_time = update_time
 

@@ -34,7 +34,7 @@ class AdapterInitMixin:
                 value = self._get_adapter_value(adapter)
                 self._schedule_value_apply(value, current_generation)
             except Exception:
-                log.error("加载配置项失败", exc_info=True)
+                log.error("Failed to load config item", exc_info=True)
 
         QTimer.singleShot(0, load_value)
 
@@ -61,7 +61,7 @@ class AdapterInitMixin:
             return
 
         raise NotImplementedError(
-            "使用 AdapterInitMixin 的类必须实现 setValue 或 set_value 方法，或重写 _set_value_from_adapter 方法。"
+            "Classes using AdapterInitMixin must implement setValue or set_value, or override _set_value_from_adapter."
         )
 
     def _on_adapter_value_applied(self, value: Any) -> None:

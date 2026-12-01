@@ -39,26 +39,26 @@ class DevtoolsScreenshotHelperInterface(AppRunInterface):
     def get_widget_at_top(self) -> QWidget:
         top_widget = Column()
 
-        self.frequency_opt = DoubleSpinBoxSettingCard(icon=FluentIcon.GAME, title='截图间隔(秒)')
+        self.frequency_opt = DoubleSpinBoxSettingCard(icon=FluentIcon.GAME, title='Screenshot Interval (s)')
         top_widget.add_widget(self.frequency_opt)
 
-        self.length_opt = DoubleSpinBoxSettingCard(icon=FluentIcon.GAME, title='持续时间(秒)')
+        self.length_opt = DoubleSpinBoxSettingCard(icon=FluentIcon.GAME, title='Duration (s)')
         top_widget.add_widget(self.length_opt)
 
-        self.key_save_opt = KeySettingCard(icon=FluentIcon.GAME, title='保存截图按键',
-                                           content='按下后，保存 持续时间(秒) 内的截图，用于捕捉漏判')
+        self.key_save_opt = KeySettingCard(icon=FluentIcon.GAME, title='Save Screenshot Key',
+                                           content='When pressed, saves the screenshots within Duration (s), to capture missed detections')
         top_widget.add_widget(self.key_save_opt)
 
-        self.dodge_detect_opt = SwitchSettingCard(icon=FluentIcon.GAME, title='闪避检测',
-                                                  content='脚本识别黄光红光时，自动截图，用于捕捉误判')
+        self.dodge_detect_opt = SwitchSettingCard(icon=FluentIcon.GAME, title='Dodge Detection',
+                                                  content='Screenshot yellow/red flash detections to find false positives')
         top_widget.add_widget(self.dodge_detect_opt)
 
-        self.screenshot_before_key_opt = SwitchSettingCard(icon=FluentIcon.GAME, title='按键前截图',
-                                                          content='开启时截图按键之前的画面，关闭时截图按键之后的画面')
+        self.screenshot_before_key_opt = SwitchSettingCard(icon=FluentIcon.GAME, title='Screenshot Before Key',
+                                                          content='When on, captures the screen before the key press; when off, after the key press')
         top_widget.add_widget(self.screenshot_before_key_opt)
 
-        self.mini_map_angle_detect_opt = SwitchSettingCard(icon=FluentIcon.GAME, title='小地图朝向检测',
-                                                           content='无法计算朝向时截图')
+        self.mini_map_angle_detect_opt = SwitchSettingCard(icon=FluentIcon.GAME, title='Minimap Direction Detection',
+                                                           content="Take a screenshot when the direction can't be calculated")
         top_widget.add_widget(self.mini_map_angle_detect_opt)
 
         return top_widget

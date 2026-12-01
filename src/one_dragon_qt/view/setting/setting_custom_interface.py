@@ -51,8 +51,8 @@ class SettingCustomInterface(VerticalScrollInterface):
         content_widget = Column(self)
 
         self.help_opt = HelpCard(
-            title='设置说明',
-            content='语言、主题和背景调整后，部分效果可能需要重启后生效',
+            title='About These Settings',
+            content='Some language, theme and background changes may require a restart to take effect',
         )
         content_widget.add_widget(self.help_opt)
         content_widget.add_widget(self._init_basic_group())
@@ -64,14 +64,14 @@ class SettingCustomInterface(VerticalScrollInterface):
         basic_group = SettingCardGroup(gt('外观'))
 
         self.ui_language_opt = ComboBoxSettingCard(
-            icon=FluentIcon.LANGUAGE, title='界面语言',
+            icon=FluentIcon.LANGUAGE, title='UI Language',
             options_enum=UILanguageEnum
         )
         self.ui_language_opt.value_changed.connect(self._on_ui_language_changed)
         basic_group.addSettingCard(self.ui_language_opt)
 
         self.theme_opt = ComboBoxSettingCard(
-            icon=FluentIcon.CONSTRACT, title='界面主题',
+            icon=FluentIcon.CONSTRACT, title='UI Theme',
             options_enum=ThemeEnum
         )
         self.theme_opt.value_changed.connect(self._on_theme_changed)
@@ -84,8 +84,8 @@ class SettingCustomInterface(VerticalScrollInterface):
         # 主题色模式（密码保护）
         self.theme_color_mode_opt = PasswordSwitchSettingCard(
             icon=FluentIcon.PALETTE,
-            title='自定义主题色',
-            content='开启后可自定义主题色',
+            title='Custom Theme Color',
+            content='Enable to customize the theme color',
             extra_btn=self.custom_theme_color_btn,
             password_hint='使用此功能需要密码哦~',
             password_hash='b0cd76b7d7829362d581b739c0b295abf53182792609078bb17a9dd917ffba7c',
@@ -99,8 +99,8 @@ class SettingCustomInterface(VerticalScrollInterface):
 
         self.background_type_opt = ComboBoxSettingCard(
             icon=FluentIcon.BACKGROUND_FILL,
-            title='主页背景类型',
-            content='选择主页显示的背景',
+            title='Home Background Type',
+            content='Choose the background shown on the home page',
             options_enum=BackgroundTypeEnum
         )
         self.background_type_opt.value_changed.connect(self._on_background_type_changed)
@@ -110,7 +110,7 @@ class SettingCustomInterface(VerticalScrollInterface):
         self.banner_select_btn.clicked.connect(self._on_banner_select_clicked)
         self.custom_banner_opt = PasswordSwitchSettingCard(
             icon=FluentIcon.PHOTO,
-            title='自定义主页背景',
+            title='Custom Home Background',
             extra_btn=self.banner_select_btn,
             password_hint='使用此功能需要密码哦~',
             password_hash='d678f04ece93caaa4d030696429101725cbf31657dd9ded4fdc3b71b3ee05c54',

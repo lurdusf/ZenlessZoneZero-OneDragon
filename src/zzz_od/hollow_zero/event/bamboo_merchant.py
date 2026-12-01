@@ -103,7 +103,7 @@ class BambooMerchant(ZOperation):
         # 只保留有价格的
         for ocr_result, mrl in desc_ocr_result_map.items():
             item = self.ctx.withered_domain.data_service.match_resonium_by_ocr_full(ocr_result)
-            log.info('%s 匹配鸣徽 %s' % (ocr_result, item.name if item is not None else 'none'))
+            log.info('%s matched Resonium %s' % (ocr_result, item.name if item is not None else 'none'))
             if item is None:
                 continue
             with_price: bool = False

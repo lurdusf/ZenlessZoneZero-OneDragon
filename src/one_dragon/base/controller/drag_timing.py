@@ -23,4 +23,4 @@ class DragTiming:
         for name in ('press_wait', 'move_duration', 'release_wait'):
             value = getattr(self, name)
             if not isfinite(value) or value < 0:
-                raise ValueError(f'{name} 必须是有限的非负数')
+                raise ValueError(f'{name} must be a finite non-negative number')

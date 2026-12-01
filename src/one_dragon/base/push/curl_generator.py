@@ -74,7 +74,7 @@ class CurlGenerator:
 
         return {
             "title": "一条龙运行通知",
-            "content": "这是一条测试消息内容"
+            "content": "This is a test message"
         }
 
     def _build_curl_parts(self, config: dict[str, str], replacements: dict[str, str], style: str = 'pwsh') -> list[str]:

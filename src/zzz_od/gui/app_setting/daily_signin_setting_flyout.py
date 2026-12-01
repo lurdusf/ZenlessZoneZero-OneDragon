@@ -18,7 +18,7 @@ class DailySignInSettingFlyout(AppSettingFlyout):
 
     def _setup_ui(self, layout: QVBoxLayout) -> None:
         self.shop_opt = ComboBoxSettingCard(
-            icon='', title='选择签到商店',
+            icon='', title='Check-in Shop',
             margins=self.card_margins,
         )
         layout.addWidget(self.shop_opt)

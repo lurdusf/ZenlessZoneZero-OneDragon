@@ -84,7 +84,7 @@ class ScreenshotHelperApp(ZApplication):
         if self.config.mini_map_angle_detect:
             mm = self.ctx.world_patrol_service.cut_mini_map(self.last_screenshot)
             angle = mm.view_angle
-            log.info(f'当前角度 {angle}')
+            log.info(f'Current angle {angle}')
             if angle is None:
                 self.save_screenshot()
         # 动态计算最大缓存数量

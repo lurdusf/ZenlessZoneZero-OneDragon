@@ -197,7 +197,7 @@ class _ActivateCompletionHandler:
 
 def _check_hr(hr: int, action: str) -> None:
     if hr < 0:
-        raise ProcessAudioCaptureError(f'{action} 失败 HRESULT=0x{hr & 0xFFFFFFFF:08X}')
+        raise ProcessAudioCaptureError(f'{action} failed HRESULT=0x{hr & 0xFFFFFFFF:08X}')
 
 
 def _com_call(ptr: ctypes.c_void_p, index: int, argtypes: list[type], *args: object) -> int:
@@ -274,7 +274,7 @@ class ProcessAudioCapture:
 
     def _open(self) -> None:
         if not is_process_audio_capture_supported():
-            raise ProcessAudioCaptureError(f'系统版本低于 build {_MIN_WINDOWS_BUILD}，不支持按进程捕获音频')
+            raise ProcessAudioCaptureError(f'System version is below build {_MIN_WINDOWS_BUILD}, per-process audio capture is not supported')
 
         ole32 = ctypes.windll.ole32
         hr = ole32.CoInitializeEx(None, _COINIT_MULTITHREADED)
@@ -314,7 +314,7 @@ class ProcessAudioCapture:
         kernel32.CreateEventW.argtypes = [ctypes.c_void_p, wintypes.BOOL, wintypes.BOOL, wintypes.LPCWSTR]
         self._event = kernel32.CreateEventW(None, False, False, None)
         if not self._event:
-            raise ProcessAudioCaptureError('CreateEventW 失败')
+            raise ProcessAudioCaptureError('CreateEventW failed')
         _check_hr(_com_call(
             self._audio_client, _AUDIO_CLIENT_SET_EVENT_HANDLE, [wintypes.HANDLE], self._event,
         ), 'IAudioClient::SetEventHandle')
@@ -357,14 +357,14 @@ class ProcessAudioCapture:
         unknown = ctypes.c_void_p()
         try:
             if not handler.done.wait(timeout=5):
-                raise ProcessAudioCaptureError('等待进程音频激活超时')
+                raise ProcessAudioCaptureError('Timed out waiting for process audio activation')
             activate_hr = _HRESULT()
             _check_hr(_com_call(
                 operation, _ASYNC_OP_GET_ACTIVATE_RESULT,
                 [ctypes.POINTER(_HRESULT), ctypes.POINTER(ctypes.c_void_p)],
                 ctypes.byref(activate_hr), ctypes.byref(unknown),
             ), 'GetActivateResult')
-            _check_hr(activate_hr.value, f'激活进程音频 pid={self.pid}')
+            _check_hr(activate_hr.value, f'Activate process audio pid={self.pid}')
 
             audio_client = ctypes.c_void_p()
             _check_hr(_com_call(

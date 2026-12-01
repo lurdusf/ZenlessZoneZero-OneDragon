@@ -62,7 +62,7 @@ class MapAreaService:
                     self.area_list.append(area)
                     self.area_name_map[area.area_name] = area
         except Exception:
-            log.error(f'文件读取失败 {file_path}', exc_info=True)
+            log.error(f'Failed to read file {file_path}', exc_info=True)
 
     def get_best_match_area(self, ocr_result: str) -> Optional[MapArea]:
         """

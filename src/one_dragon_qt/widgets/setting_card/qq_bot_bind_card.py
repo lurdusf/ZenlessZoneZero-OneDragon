@@ -69,18 +69,18 @@ class QQBotBindRunner(QThread):
                 )
             self.result_signal.emit(self._is_group, openid, err)
         except Exception as e:
-            log.error('QQ 官方机器人绑定异常', exc_info=True)
-            self.result_signal.emit(self._is_group, '', f'绑定失败：{e}')
+            log.error('QQ official bot binding error', exc_info=True)
+            self.result_signal.emit(self._is_group, '', f'Binding failed: {e}')
 
     def _on_user_verify_code(self, code: str) -> None:
         """单聊的验证码提示：让用户私聊机器人发出去"""
-        msg = f'验证码 {code}，请用手机 QQ 私聊机器人发送'
+        msg = f'Verification code {code}: send it to the bot in a private QQ chat on your phone'
         self.status_signal.emit(msg)
         self.verify_signal.emit(msg)
 
     def _on_group_verify_code(self, code: str) -> None:
         """群聊的验证码提示：拉进群或在群里 @机器人 发出去"""
-        msg = f'验证码 {code}，请把机器人拉进群或在群里 @机器人 发送'
+        msg = f'Verification code {code}: add the bot to a group, or send it in the group with @bot'
         self.status_signal.emit(msg)
         self.verify_signal.emit(msg)
 
@@ -111,19 +111,19 @@ class QQBotBindCard(MultiPushSettingCard):
         self._runner: QQBotBindRunner | None = None
         self._verify_bar: InfoBar | None = None
 
-        self.bind_user_btn = PushButton(text='绑定单聊', icon=FluentIcon.PEOPLE)
+        self.bind_user_btn = PushButton(text='Bind Private Chat', icon=FluentIcon.PEOPLE)
         self.bind_user_btn.clicked.connect(lambda: self._start_bind(False))
-        self.bind_group_btn = PushButton(text='绑定群聊', icon=FluentIcon.PEOPLE)
+        self.bind_group_btn = PushButton(text='Bind Group Chat', icon=FluentIcon.PEOPLE)
         self.bind_group_btn.clicked.connect(lambda: self._start_bind(True))
-        self.cancel_btn = PushButton(text='取消', icon=FluentIcon.CANCEL)
+        self.cancel_btn = PushButton(text='Cancel', icon=FluentIcon.CANCEL)
         self.cancel_btn.clicked.connect(self._cancel_bind)
         self.cancel_btn.setVisible(False)
 
         MultiPushSettingCard.__init__(
             self,
             icon=FluentIcon.SYNC,
-            title="自动获取接收方 <span style='color: #ff6b6b;'>*</span>",
-            content='点绑定后按提示用 QQ 给机器人发验证码，OpenID 自动填入下方',
+            title="Auto-detect Recipient <span style='color: #ff6b6b;'>*</span>",
+            content='Click Bind, then follow the prompt to send the verification code to the bot via QQ; the OpenID is filled in below automatically',
             btn_list=[self.bind_user_btn, self.bind_group_btn, self.cancel_btn],
             parent=parent,
         )
@@ -143,7 +143,7 @@ class QQBotBindCard(MultiPushSettingCard):
 
         app_id, client_secret = self._get_app_credentials()
         if len(app_id) == 0 or len(client_secret) == 0:
-            self.bind_failed.emit('请先填写 AppID 与 AppSecret，再点绑定')
+            self.bind_failed.emit('Enter AppID and AppSecret first, then click Bind')
             return
 
         self._runner = QQBotBindRunner(app_id, client_secret, is_group, self)
@@ -152,7 +152,7 @@ class QQBotBindCard(MultiPushSettingCard):
         self._runner.result_signal.connect(self._on_bind_result)
         self._runner.finished.connect(self._on_bind_finished)
         self._set_binding(True)
-        self.setContent('正在连接 QQ 网关…')
+        self.setContent('Connecting to QQ gateway…')
         self._runner.start()
 
     def _cancel_bind(self) -> None:
@@ -170,13 +170,13 @@ class QQBotBindCard(MultiPushSettingCard):
         runner.result_signal.disconnect(self._on_bind_result)
         runner.cancel()
         if not runner.wait(3000):
-            log.warning('QQ 机器人绑定线程未在退出前结束')
+            log.warning('QQ bot binding thread did not finish before exit')
 
     def _show_verify_code(self, msg: str) -> None:
         """验证码另弹一条不自动消失的提示，卡片里那行灰色小字容易被忽略"""
         self._close_verify_bar()
         self._verify_bar = InfoBar.warning(
-            title='绑定 QQ 机器人',
+            title='Bind QQ Bot',
             content=msg,
             isClosable=True,
             duration=-1,
@@ -191,7 +191,7 @@ class QQBotBindCard(MultiPushSettingCard):
             return
 
         target = '群聊' if is_group else '单聊'
-        self.setContent(f'绑定成功，已自动填入{target} OpenID')
+        self.setContent(f'Bound successfully; {target} OpenID filled in automatically')
         self.openid_bound.emit(is_group, openid)
 
     def _on_bind_finished(self) -> None:

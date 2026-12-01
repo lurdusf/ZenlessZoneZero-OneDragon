@@ -86,19 +86,19 @@ class OneDragonRunInterface(SplitAppRunInterface):
             self.help_opt = HelpCard(url=self.help_url)
             run_group.addSettingCard(self.help_opt)
 
-        self.notify_switch = SwitchSettingCard(icon=FluentIcon.INFO, title='应用通知')
+        self.notify_switch = SwitchSettingCard(icon=FluentIcon.INFO, title='App Notifications')
         self.notify_btn = PushButton(text=gt('设置'), icon=FluentIcon.SETTING)
         self.notify_btn.clicked.connect(self._on_notify_setting_clicked)
         self.notify_switch.hBoxLayout.addWidget(self.notify_btn, 0, Qt.AlignmentFlag.AlignRight)
         self.notify_switch.hBoxLayout.addSpacing(16)
         run_group.addSettingCard(self.notify_switch)
 
-        self.instance_run_opt = ComboBoxSettingCard(icon=FluentIcon.PEOPLE, title='运行实例',
+        self.instance_run_opt = ComboBoxSettingCard(icon=FluentIcon.PEOPLE, title='Run Instances',
                                                     options_enum=InstanceRun)
         self.instance_run_opt.value_changed.connect(self._on_instance_run_changed)
         run_group.addSettingCard(self.instance_run_opt)
 
-        self.after_done_opt = ComboBoxSettingCard(icon=FluentIcon.CALENDAR, title='结束后',
+        self.after_done_opt = ComboBoxSettingCard(icon=FluentIcon.CALENDAR, title='After Completion',
                                                   options_enum=AfterDoneOpEnum)
         self.after_done_opt.value_changed.connect(self._on_after_done_changed)
         run_group.addSettingCard(self.after_done_opt)
@@ -171,7 +171,7 @@ class OneDragonRunInterface(SplitAppRunInterface):
         """
         self.ctx.one_dragon_config.after_done = value
         if value != AfterDoneOpEnum.SHUTDOWN.value.value:
-            log.info('已取消关机计划')
+            log.info('Scheduled shutdown cancelled')
             cmd_utils.cancel_shutdown_sys()
 
     def _on_app_runner_finished(self) -> None:
@@ -195,14 +195,14 @@ class OneDragonRunInterface(SplitAppRunInterface):
 
     def run_app(self) -> None:
         if self.app_runner.isRunning():
-            log.error('已有应用在运行中')
+            log.error('An app is already running')
             return
         self.app_runner.app_id = self.app_id
         self.app_runner.start()
 
     def run_app_by_item(self, app: ApplicationGroupConfigItem) -> None:
         if self.app_runner.isRunning():
-            log.error('已有应用在运行中')
+            log.error('An app is already running')
             return
         self.app_runner.app_id = app.app_id
         self.app_runner.start()

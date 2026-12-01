@@ -44,7 +44,7 @@ class TemplateMatcher:
         """
         template: TemplateInfo = self.template_loader.get_template(template_sub_dir, template_id)
         if template is None:
-            log.error(f'未加载模板 {template_id}')
+            log.error(f'Template not loaded {template_id}')
             return MatchResultList()
 
         mask_usage: MatLike | None = None
@@ -110,7 +110,7 @@ class TemplateMatcher:
         """
         template: TemplateInfo = self.template_loader.get_template(template_sub_dir, template_id)
         if template is None:
-            log.error(f'未加载模板 {template_id}')
+            log.error(f'Template not loaded {template_id}')
             return MatchResultList()
 
         # 对原图和模板都进行二值化处理

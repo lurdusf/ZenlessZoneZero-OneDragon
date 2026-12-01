@@ -15,7 +15,7 @@ class ExeLauncher(LauncherBase):
 
     def add_custom_arguments(self, parser: argparse.ArgumentParser) -> None:
         """添加自定义参数"""
-        parser.add_argument("-v", "--version", action="store_true", help="显示版本号")
+        parser.add_argument("-v", "--version", action="store_true", help="Show version number")
         parser.add_argument("-o", "--onedragon", action="store_true", help="一条龙运行")
 
     def show_version(self) -> None:
@@ -55,7 +55,7 @@ class ExeLauncher(LauncherBase):
             self.show_version()
 
         if not args.onedragon and (args.close_game or args.shutdown or args.hibernate or args.sleep or args.instance):
-            print("错误：参数 --close-game, --shutdown, --hibernate, --sleep, --instance 只能在指定 --onedragon 时使用")
+            print("Error: --close-game, --shutdown, --hibernate, --sleep, --instance can only be used with --onedragon")
             sys.exit(1)
 
         if not pyuac.isUserAdmin():

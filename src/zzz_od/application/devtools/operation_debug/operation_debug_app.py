@@ -103,7 +103,7 @@ class OperationDebugApp(ZApplication):
             self.op_idx = 0
             return self.round_success()
         except Exception:
-            log.error('指令模板加载失败', exc_info=True)
+            log.error('Failed to load operation template', exc_info=True)
             return self.round_fail()
 
     @node_from(from_name='加载动作指令')

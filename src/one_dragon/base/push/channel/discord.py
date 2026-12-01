@@ -22,27 +22,27 @@ class Discord(PushChannel):
         config_schema = [
             PushChannelConfigField(
                 var_suffix="API_HOST",
-                title="API 地址",
+                title="API URL",
                 icon="SEND",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="Discord API 地址 (默认使用官方地址)",
+                placeholder="Discord API URL (official URL by default)",
                 required=True,
                 default='https://discord.com/api/v9',
             ),
             PushChannelConfigField(
                 var_suffix="BOT_TOKEN",
-                title="机器人 Token",
+                title="Bot Token",
                 icon="VPN",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="请输入 Discord 机器人的 Token",
+                placeholder="Enter the Discord bot Token",
                 required=True
             ),
             PushChannelConfigField(
                 var_suffix="USER_ID",
-                title="用户 ID",
+                title="User ID",
                 icon="PEOPLE",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="请输入要接收私信的用户 ID",
+                placeholder="Enter the user ID to receive DMs",
                 required=True
             ),
         ]
@@ -110,7 +110,7 @@ class Discord(PushChannel):
             channel_data = response.json()
             channel_id = channel_data.get("id")
             if not channel_id:
-                return False, "Discord 私聊频道建立失败"
+                return False, "Failed to create Discord DM channel"
 
             # 发送消息
             message_url = f"{api_host}/channels/{channel_id}/messages"
@@ -138,8 +138,8 @@ class Discord(PushChannel):
             return True, "推送成功"
 
         except Exception as e:
-            log.error("Discord 推送异常", exc_info=True)
-            return False, f"Discord 推送异常: {str(e)}"
+            log.error("Discord notification error", exc_info=True)
+            return False, f"Discord notification error: {str(e)}"
 
     @staticmethod
     def _build_message_payload(title: str, content: str, with_thumbnail: bool = False) -> dict:
@@ -170,9 +170,9 @@ class Discord(PushChannel):
         user_id = config.get('USER_ID', '')
 
         if len(bot_token) == 0:
-            return False, "机器人 Token 不能为空"
+            return False, "Bot Token cannot be empty"
 
         if len(user_id) == 0:
-            return False, "用户 ID 不能为空"
+            return False, "User ID cannot be empty"
 
-        return True, "配置验证通过"
+        return True, "Config validation passed"

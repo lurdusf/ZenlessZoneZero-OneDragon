@@ -12,17 +12,17 @@ class CvStepCropToAnnulus(CvStep):
 
     def get_params(self) -> Dict[str, Any]:
         return {
-            'center_x_offset': {'type': 'int', 'default': 0, 'label': '中心X偏移', 'tooltip': '在图像中心基础上，进行像素级别的水平偏移'},
-            'center_y_offset': {'type': 'int', 'default': 0, 'label': '中心Y偏移', 'tooltip': '在图像中心基础上，进行像素级别的垂直偏移'},
-            'outer_radius_reduction': {'type': 'int', 'default': 0, 'label': '外圆半径缩减', 'tooltip': '将自动计算的最大内切圆半径减去指定像素值'},
-            'inner_radius': {'type': 'int', 'default': 20, 'label': '内圆半径(像素)', 'tooltip': '环形内圆的半径，单位为像素'},
-            'notch_x': {'type': 'int', 'default': 0, 'label': '缺口中心X', 'tooltip': '缺口圆心的X坐标，相对于图像左上角'},
-            'notch_y': {'type': 'int', 'default': 0, 'label': '缺口中心Y', 'tooltip': '缺口圆心的Y坐标，相对于图像左上角'},
-            'notch_radius': {'type': 'int', 'default': 0, 'label': '缺口半径', 'tooltip': '缺口圆的半径，为0则不创建缺口'},
+            'center_x_offset': {'type': 'int', 'default': 0, 'label': 'Center X Offset', 'tooltip': 'Horizontal pixel offset from the image center'},
+            'center_y_offset': {'type': 'int', 'default': 0, 'label': 'Center Y Offset', 'tooltip': 'Vertical pixel offset from the image center'},
+            'outer_radius_reduction': {'type': 'int', 'default': 0, 'label': 'Outer Radius Reduction', 'tooltip': 'Subtract this many pixels from the auto-computed max inscribed circle radius'},
+            'inner_radius': {'type': 'int', 'default': 20, 'label': 'Inner Radius (px)', 'tooltip': 'Radius of the annulus inner circle, in pixels'},
+            'notch_x': {'type': 'int', 'default': 0, 'label': 'Notch Center X', 'tooltip': 'X coordinate of the notch circle center, relative to the image top-left'},
+            'notch_y': {'type': 'int', 'default': 0, 'label': 'Notch Center Y', 'tooltip': 'Y coordinate of the notch circle center, relative to the image top-left'},
+            'notch_radius': {'type': 'int', 'default': 0, 'label': 'Notch Radius', 'tooltip': 'Radius of the notch circle; 0 means no notch'},
         }
 
     def get_description(self) -> str:
-        return "将矩形图像裁剪为一个环形，可挖去缺口，并自动裁剪移除黑边。"
+        return "Crop a rectangular image into an annulus, optionally cut a notch, and auto-trim the black borders."
 
     def _execute(self, context: CvPipelineContext,
                  center_x_offset: int = 0, center_y_offset: int = 0,
@@ -31,7 +31,7 @@ class CvStepCropToAnnulus(CvStep):
                  **kwargs):
         h, w = context.display_image.shape[:2]
         if h == 0 or w == 0:
-            context.error_str = "错误: 图像尺寸为空，无法进行环形裁剪"
+            context.error_str = "Error: image size is empty, cannot do annulus crop"
             context.success = False
             return
 
@@ -65,7 +65,7 @@ class CvStepCropToAnnulus(CvStep):
         context.display_image = masked_image[y1:y2, x1:x2]
         context.mask_image = mask[y1:y2, x1:x2]
 
-        context.analysis_results.append(f"已执行环形裁剪，中心: {center} 外圆半径: {outer_radius}, 内圆半径: {inner_radius}")
+        context.analysis_results.append(f"Annulus crop done, center: {center} outer radius: {outer_radius}, inner radius: {inner_radius}")
         if notch_radius > 0:
-            context.analysis_results.append(f"已创建缺口，中心:({notch_x},{notch_y}) 半径:{notch_radius}")
-        context.analysis_results.append(f"已裁剪区域，尺寸: {context.display_image.shape[1]}x{context.display_image.shape[0]}")
+            context.analysis_results.append(f"Notch created, center:({notch_x},{notch_y}) radius:{notch_radius}")
+        context.analysis_results.append(f"Area cropped, size: {context.display_image.shape[1]}x{context.display_image.shape[0]}")

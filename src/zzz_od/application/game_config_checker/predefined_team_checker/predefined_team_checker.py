@@ -110,7 +110,7 @@ class PredefinedTeamChecker(ZApplication):
 
             for raw_mr in agent_mr_list:
                 log.debug(
-                    '预备编队角色原始匹配:序号:%d 角色:%s 模板:%s 置信度:%.3f 坐标:%d,%d,%d,%d',
+                    'Preset team agent raw match: index:%d agent:%s template:%s confidence:%.3f coords:%d,%d,%d,%d',
                     team_idx + 1,
                     raw_mr.data.agent_name,
                     raw_mr.template_id,
@@ -123,9 +123,9 @@ class PredefinedTeamChecker(ZApplication):
 
             agent_list = [mr.data for mr in agent_mr_list]
             log.info(
-                '编队序号:%d 当前名称:%s 识别代理人:%s',
+                'Team index:%d current name:%s detected Agents:%s',
                 team_idx + 1,
-                team_name if team_name is not None else '<未识别>',
+                team_name if team_name is not None else '<not detected>',
                 [agent.agent_name for agent in agent_list],
             )
             self.ctx.team_config.update_team_by_idx(

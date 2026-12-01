@@ -35,7 +35,7 @@ class AutoBattleStateRecordService(StateRecordService):
         if self.is_valid_state(state_name):
             return StateRecorder(state_name, mutex_list=self.mutex_list.get(state_name, None))
         else:
-            log.error(f'使用了不合法的状态 {state_name}')
+            log.error(f'Invalid state used {state_name}')
             return None
 
     @lru_cache(maxsize=None)

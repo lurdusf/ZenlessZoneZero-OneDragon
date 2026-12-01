@@ -35,7 +35,7 @@ class JsonOperator:
             with open(self.file_path, 'r', encoding='utf-8') as file:
                 self.data = json.load(file)
         except Exception:
-            log.error(f'文件读取失败 将使用默认值 {self.file_path}', exc_info=True)
+            log.error(f'Failed to read file, using defaults {self.file_path}', exc_info=True)
             return
 
         if self.data is None:

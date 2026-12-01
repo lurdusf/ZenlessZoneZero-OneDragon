@@ -66,23 +66,23 @@ class WorldPatrolSettingInterface(VerticalScrollInterface, GroupIdMixin):
 
         self.ui_disappear_seconds_opt = SpinBoxSettingCard(
             icon=FluentIcon.STOP_WATCH,
-            title='界面消失预警时间',
-            content='UI完全消失持续到该秒数后判定为卡电梯',
+            title='UI Disappearance Warning Time',
+            content='Treat as stuck in elevator after the UI has fully disappeared for this many seconds',
             maximum=999,
         )
         layout.addWidget(self.ui_disappear_seconds_opt)
 
         self.route_retry_times_opt = SpinBoxSettingCard(
             icon=FluentIcon.SYNC,
-            title='单条路线重试上限',
-            content='单条路线累计重试次数，超限后跳过该路线',
+            title='Retry Limit per Route',
+            content='Total retries for a single route; the route is skipped once exceeded',
         )
         layout.addWidget(self.route_retry_times_opt)
 
         self.daily_loop_count_opt = SpinBoxSettingCard(
             icon=FluentIcon.CALENDAR,
-            title='锄地每日循环次数',
-            content='一次任务执行内总共执行的轮数',
+            title='World Patrol Daily Loops',
+            content='Total number of rounds in one task run',
         )
         layout.addWidget(self.daily_loop_count_opt)
 
@@ -98,34 +98,34 @@ class WorldPatrolSettingInterface(VerticalScrollInterface, GroupIdMixin):
 
         self.run_record_opt = PushSettingCard(
             icon=FluentIcon.HISTORY,
-            title='运行记录',
-            text='重置记录'
+            title='Run Record',
+            text='Reset Record'
         )
         self.run_record_opt.setFixedHeight(50)
         self.run_record_opt.clicked.connect(self._on_reset_record_clicked)
         layout.addWidget(self.run_record_opt)
 
-        self.route_list_opt = ComboBoxSettingCard(icon=FluentIcon.MENU, title='路线名单')
+        self.route_list_opt = ComboBoxSettingCard(icon=FluentIcon.MENU, title='Route List')
         layout.addWidget(self.route_list_opt)
 
         self.ui_disappear_action_opt = ComboBoxSettingCard(
             icon=FluentIcon.POWER_BUTTON,
-            title='界面消失处理方式',
-            content='判定为疑似卡电梯后的处理方式',
+            title='UI Disappearance Handling',
+            content='How to handle a suspected elevator stuck state',
         )
         layout.addWidget(self.ui_disappear_action_opt)
 
         self.route_retry_action_opt = ComboBoxSettingCard(
             icon=FluentIcon.ROTATE,
-            title='路线重试处理方式',
-            content='路线脱困失败，重试后再次卡住时的处理方式',
+            title='Route Retry Handling',
+            content='How to handle getting stuck again after a failed unstuck attempt and retry',
         )
         layout.addWidget(self.route_retry_action_opt)
 
         self.loop_interval_seconds_opt = SpinBoxSettingCard(
             icon=FluentIcon.QUIET_HOURS,
-            title='每轮最少占用时长（敌人刷新时间）',
-            content='每轮跑完：不足则补等到该秒数，超过则立即开始下一轮',
+            title='Minimum Time per Round (Enemy Respawn Time)',
+            content='After each round: wait until this many seconds if shorter, otherwise start the next round immediately',
             minimum=0,
             maximum=86400,
         )
@@ -196,13 +196,13 @@ class WorldPatrolSettingInterface(VerticalScrollInterface, GroupIdMixin):
         # finished 满额代表该轮已结束并已计入 completed_rounds，取模避免与整轮重复计数
         partial = (len(self.run_record.finished) % per_round) / per_round if per_round > 0 else 0.0
         progress = min(self.run_record.completed_rounds + partial, total)
-        content = f'当日进度 {progress:.2f}/{total}'
+        content = f'Daily progress {progress:.2f}/{total}'
         self.run_record_opt.setContent(content)
 
     def _on_reset_record_clicked(self) -> None:
         if self.run_record is None:
-            log.warning('运行记录未初始化')
+            log.warning('Run record not initialized')
             return
         self.run_record.reset_record()
-        log.info('已重置记录')
+        log.info('Record reset')
         self._update_run_record_display()

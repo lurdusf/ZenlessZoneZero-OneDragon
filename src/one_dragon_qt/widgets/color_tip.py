@@ -52,7 +52,7 @@ class ColorInfoWidget(QWidget):
 
         # 坐标信息
         pos_container = QHBoxLayout()
-        pos_label_left = BodyLabel("坐标")
+        pos_label_left = BodyLabel("Position")
         pos_str = f'({pos[0]}, {pos[1]})'
         pos_label_right = TransparentPushButton(text=pos_str)
         pos_label_right.clicked.connect(lambda: QTimer.singleShot(0, lambda: QApplication.clipboard().setText(pos_str)))
@@ -125,7 +125,7 @@ class MultiColorFlyoutView(FlyoutViewBase):
 
         # 如果没有有效的颜色信息，显示错误消息
         if layout.count() == 0:
-            error_label = BodyLabel("无有效颜色信息")
+            error_label = BodyLabel("No valid color info")
             error_label.setStyleSheet("color: #d13438; padding: 20px;")
             layout.addWidget(error_label)
 

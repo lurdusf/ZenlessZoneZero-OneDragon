@@ -179,7 +179,7 @@ class PythonService:
         try:
             lock_content = lock_path.read_bytes()
         except OSError:
-            log.error('读取 uv.lock 失败', exc_info=True)
+            log.error('Failed to read uv.lock', exc_info=True)
             return False, gt('读取 uv.lock 失败')
         try:
             cmd_utils.run_command_with_code(
@@ -196,7 +196,7 @@ class PythonService:
             try:
                 lock_path.write_bytes(lock_content)
             except OSError:
-                log.error('恢复 uv.lock 失败', exc_info=True)
+                log.error('Failed to restore uv.lock', exc_info=True)
 
         if not self._uv_runtime_environment_synced():
             return False, gt('运行环境同步失败')
@@ -311,7 +311,7 @@ class PythonService:
         :param progress_callback: 进度回调
         :return: (最佳源的标签, 延迟ms) or None if no sources or all fail
         """
-        msg = gt(f'正在进行{log_prefix}测速...')
+        msg = gt(f'Testing {log_prefix} speed...')
         if progress_callback is not None:
             progress_callback(-1, msg)
         log.info(msg)
@@ -343,7 +343,7 @@ class PythonService:
                 elapsed_ms = int(1000 * (end_time - start_time))
                 ms = elapsed_ms if elapsed_ms < 3000 else 9999
 
-            current_source_log = gt(f'{source.label} 耗时 {ms}ms')
+            current_source_log = gt(f'{source.label} took {ms}ms')
             log.info(current_source_log)
             if progress_callback is not None:
                 progress_callback(-1, current_source_log)

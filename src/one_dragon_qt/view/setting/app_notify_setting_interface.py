@@ -107,10 +107,10 @@ class NotifySettingInterface(VerticalScrollInterface):
 
         self.merge_error_notify_switch = SwitchSettingCard(
             icon=FluentIcon.INFO,
-            title='合并模式失败节点立即通知',
-            content='节点通知为全部合并时，失败节点会额外立即推送',
+            title='Notify failed nodes immediately in merge mode',
+            content='When node notifications are fully merged, failed nodes are also pushed immediately',
             on_text_cn='开启',
-            off_text_cn='关闭',
+            off_text_cn='Off',
         )
         self.merge_error_notify_switch.value_changed.connect(self._on_merge_error_notify_changed)
         basic_group.addSettingCard(self.merge_error_notify_switch)

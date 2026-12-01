@@ -91,7 +91,7 @@ class ScrollCreditsWidget(QWidget):
         self.content_layout.addWidget(self.title_label)
 
         # 子标题
-        self.subtitle_label = QLabel("特别鸣谢")
+        self.subtitle_label = QLabel("Special Thanks")
         self.subtitle_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.subtitle_label.setStyleSheet(f"""
             QLabel {{
@@ -113,7 +113,7 @@ class ScrollCreditsWidget(QWidget):
         self.content_layout.addWidget(self.credits_container)
 
         # 结尾标语
-        self.end_label = QLabel("感谢您的支持与陪伴")
+        self.end_label = QLabel("Thank you for your support and company")
         self.end_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self.end_label.setStyleSheet(f"""
             QLabel {{
@@ -150,7 +150,7 @@ class ScrollCreditsWidget(QWidget):
 
             if not os.path.exists(contributors_file):
                 # 如果文件不存在，显示提示
-                no_file_label = QLabel("contributors.yaml文件不存在")
+                no_file_label = QLabel("contributors.yaml not found")
                 no_file_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
                 no_file_label.setStyleSheet("""
                     QLabel {
@@ -173,8 +173,8 @@ class ScrollCreditsWidget(QWidget):
             # core_contributors 和 documentation_contributors 中的每个项目是独立的贡献者
             # community_maintainers, recent_contributors, other_contributors 可能包含分组
             categories_individual = [
-                ('core_contributors', '核心贡献者', 'core'),
-                ('documentation_contributors', '文档贡献者', 'documentation')
+                ('core_contributors', 'Core Contributors', 'core'),
+                ('documentation_contributors', 'Documentation Contributors', 'documentation')
             ]
 
             # 为个体贡献者类别添加标题和内容
@@ -206,9 +206,9 @@ class ScrollCreditsWidget(QWidget):
 
             # 处理可能包含分组的类别
             categories_grouped = [
-                ('community_maintainers', '社区维护者', 'community'),
-                ('recent_contributors', '近期贡献者', 'recent'),
-                ('other_contributors', '其他贡献者', 'other')
+                ('community_maintainers', 'Community Maintainers', 'community'),
+                ('recent_contributors', 'Recent Contributors', 'recent'),
+                ('other_contributors', 'Other Contributors', 'other')
             ]
 
             for category_key, display_name, category_type in categories_grouped:
@@ -252,7 +252,7 @@ class ScrollCreditsWidget(QWidget):
 
             # 如果没有贡献者信息，显示提示
             if not all_contributors:
-                no_data_label = QLabel("未获取到贡献者信息")
+                no_data_label = QLabel("No contributor info available")
                 no_data_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
                 no_data_label.setStyleSheet("""
                     QLabel {
@@ -264,9 +264,9 @@ class ScrollCreditsWidget(QWidget):
                 self.credits_layout.addWidget(no_data_label)
 
         except Exception as e:
-            log.error(f"加载贡献者数据失败: {e}")
+            log.error(f"Failed to load contributor data: {e}")
             # 添加错误信息
-            error_label = QLabel(f"加载贡献者信息失败: {str(e)}")
+            error_label = QLabel(f"Failed to load contributor info: {str(e)}")
             error_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
             error_label.setStyleSheet("""
                 QLabel {

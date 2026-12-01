@@ -23,12 +23,12 @@ class QMsg(PushChannel):
                 title="KEY",
                 icon="MESSAGE",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="请输入 Qmsg 酱的 KEY",
+                placeholder="Enter the Qmsg KEY",
                 required=True
             ),
             PushChannelConfigField(
                 var_suffix="TYPE",
-                title="通知类型",
+                title="Notification Type",
                 icon="PEOPLE",
                 field_type=FieldTypeEnum.COMBO,
                 options=["send", "group"],
@@ -91,11 +91,11 @@ class QMsg(PushChannel):
                 return True, "推送成功"
             else:
                 reason = response_json.get("reason", "未知错误")
-                return False, f"推送失败：{reason}"
+                return False, f"Notification failed: {reason}"
 
         except Exception as e:
-            log.error("Qmsg酱 推送异常", exc_info=True)
-            return False, f"Qmsg 酱推送异常：{str(e)}"
+            log.error("Qmsg notification error", exc_info=True)
+            return False, f"Qmsg notification error: {str(e)}"
 
     def validate_config(self, config: dict[str, str]) -> tuple[bool, str]:
         """
@@ -111,12 +111,12 @@ class QMsg(PushChannel):
         msg_type = config.get('TYPE', '')
 
         if len(key) == 0:
-            return False, "KEY 不能为空"
+            return False, "KEY cannot be empty"
 
         if len(msg_type) == 0:
-            return False, "通知类型不能为空"
+            return False, "Notification type cannot be empty"
 
         if msg_type not in ["send", "group"]:
-            return False, "通知类型必须是 send 或 group"
+            return False, "Notification type must be send or group"
 
-        return True, "配置验证通过"
+        return True, "Config validation passed"

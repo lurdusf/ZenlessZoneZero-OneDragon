@@ -60,7 +60,7 @@ class ScreenArea:
             try:
                 return ScreenAreaType(area_type)
             except ValueError:
-                log.warning('未知区域类型 %s，已降级为 none', area_type)
+                log.warning('Unknown area type %s, downgraded to none', area_type)
                 return ScreenAreaType.NONE
         if self.text:
             return ScreenAreaType.TEXT

@@ -38,7 +38,7 @@ class PipCaptureWorker(QThread):
             try:
                 frame = self._capture_fn()
             except Exception:
-                log.debug('画中画截图失败', exc_info=True)
+                log.debug('Picture-in-picture screenshot failed', exc_info=True)
                 frame = None
 
             if frame is not None:

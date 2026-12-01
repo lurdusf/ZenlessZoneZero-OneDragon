@@ -81,7 +81,7 @@ class WorldPatrolApp(ZApplication):
         # 仅清本轮的计时字段，保留 finished 以支持任务中途停止后的续跑
         self.run_record.reset_round_timing()
         if self.run_record.current_round > self.run_record.total_rounds:
-            log.info(f'锄大地当日已完成 {self.run_record.completed_rounds}/{self.run_record.total_rounds} 轮，无需再跑')
+            log.info(f'World Patrol already completed {self.run_record.completed_rounds}/{self.run_record.total_rounds} rounds today, no need to run')
         return self.round_success(status=f'加载路线 {len(self.route_list)}')
 
     @node_from(from_name='初始化')
@@ -135,7 +135,7 @@ class WorldPatrolApp(ZApplication):
         # 轮次首次进入：记录起始时间并打印开场日志
         if self.run_record.round_start_time is None:
             self.run_record.round_start_time = time.monotonic()
-            log.info(f'开始第 {self.run_record.current_round}/{self.run_record.total_rounds} 轮锄大地')
+            log.info(f'Starting World Patrol round {self.run_record.current_round}/{self.run_record.total_rounds}')
 
         if self.route_idx >= len(self.route_list):
             return self.round_success(status='路线已全部完成')
@@ -167,8 +167,8 @@ class WorldPatrolApp(ZApplication):
                 action = self.config.ui_disappear_action
                 if action == WorldPatrolConfig.UI_DISAPPEAR_SILENT_FAIL:
                     log.warning(
-                        f'第 {self.run_record.current_round}/{self.run_record.total_rounds} 轮因界面消失静默失败终止任务 '
-                        f'路线 {route.full_id}'
+                        f'Round {self.run_record.current_round}/{self.run_record.total_rounds} terminated by silent failure due to UI disappearing '
+                        f'route {route.full_id}'
                     )
                     self._stop_route_actions()
                     return self.round_fail(status=f'{WorldPatrolRunRoute.STATUS_UI_DISAPPEARED} {route.full_id}')
@@ -220,14 +220,14 @@ class WorldPatrolApp(ZApplication):
         - 还有下一轮 → 计入当日已完成轮数后按配置间隔算出还要等多久
         """
         if self.run_record.current_round > self.run_record.total_rounds:
-            log.info(f'锄大地当日已完成 {self.run_record.completed_rounds}/{self.run_record.total_rounds} 轮，无需再跑')
+            log.info(f'World Patrol already completed {self.run_record.completed_rounds}/{self.run_record.total_rounds} rounds today, no need to run')
             return self.round_success(status='全部完成')
 
         # 本轮真实跑完，加入当日已完成轮数
         self.run_record.inc_completed_rounds()
 
         if self.run_record.current_round >= self.run_record.total_rounds:
-            log.info(f'锄大地全部循环已完成 共 {self.run_record.total_rounds} 轮')
+            log.info(f'World Patrol all loops completed, {self.run_record.total_rounds} rounds in total')
             return self.round_success(status='全部完成')
 
         loop_interval_seconds = self.config.loop_interval_seconds
@@ -236,8 +236,8 @@ class WorldPatrolApp(ZApplication):
 
         if self.run_record.round_wait_seconds > 0:
             log.info(
-                f'第 {self.run_record.current_round}/{self.run_record.total_rounds} 轮耗时 {round_duration:.0f}s '
-                f'最少占用 {loop_interval_seconds}s 将等待 {self.run_record.round_wait_seconds:.0f}s'
+                f'Round {self.run_record.current_round}/{self.run_record.total_rounds} took {round_duration:.0f}s '
+                f'minimum {loop_interval_seconds}s, will wait {self.run_record.round_wait_seconds:.0f}s'
             )
         return self.round_success(status='进入轮间等待')
 

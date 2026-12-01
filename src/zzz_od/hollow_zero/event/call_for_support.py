@@ -69,7 +69,7 @@ class CallForSupport(ZOperation):
 
         self.new_agent = self._get_support_agent(self.last_screenshot)
         if self.new_agent is None:
-            log.error('无法识别当前增援角色')
+            log.error('Cannot recognize current support character')
         self.should_call_pos = self._should_call_backup(agent_list, self.new_agent)
 
         if self.should_call_pos is not None:

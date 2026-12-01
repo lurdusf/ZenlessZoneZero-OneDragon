@@ -142,10 +142,10 @@ class ApplicationFactoryManager:
 
         internal_count = sum(1 for factory in other_factories if factory.internal_app)
         log.info(
-            f"发现 {len(default_factories)} 个默认组应用, "
-            f"{len(other_factories) - internal_count} 个独立应用, "
-            f"{internal_count} 个固定入口应用, "
-            f"{len(self._scan_failures)} 个失败"
+            f"Found {len(default_factories)} default group apps, "
+            f"{len(other_factories) - internal_count} standalone apps, "
+            f"{internal_count} fixed-entry apps, "
+            f"{len(self._scan_failures)} failed"
         )
         return default_factories + other_factories
 
@@ -246,9 +246,9 @@ class ApplicationFactoryManager:
                     repo_plugins = list_repo_plugin_dirs(directory)
                     if len(repo_plugins) > 1:
                         names = ', '.join(p.name for p in repo_plugins)
-                        error_msg = f"一个插件仓库只能有一个插件目录，实际有 {len(repo_plugins)} 个: {names}"
+                        error_msg = f"A plugin repository can only have one plugin directory, found {len(repo_plugins)}: {names}"
                         self._scan_failures.append((directory, error_msg))
-                        log.warning(f"仓库 {directory} 已跳过: {error_msg}")
+                        log.warning(f"Repository {directory} skipped: {error_msg}")
                         return factories
                     plugin_dirs = repo_plugins
 
@@ -301,8 +301,8 @@ class ApplicationFactoryManager:
         # 检测同一目录下多个 factory 或 const 文件
         conflict_dirs: set[Path] = set()
         for files, label in [
-            (factory_files, '工厂'),
-            (const_files, '常量'),
+            (factory_files, 'factory'),
+            (const_files, 'const'),
         ]:
             dir_to_files: dict[Path, list[Path]] = {}
             for f in files:
@@ -311,10 +311,10 @@ class ApplicationFactoryManager:
                 if len(grouped) > 1:
                     conflict_dirs.add(parent_dir)
                     names = ', '.join(f.name for f in grouped)
-                    error_msg = f"同一目录下存在多个{label}文件: {names}"
+                    error_msg = f"Multiple {label} files in the same directory: {names}"
                     for f in grouped:
                         self._scan_failures.append((f, error_msg))
-                    log.warning(f"目录 {parent_dir} 中发现多个{label}文件，已跳过: {names}")
+                    log.warning(f"Multiple {label} files found in directory {parent_dir}, skipped: {names}")
 
         for factory_file in factory_files:
             if factory_file.parent in conflict_dirs:
@@ -329,7 +329,7 @@ class ApplicationFactoryManager:
             except Exception as e:
                 error_msg = f"{type(e).__name__}: {str(e)}"
                 self._scan_failures.append((factory_file, error_msg))
-                log.warning(f"加载工厂文件 {factory_file} 失败: {error_msg}")
+                log.warning(f"Failed to load factory file {factory_file}: {error_msg}")
 
         return factories
 
@@ -381,22 +381,22 @@ class ApplicationFactoryManager:
         """
         # 1. 解析 module_name 和 module_root
         if base_dir is None:
-            raise ImportError(f"缺少 base_dir: {factory_file}")
+            raise ImportError(f"Missing base_dir: {factory_file}")
         result = resolve_module_name(factory_file, source, base_dir)
         if result is None:
-            raise ImportError(f"无法解析模块路径: {factory_file}")
+            raise ImportError(f"Cannot resolve module path: {factory_file}")
         module_name, module_root = result
 
         # 2. 第三方插件校验：必须放在子目录中
         try:
             relative_path = factory_file.relative_to(module_root)
         except ValueError as e:
-            raise ImportError(f"无法计算相对路径: {factory_file}") from e
+            raise ImportError(f"Cannot compute relative path: {factory_file}") from e
         rel_parts = relative_path.parts
         if source in (PluginSource.THIRD_PARTY, PluginSource.DEV) and len(rel_parts) < 2:
             raise ImportError(
-                f"插件不能直接放在扫描根目录: {factory_file.name}，"
-                f"请放在子目录中（如 plugins/my_plugin/{factory_file.name}）"
+                f"Plugins cannot be placed directly in the scan root: {factory_file.name}, "
+                f"put it in a subdirectory (e.g. plugins/my_plugin/{factory_file.name})"
             )
 
         # 3. 第三方插件与开发版：把扫描根加入 sys.path 以支持相对导入
@@ -460,7 +460,7 @@ class ApplicationFactoryManager:
         ]
         for name in modules_to_remove:
             del sys.modules[name]
-        log.debug(f"卸载插件模块: {modules_to_remove}")
+        log.debug(f"Unloading plugin modules: {modules_to_remove}")
 
     def _find_factory_in_module(
         self,
@@ -500,7 +500,7 @@ class ApplicationFactoryManager:
                     factory, factory_file, module_name, source
                 )
                 log.debug(
-                    f"加载工厂: {attr_name} "
+                    f"Loading factory: {attr_name} "
                     f"(default_group={factory.default_group}, internal_app={factory.internal_app})"
                 )
                 return factory
@@ -547,7 +547,7 @@ class ApplicationFactoryManager:
                 break
 
         if const_file is None:
-            raise ImportError(f"插件 {factory.app_id} 缺少 const.py（或旧写法 *_const.py）文件")
+            raise ImportError(f"Plugin {factory.app_id} is missing const.py (or legacy *_const.py) file")
 
         # 与 factory 相同的包前缀 + const 文件名
         package_prefix, _, _ = factory_module_name.rpartition('.')
@@ -559,7 +559,7 @@ class ApplicationFactoryManager:
             try:
                 const_module = importlib.import_module(const_module_name)
             except (ImportError, ModuleNotFoundError) as e:
-                raise ImportError(f"插件 {factory.app_id} 缺少必需的元数据模块 {const_module_name}") from e
+                raise ImportError(f"Plugin {factory.app_id} is missing required metadata module {const_module_name}") from e
 
         plugin_info.const_module = const_module_name
 
@@ -567,10 +567,10 @@ class ApplicationFactoryManager:
         if factory.app_id in self._plugin_infos:
             existing = self._plugin_infos[factory.app_id]
             raise ImportError(
-                f"重复的 APP_ID '{factory.app_id}'，"
-                f"当前插件 {factory_file.parent}（模块 {const_module_name}），"
-                f"首次注册于 {existing.plugin_dir}（模块 {existing.const_module}）。"
-                f"请删除或停用其中一个"
+                f"Duplicate APP_ID '{factory.app_id}', "
+                f"current plugin {factory_file.parent} (module {const_module_name}), "
+                f"first registered in {existing.plugin_dir} (module {existing.const_module}). "
+                f"Please delete or disable one of them"
             )
 
         # 身份只认常量模块的 APP_ID；plugin.json 只是附加信息，不参与校验。
@@ -584,8 +584,8 @@ class ApplicationFactoryManager:
             or source == PluginSource.DEV
         ) and factory_file.parent.name != factory.app_id:
             raise ImportError(
-                f"插件目录名 '{factory_file.parent.name}' "
-                f"必须等于 APP_ID '{factory.app_id}'"
+                f"Plugin directory name '{factory_file.parent.name}' "
+                f"must equal APP_ID '{factory.app_id}'"
             )
 
         # 展示元数据（版本、作者、主页、简介）和封面都来自插件包内的 plugin.json，
@@ -601,11 +601,11 @@ class ApplicationFactoryManager:
         # 校验 KEY_SIM_DIR：必须是相对目录名，防止插件从 plugin_dir 外加载脚本
         key_sim_dir = getattr(const_module, 'KEY_SIM_DIR', '')
         if not isinstance(key_sim_dir, str):
-            raise ImportError(f"插件 {factory.app_id} 的 KEY_SIM_DIR 必须是字符串")
+            raise ImportError(f"KEY_SIM_DIR of plugin {factory.app_id} must be a string")
         key_sim_path = Path(key_sim_dir)
         # anchor 非空代表带盘符或盘根前缀（如 C:outside、\outside），拼接时会逃出 plugin_dir
         if key_sim_path.is_absolute() or key_sim_path.anchor != '' or '..' in key_sim_path.parts:
-            raise ImportError(f"插件 {factory.app_id} 的 KEY_SIM_DIR 必须是相对路径")
+            raise ImportError(f"KEY_SIM_DIR of plugin {factory.app_id} must be a relative path")
         plugin_info.key_sim_dir = key_sim_dir
 
         # 注册到插件信息表（同时作为后续重复检测的依据）

@@ -18,13 +18,13 @@ class LifeOnLineSettingFlyout(AppSettingFlyout):
 
     def _setup_ui(self, layout: QVBoxLayout) -> None:
         self.times_opt = SpinBoxSettingCard(
-            icon='', title='每日次数',
+            icon='', title='Daily Runs',
             minimum=0, maximum=20000,
             margins=self.card_margins,
         )
         layout.addWidget(self.times_opt)
 
-        self.done_title = SettingCardBase(icon='', title='完成次数', margins=self.card_margins)
+        self.done_title = SettingCardBase(icon='', title='Completed Runs', margins=self.card_margins)
         self.done_value = SettingCardBase(icon='', title='', margins=self.card_margins)
 
         done_row = QHBoxLayout()
@@ -51,7 +51,7 @@ class LifeOnLineSettingFlyout(AppSettingFlyout):
         )
 
         self.times_opt.init_with_adapter(get_prop_adapter(config, 'daily_plan_times'))
-        self.done_value.titleLabel.setText(f'当日: {run_record.daily_run_times}')
+        self.done_value.titleLabel.setText(f'Today: {run_record.daily_run_times}')
 
         team_list = ([ConfigItem('游戏内配队', -1)] +
                      [ConfigItem(team.name, team.idx) for team in self.ctx.team_config.team_list])

@@ -103,10 +103,10 @@ def _scan_directory(
             const_files = sorted(app_dir.glob('*_const.py'))
         relative_dir = app_dir.relative_to(project_root)
         if len(factory_files) != 1:
-            errors.append(f'{relative_dir}: 应用目录必须只有一个 factory 文件')
+            errors.append(f'{relative_dir}: app directory must have exactly one factory file')
             continue
         if len(const_files) != 1:
-            errors.append(f'{relative_dir}: 应用目录必须只有一个 const 文件')
+            errors.append(f'{relative_dir}: app directory must have exactly one const file')
             continue
 
         const_file = const_files[0]
@@ -119,19 +119,19 @@ def _scan_directory(
             priority = fields.get('PRIORITY')
 
             if not isinstance(app_id, str):
-                raise ValueError('APP_ID 必须为字符串')
+                raise ValueError('APP_ID must be a string')
             if not isinstance(app_name, str):
-                raise ValueError('APP_NAME 必须为字符串')
+                raise ValueError('APP_NAME must be a string')
             if not isinstance(default_group, bool):
-                raise ValueError('DEFAULT_GROUP 必须为布尔值')
+                raise ValueError('DEFAULT_GROUP must be a boolean')
             if not isinstance(internal_app, bool):
-                raise ValueError('INTERNAL_APP 必须为布尔值')
+                raise ValueError('INTERNAL_APP must be a boolean')
             if default_group and internal_app:
-                raise ValueError('DEFAULT_GROUP 和 INTERNAL_APP 不能同时为 True')
+                raise ValueError('DEFAULT_GROUP and INTERNAL_APP cannot both be True')
             if priority is not None and (
                 not isinstance(priority, int) or isinstance(priority, bool)
             ):
-                raise ValueError('PRIORITY 必须为整数')
+                raise ValueError('PRIORITY must be an integer')
         except (OSError, SyntaxError, ValueError) as exc:
             errors.append(f'{const_file.relative_to(project_root)}: {exc}')
             continue
@@ -182,7 +182,7 @@ def scan_application_priorities() -> tuple[list[ApplicationPriorityItem], list[s
 
 def main() -> int:
     items, errors = scan_application_priorities()
-    print(f'APP 优先级扫描结果：{len(items)} 个应用')
+    print(f'APP priority scan result: {len(items)} apps')
     print('PRIORITY  DEFAULT  INTERNAL  SOURCE       APP_ID                           APP_NAME  CONST_FILE')
     for item in items:
         priority = str(item.priority) if item.priority is not None else '-'
@@ -194,7 +194,7 @@ def main() -> int:
         )
 
     if errors:
-        print('\n扫描失败：', file=sys.stderr)
+        print('\nScan failed:', file=sys.stderr)
         for error in errors:
             print(f'- {error}', file=sys.stderr)
         return 1

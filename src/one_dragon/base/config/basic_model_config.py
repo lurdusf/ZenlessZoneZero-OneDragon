@@ -74,7 +74,7 @@ class BasicModelConfig(YamlConfig):
         )
         if not download_url:
             raise ValueError(
-                f'模型资源 {config_key} 未配置下载源 {source_id}'
+                f'Model resource {config_key} has no download source {source_id} configured'
             )
         return download_url
 

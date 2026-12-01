@@ -46,7 +46,7 @@ class PcScreenshotController:
             截图数组，失败返回 None
         """
         if not self.active_strategy_name and not independent:
-            log.error("截图方法尚未初始化，请先调用 init_screenshot()")
+            log.error("Screenshot method not initialized, call init_screenshot() first")
             return None
 
         rect: Rect = self.game_win.win_rect

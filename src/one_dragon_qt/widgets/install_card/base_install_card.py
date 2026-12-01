@@ -65,7 +65,7 @@ class BaseInstallCard(MultiPushSettingCard):
                  title_cn: str,
                  install_method: Callable[[Callable[[float, str], None]], Tuple[bool, str]],
                  install_btn_icon: FluentIcon = FluentIcon.DOWN,
-                 install_btn_text_cn: str = '默认安装',
+                 install_btn_text_cn: str = 'Default Install',
                  content_cn: str = '未安装',
                  left_widgets: List[QWidget] = None,
                  parent=None
@@ -104,7 +104,7 @@ class BaseInstallCard(MultiPushSettingCard):
         :return:
         """
         if self.install_runner.isRunning():
-            log.warning('我知道你很急 但你先别急 正在运行了')
+            log.warning("I know you're in a hurry, but hold on, it's already running")
             return
         self.install_btn.setDisabled(True)
         self.install_runner.start()
@@ -147,7 +147,7 @@ class BaseInstallCard(MultiPushSettingCard):
         :return:
         """
         if self.display_checker.isRunning():
-            log.warning('我知道你很急 但你先别急 正在运行了')
+            log.warning("I know you're in a hurry, but hold on, it's already running")
             return
         self.setContent(gt('检查中'))
         self.display_checker.start()

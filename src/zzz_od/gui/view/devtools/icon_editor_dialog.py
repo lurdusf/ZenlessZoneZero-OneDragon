@@ -18,7 +18,7 @@ class IconEditorDialog(QDialog):
         self.current_icon_list = []
         self.selected_row = -1
         
-        self.setWindowTitle('图标编辑器')
+        self.setWindowTitle('Icon Editor')
         self.setModal(False)  # 非模态对话框，允许与主窗口交互
         self.resize(700, 500)
 
@@ -35,7 +35,7 @@ class IconEditorDialog(QDialog):
         # 创建表格
         self.table = QTableWidget()
         self.table.setColumnCount(6)
-        self.table.setHorizontalHeaderLabels(['图标名称', '模板ID', 'X坐标', 'Y坐标', '传送X', '传送Y'])
+        self.table.setHorizontalHeaderLabels(['Icon Name', 'Template ID', 'X Coord', 'Y Coord', 'Teleport X', 'Teleport Y'])
         
         # 设置表格属性
         self.table.setSelectionBehavior(QAbstractItemView.SelectRows)
@@ -57,33 +57,33 @@ class IconEditorDialog(QDialog):
         layout.addWidget(self.table)
 
         # 状态标签
-        self.status_label = QLabel('提示：点击表格行可在主窗口地图上高亮对应图标位置；选中行后可设置传送坐标或删除图标')
+        self.status_label = QLabel('Tip: click a table row to highlight that icon on the main window map; select a row to set its teleport coordinates or delete the icon')
         self.status_label.setStyleSheet("color: #666; font-size: 12px; padding: 5px;")
         layout.addWidget(self.status_label)
 
         # 按钮布局
         button_layout = QHBoxLayout()
 
-        self.set_tp_pos_btn = PushButton('设置传送坐标', self)
+        self.set_tp_pos_btn = PushButton('Set Teleport Coords', self)
         self.set_tp_pos_btn.setIcon(FluentIcon.GLOBE)
-        self.set_tp_pos_btn.setToolTip('将主窗口当前计算坐标设置为选中图标的传送坐标')
+        self.set_tp_pos_btn.setToolTip("Set the main window's current calculated coordinates as the selected icon's teleport coordinates")
         self.set_tp_pos_btn.clicked.connect(self._on_set_tp_pos_clicked)
         self.set_tp_pos_btn.setEnabled(False)  # 初始状态禁用
 
-        self.delete_btn = PushButton('删除图标', self)
+        self.delete_btn = PushButton('Delete Icon', self)
         self.delete_btn.setIcon(FluentIcon.DELETE)
-        self.delete_btn.setToolTip('删除选中的图标')
+        self.delete_btn.setToolTip('Delete the selected icon')
         self.delete_btn.clicked.connect(self._on_delete_clicked)
         self.delete_btn.setEnabled(False)  # 初始状态禁用
 
-        self.save_btn = PushButton('保存', self)
+        self.save_btn = PushButton('Save', self)
         self.save_btn.setIcon(FluentIcon.SAVE)
-        self.save_btn.setToolTip('保存图标名称修改')
+        self.save_btn.setToolTip('Save icon name changes')
         self.save_btn.clicked.connect(self._on_save_clicked)
 
-        self.cancel_btn = PushButton('取消', self)
+        self.cancel_btn = PushButton('Cancel', self)
         self.cancel_btn.setIcon(FluentIcon.CANCEL)
-        self.cancel_btn.setToolTip('取消修改并关闭')
+        self.cancel_btn.setToolTip('Discard changes and close')
         self.cancel_btn.clicked.connect(self._on_cancel_clicked)
 
         button_layout.addWidget(self.set_tp_pos_btn)
@@ -225,8 +225,8 @@ class IconEditorDialog(QDialog):
             icon = self.current_icon_list[self.selected_row]
             reply = QMessageBox.question(
                 self,
-                '确认删除',
-                f'确定要删除图标 "{icon.icon_name}" ({icon.template_id}) 吗？\n此操作不可撤销。',
+                'Confirm Delete',
+                f'Delete icon "{icon.icon_name}" ({icon.template_id})?\nThis cannot be undone.',
                 QMessageBox.Yes | QMessageBox.No,
                 QMessageBox.No
             )
@@ -256,9 +256,9 @@ class IconEditorDialog(QDialog):
                     self.set_tp_pos_for_selected_icon(pos)
                 else:
                     # 可以添加提示信息
-                    print("当前没有可用的计算坐标")
+                    print("No calculated coordinates available")
             else:
-                print("无法获取主窗口坐标")
+                print("Cannot get main window coordinates")
 
     def set_tp_pos_for_selected_icon(self, pos):
         """为选中的图标设置传送坐标"""

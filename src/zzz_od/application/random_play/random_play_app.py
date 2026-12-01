@@ -202,16 +202,16 @@ class RandomPlayApp(ZApplication):
             if self._try_select_agent(agent_name, area):
                 return self.round_by_find_and_click_area(self.last_screenshot, '影像店营业', '确认',
                                                          retry_wait=1)
-            log.info(f'代理人匹配失败: {agent_name}')
+            log.info(f'Agent match failed: {agent_name}')
 
         if self.node_retry_times >= 2:
             # 滚动多次仍未找到, 兜底选第一个位置
-            log.info('滚动多次仍未找到, 选择默认位置')
+            log.info('Still not found after scrolling several times, choosing default position')
             self.round_by_click_area('影像店营业', '宣传员-1')
             return self.round_by_find_and_click_area(self.last_screenshot, '影像店营业', '确认',
                                                      retry_wait=1)
         # 向下滚动并重试
-        log.info('所有候选代理人匹配失败, 向下滚动重试')
+        log.info('All candidate agents failed to match, scrolling down to retry')
         self.scroll_area('影像店营业', '宣传员列表')
         return self.round_retry(wait=0.5)
 
@@ -288,7 +288,7 @@ class RandomPlayApp(ZApplication):
                 continue
             self._need_video_themes.append(theme)
 
-        log.info(f'所需主题 {self._need_video_themes}')
+        log.info(f'Required themes {self._need_video_themes}')
         return self.round_success()
 
     @node_from(from_name='识别录像带主题')

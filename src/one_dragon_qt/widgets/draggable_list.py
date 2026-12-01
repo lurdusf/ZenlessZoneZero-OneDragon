@@ -460,7 +460,7 @@ class DraggableList(QWidget):
             透明度效果由 DraggableList 的 enable_opacity_effect 参数统一控制
         """
         if position < 0 or position > len(self._items):
-            raise IndexError(f"位置 {position} 超出范围")
+            raise IndexError(f"Position {position} out of range")
 
         item = DraggableListItem(data, position, content_widget, parent=self,
                                 enable_opacity_effect=self._enable_opacity_effect)
@@ -481,7 +481,7 @@ class DraggableList(QWidget):
             IndexError: 当位置超出范围时抛出
         """
         if position < 0 or position >= len(self._items):
-            raise IndexError(f"位置 {position} 超出范围")
+            raise IndexError(f"Position {position} out of range")
 
         item = self._items.pop(position)
         self._layout.removeWidget(item)

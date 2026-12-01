@@ -69,7 +69,7 @@ class ChargePlanApp(ZApplication):
             plan.skipped = False
         current_dt = self.run_record.get_current_dt()
         if self.config.try_reset_plan_times_by_dt(current_dt):
-            log.info('已按游戏刷新日重置体力计划已运行次数 %s', current_dt)
+            log.info('Reset charge plan run count on game daily reset %s', current_dt)
         return self.round_success()
 
     @node_from(from_name='挑战完成')
@@ -138,7 +138,7 @@ class ChargePlanApp(ZApplication):
         self.backup_battery_charge = backup_battery_charge
         self.ether_battery = ether_battery
         self.run_record.record_current_charge_power(self.battery_charge)
-        log.info('剩余电量 %s 储蓄电量 %s 以太电池 %s', self.battery_charge, self.backup_battery_charge, self.ether_battery)
+        log.info('Remaining charge %s, backup charge %s, Ether Batteries %s', self.battery_charge, self.backup_battery_charge, self.ether_battery)
         if self.config.double_reward and not self.double_reward_checked:
             self.double_reward_checked = True
             return self.round_success('查看双倍活动')

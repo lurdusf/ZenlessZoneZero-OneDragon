@@ -16,13 +16,13 @@ class CvTemplateMatchingStep(CvStep):
 
     def get_params(self) -> Dict[str, Any]:
         return {
-            'template_name': {'type': 'enum_template_image', 'default': '', 'label': '模板图像名称', 'tooltip': '用于在原图中滑窗搜索的模板小图。'},
-            'threshold': {'type': 'float', 'default': 0.8, 'range': (0.0, 1.0), 'label': '匹配置信度', 'tooltip': '匹配结果的置信度阈值。只有高于此值的匹配才会被接受。'},
-            'method': {'type': 'enum', 'default': 'TM_CCOEFF_NORMED', 'options': list(self.method_map.keys()), 'label': '匹配算法', 'tooltip': '选择模板匹配的计算方法。'},
+            'template_name': {'type': 'enum_template_image', 'default': '', 'label': 'Template Image Name', 'tooltip': 'Small template image used for sliding-window search in the source image.'},
+            'threshold': {'type': 'float', 'default': 0.8, 'range': (0.0, 1.0), 'label': 'Match Confidence', 'tooltip': 'Confidence threshold for matches. Only matches above this value are accepted.'},
+            'method': {'type': 'enum', 'default': 'TM_CCOEFF_NORMED', 'options': list(self.method_map.keys()), 'label': 'Matching Algorithm', 'tooltip': 'Choose the template matching method.'},
         }
 
     def get_description(self) -> str:
-        return "在当前图像上寻找与模板图像最匹配的区域。这个步骤不依赖之前的二值化或轮廓步骤。"
+        return "Find the area of the current image that best matches the template image. This step does not depend on earlier threshold or contour steps."
 
     def _execute(self, context: CvPipelineContext, template_name: str = '', threshold: float = 0.8, method: str = 'TM_CCOEFF_NORMED', **kwargs):
         from one_dragon_qt.logic.image_analysis_logic import ImageAnalysisLogic
@@ -31,12 +31,12 @@ class CvTemplateMatchingStep(CvStep):
         template_image = None # logic.load_template_image(template_name) 
 
         if template_image is None:
-            context.analysis_results.append(f"错误：无法加载图像模板 {template_name}")
+            context.analysis_results.append(f"Error: cannot load image template {template_name}")
             return
 
         cv2_method = self.method_map.get(method)
         if cv2_method is None:
-            context.analysis_results.append(f"错误：无效的匹配方法 {method}")
+            context.analysis_results.append(f"Error: invalid matching method {method}")
             return
 
         result = cv2.matchTemplate(context.display_image, template_image, cv2_method)
@@ -49,6 +49,6 @@ class CvTemplateMatchingStep(CvStep):
             
             # 在显示图像上绘制矩形
             cv2.rectangle(context.display_image, top_left, bottom_right, (0, 255, 255), 2)
-            context.analysis_results.append(f"找到匹配，置信度 {max_val:.4f} at {top_left}")
+            context.analysis_results.append(f"Match found, confidence {max_val:.4f} at {top_left}")
         else:
-            context.analysis_results.append(f"未找到足够置信度的匹配 (最高 {max_val:.4f})")
+            context.analysis_results.append(f"No match with enough confidence found (best {max_val:.4f})")

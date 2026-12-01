@@ -69,7 +69,7 @@ class UpdateService:
         try:
             latest_stable, latest_beta = self.git_service.get_latest_tag()
         except Exception:
-            log.error('获取最新启动器版本失败', exc_info=True)
+            log.error('Failed to get latest launcher version', exc_info=True)
             latest_stable, latest_beta = '', ''
         result = (current_version, latest_stable, latest_beta)
         self._launcher_version_cache[launcher_type] = result
@@ -199,10 +199,10 @@ class UpdateService:
         """校验临时目录后再备份并替换启动器，失败时自动回滚。"""
         staged_exe = staging_dir / self.get_launcher_exe_name(launcher_type)
         if not staged_exe.is_file() or staged_exe.stat().st_size == 0:
-            raise RuntimeError('启动器更新包校验失败')
+            raise RuntimeError('Launcher update package verification failed')
         staged_runtime = staging_dir / RUNTIME_DIR
         if launcher_type == 'runtime' and not staged_runtime.is_dir():
-            raise RuntimeError('启动器运行环境缺失')
+            raise RuntimeError('Launcher runtime environment missing')
 
         work_dir = Path(os_utils.get_work_dir())
         backup_prepared = False
@@ -248,7 +248,7 @@ class UpdateService:
         if launcher_type == 'runtime':
             # 当前进程可能仍占用已改名的 exe 和 .runtime 备份 Windows 无法立即删除
             # 保留到下次启动 由 restore_interrupted_launcher_update 确认新版本有效后清理
-            log.info('集成启动器更新完成 备份将在下次启动时清理')
+            log.info('Integrated launcher updated, backup will be cleaned up on next start')
             return
         self._cleanup_launcher_backup(launcher_type)
 
@@ -268,7 +268,7 @@ class UpdateService:
                 if launcher_type == 'runtime' and runtime_backup_path.exists():
                     shutil.rmtree(runtime_backup_path)
             except Exception:
-                log.error('清理旧启动器备份失败', exc_info=True)
+                log.error('Failed to clean up old launcher backup', exc_info=True)
                 raise
 
             exe_backed_up = False
@@ -276,35 +276,35 @@ class UpdateService:
                 if exe_path.exists():
                     exe_path.replace(backup_path)
                     exe_backed_up = True
-                    log.info(f'备份文件: {exe_path.name} -> {backup_path.name}')
+                    log.info(f'Backing up file: {exe_path.name} -> {backup_path.name}')
                 if launcher_type == 'runtime' and runtime_path.exists():
                     self._rename_runtime_dir(runtime_path, runtime_backup_path)
-                    log.info(f'备份目录: {runtime_path.name} -> {runtime_backup_path.name}')
+                    log.info(f'Backing up directory: {runtime_path.name} -> {runtime_backup_path.name}')
             except Exception:
-                log.error('备份启动器失败', exc_info=True)
+                log.error('Failed to back up launcher', exc_info=True)
                 if exe_backed_up and backup_path.exists():
                     try:
                         backup_path.replace(exe_path)
                     except Exception:
-                        log.error('恢复已备份的启动器文件失败', exc_info=True)
+                        log.error('Failed to restore backed-up launcher files', exc_info=True)
                 raise
             return
 
         if backup_path.exists():
             try:
                 backup_path.replace(exe_path)
-                log.info(f'回滚文件: {backup_path.name} -> {exe_path.name}')
+                log.info(f'Rolling back file: {backup_path.name} -> {exe_path.name}')
             except Exception:
-                log.error(f'回滚文件失败 {backup_path.name}', exc_info=True)
+                log.error(f'Failed to roll back file {backup_path.name}', exc_info=True)
 
         if launcher_type == 'runtime' and runtime_backup_path.exists():
             try:
                 if runtime_path.exists():
                     shutil.rmtree(runtime_path)
                 self._rename_runtime_dir(runtime_backup_path, runtime_path)
-                log.info(f'回滚目录: {runtime_backup_path.name} -> {runtime_path.name}')
+                log.info(f'Rolling back directory: {runtime_backup_path.name} -> {runtime_path.name}')
             except Exception:
-                log.error(f'回滚目录失败 {runtime_backup_path.name}', exc_info=True)
+                log.error(f'Failed to roll back directory {runtime_backup_path.name}', exc_info=True)
 
     @staticmethod
     def _release_runtime_dir_handles() -> None:
@@ -330,7 +330,7 @@ class UpdateService:
                 last_error = error
                 if attempt == 0:
                     log.warning(
-                        f'重命名目录失败，释放文件句柄后重试: {src.name} -> {dst.name} {error}'
+                        f'Failed to rename directory, retrying after releasing file handles: {src.name} -> {dst.name} {error}'
                     )
                 self._release_runtime_dir_handles()
                 time.sleep(0.3)
@@ -346,18 +346,18 @@ class UpdateService:
         if backup_path.exists():
             try:
                 backup_path.unlink()
-                log.info(f'删除备份文件: {backup_name}')
+                log.info(f'Deleting backup file: {backup_name}')
             except Exception as e:
-                log.error(f'删除备份文件失败 {backup_name}: {e}')
+                log.error(f'Failed to delete backup file {backup_name}: {e}')
 
         if launcher_type == 'runtime':
             runtime_backup_path = work_dir / RUNTIME_DIR_BACKUP
             if runtime_backup_path.exists():
                 try:
                     shutil.rmtree(runtime_backup_path)
-                    log.info(f'删除备份目录: {RUNTIME_DIR_BACKUP}')
+                    log.info(f'Deleting backup directory: {RUNTIME_DIR_BACKUP}')
                 except Exception as e:
-                    log.error(f'删除备份目录失败 {RUNTIME_DIR_BACKUP}: {e}')
+                    log.error(f'Failed to delete backup directory {RUNTIME_DIR_BACKUP}: {e}')
 
     @staticmethod
     def _delete_legacy_launcher_files() -> None:
@@ -374,6 +374,6 @@ class UpdateService:
             if legacy_path.exists():
                 try:
                     legacy_path.unlink()
-                    log.info(f'删除旧版本遗留文件: {legacy_file}')
+                    log.info(f'Deleting legacy file from old version: {legacy_file}')
                 except Exception as e:
-                    log.error(f'删除旧版本遗留文件失败 {legacy_file}: {e}')
+                    log.error(f'Failed to delete legacy file from old version {legacy_file}: {e}')

@@ -11,24 +11,24 @@ class CvContourPropertiesStep(CvStep):
 
     def get_params(self) -> Dict[str, Any]:
         return {
-            'show_bounding_box': {'type': 'bool', 'default': True, 'label': '显示外接矩形', 'tooltip': '是否在图像上用蓝色矩形框出每个轮廓。'},
-            'show_center': {'type': 'bool', 'default': True, 'label': '显示质心', 'tooltip': '是否在图像上用红色点标出每个轮廓的质心。'},
+            'show_bounding_box': {'type': 'bool', 'default': True, 'label': 'Show Bounding Box', 'tooltip': 'Whether to outline each contour with a blue rectangle on the image.'},
+            'show_center': {'type': 'bool', 'default': True, 'label': 'Show Centroid', 'tooltip': "Whether to mark each contour's centroid with a red dot on the image."},
         }
 
     def get_description(self) -> str:
-        return "计算每个轮廓的详细几何属性，并将其输出到分析结果中。也会在图像上绘制辅助信息。"
+        return "Compute detailed geometric properties of each contour and output them to the analysis results. Also draws helper info on the image."
 
     def _execute(self, context: CvPipelineContext, show_bounding_box: bool = True, show_center: bool = True, **kwargs):
         if not context.debug_mode:
             return  # 非调试模式直接跳过
 
         if not context.contours:
-            context.analysis_results.append("没有轮廓可供分析")
+            context.analysis_results.append("No contours to analyze")
             return
 
         display_with_props = context.display_image.copy()
         total_contours = len(context.contours)
-        context.analysis_results.append(f"开始分析 {total_contours} 个轮廓的属性...")
+        context.analysis_results.append(f"Analyzing properties of {total_contours} contours...")
 
         for i, contour in enumerate(context.contours):
             moments = cv2.moments(contour)
@@ -45,12 +45,12 @@ class CvContourPropertiesStep(CvStep):
             aspect_ratio = float(w) / h if h != 0 else 0
 
             result_str = (
-                f"  [轮廓 {i}]: "
-                f"面积={area:.2f}, "
-                f"周长={perimeter:.2f}, "
-                f"质心=({cx}, {cy}), "
-                f"外接矩形=({x},{y},{w},{h}), "
-                f"长宽比={aspect_ratio:.2f}"
+                f"  [Contour {i}]: "
+                f"Area={area:.2f}, "
+                f"Perimeter={perimeter:.2f}, "
+                f"Centroid=({cx}, {cy}), "
+                f"Bounding box=({x},{y},{w},{h}), "
+                f"Aspect ratio={aspect_ratio:.2f}"
             )
             context.analysis_results.append(result_str)
 
@@ -61,4 +61,4 @@ class CvContourPropertiesStep(CvStep):
                 cv2.circle(display_with_props, (cx, cy), 5, (0, 0, 255), -1)  # 红色中心点
 
         context.display_image = display_with_props
-        context.analysis_results.append("轮廓属性分析完成。")
+        context.analysis_results.append("Contour property analysis complete.")

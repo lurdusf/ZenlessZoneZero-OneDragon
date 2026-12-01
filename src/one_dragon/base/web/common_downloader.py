@@ -109,9 +109,9 @@ class CommonDownloader:
         candidates += [i for i in self.param.download_urls if i not in candidates]
 
         if len(candidates) == 0:
-            log.error('没有可用的下载源')
+            log.error('No download source available')
             if status_callback is not None:
-                status_callback(ResourceDownloadProgress(phase='failed', message='没有可用的下载源'))
+                status_callback(ResourceDownloadProgress(phase='failed', message='No download source available'))
             return False
 
         save_file_path = os.path.join(self.param.save_file_path, self.param.save_file_name)
@@ -122,13 +122,13 @@ class CommonDownloader:
                 if proxy_prefix:
                     download_url = f'{proxy_prefix}/{download_url}'
 
-            log.info(f'尝试从 {source_id} 下载 {self.param.save_file_name}')
+            log.info(f'Trying to download {self.param.save_file_name} from {source_id}')
             if status_callback is not None:
                 status_callback(
                     ResourceDownloadProgress(
                         source_id=source_id,
                         phase='connecting',
-                        message='正在连接',
+                        message='Connecting',
                     )
                 )
             success = http_utils.download_file(
@@ -170,7 +170,7 @@ class CommonDownloader:
 
             if on_source_failure is not None:
                 on_source_failure(source_id)
-            log.warning(f'从 {source_id} 下载失败 尝试下一个源')
+            log.warning(f'Download from {source_id} failed, trying next source')
 
         return False
 

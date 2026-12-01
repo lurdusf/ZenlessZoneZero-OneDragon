@@ -39,7 +39,7 @@ class OcrMatcher:
             on_source_failure: Callable[[str], None] | None = None,
             fallback_on_slow: bool = False,
     ) -> bool:
-        raise NotImplementedError('由具体的OCR实现提供')
+        raise NotImplementedError('Provided by the concrete OCR implementation')
 
     def run_ocr_single_line(self, image: MatLike, threshold: float | None = None, strict_one_line: bool = True) -> str:
         """
@@ -50,7 +50,7 @@ class OcrMatcher:
         :param strict_one_line: True时认为当前只有单行文本 False时依赖程序合并成一行
         :return:
         """
-        raise NotImplementedError('由具体的OCR实现提供')
+        raise NotImplementedError('Provided by the concrete OCR implementation')
 
     def run_ocr(self, image: MatLike, threshold: float | None = None,
                 merge_line_distance: float = -1) -> dict[str, MatchResultList]:
@@ -61,7 +61,7 @@ class OcrMatcher:
         :param merge_line_distance: 多少行距内合并结果 -1为不合并 理论中文情况不会出现过长分行的 这里只是为了兼容英语的情况
         :return: {key_word: []}
         """
-        raise NotImplementedError('由具体的OCR实现提供')
+        raise NotImplementedError('Provided by the concrete OCR implementation')
 
     def ocr(
             self,
@@ -80,7 +80,7 @@ class OcrMatcher:
         Returns:
             ocr_result_list: 识别结果列表
         """
-        raise NotImplementedError('由具体的OCR实现提供')
+        raise NotImplementedError('Provided by the concrete OCR implementation')
 
     def crop_and_run_ocr(
             self,

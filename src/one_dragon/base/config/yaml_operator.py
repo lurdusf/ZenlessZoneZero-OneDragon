@@ -17,7 +17,7 @@ def read_cache_or_load(file_path: str) -> dict | list:
         return copy.deepcopy(cached[1])
 
     with open(file_path, encoding="utf-8") as file:
-        log.debug(f"加载yaml: {file_path}")
+        log.debug(f"Loading yaml: {file_path}")
         data = yaml_utils.safe_load(file)
         if data is None:
             data = {}
@@ -68,7 +68,7 @@ class YamlOperator:
         try:
             self.data = read_cache_or_load(self.file_path)
         except Exception:
-            log.error(f'文件读取失败 将使用默认值 {self.file_path}', exc_info=True)
+            log.error(f'Failed to read file, using defaults {self.file_path}', exc_info=True)
             return
 
         if self.data is None:
@@ -88,7 +88,7 @@ class YamlOperator:
                 shutil.copyfile(self._copy_on_write_source_path, write_path)
             except FileNotFoundError:
                 log.error(
-                    f'复制配置文件失败 来源文件不存在 source={self._copy_on_write_source_path} write_path={write_path}'
+                    f'Failed to copy config file: source file does not exist source={self._copy_on_write_source_path} write_path={write_path}'
                 )
                 return False
 

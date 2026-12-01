@@ -40,7 +40,7 @@ class ExecutionInfo:
 
     @cached_property
     def priority_display(self) -> str:
-        return '无优先级' if self.priority is None else str(self.priority)
+        return 'No priority' if self.priority is None else str(self.priority)
 
     @cached_property
     def trigger_display(self) -> str:

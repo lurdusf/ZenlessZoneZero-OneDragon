@@ -13,23 +13,23 @@ class CvStepFilterByCentroidDistance(CvStep):
 
     def get_params(self) -> Dict[str, Any]:
         return {
-            'max_distance': {'type': 'int', 'default': 10, 'range': (0, 1000), 'label': '最大邻近距离', 'tooltip': '一个轮廓的质心到另一个轮廓质心的最大距离。若一个轮廓在此距离内没有任何邻居，则被视为孤立点并被过滤。'},
-            'draw_contours': {'type': 'bool', 'default': True, 'label': '绘制保留轮廓', 'tooltip': '是否在调试图像上画出非孤立的轮廓。'},
+            'max_distance': {'type': 'int', 'default': 10, 'range': (0, 1000), 'label': 'Max Neighbor Distance', 'tooltip': "Maximum distance from one contour's centroid to another's. A contour with no neighbor within this distance is treated as isolated and filtered out."},
+            'draw_contours': {'type': 'bool', 'default': True, 'label': 'Draw Kept Contours', 'tooltip': 'Whether to draw the non-isolated contours on the debug image.'},
         }
 
     def get_description(self) -> str:
-        return "根据轮廓质心之间的距离进行过滤。如果一个轮廓在指定的`max_distance`内找不到任何其他轮廓的质心，它就会被过滤掉。"
+        return "Filter contours by the distance between their centroids. A contour that finds no other contour's centroid within `max_distance` is filtered out."
 
     def _execute(self, context: CvPipelineContext, max_distance: int = 10, draw_contours: bool = True, **kwargs):
         # 数量保护检查
         if len(context.contours) > 1000:
             context.success = False
-            context.analysis_results.append("轮廓数量超过1000，跳过处理")
+            context.analysis_results.append("More than 1000 contours, skipping processing")
             context.contours = []  # 清空轮廓列表
             return
 
         if len(context.contours) < 2:
-            context.analysis_results.append("轮廓数量不足2，跳过质心距离过滤")
+            context.analysis_results.append("Fewer than 2 contours, skipping centroid distance filter")
             return
 
         # 1. 计算所有质心
@@ -43,13 +43,13 @@ class CvStepFilterByCentroidDistance(CvStep):
                 centroids.append([cx, cy])
                 valid_indices.append(i)
             else:
-                context.analysis_results.append(f"轮廓 {i} 面积为0 (过滤)")
+                context.analysis_results.append(f"Contour {i} has zero area (filtered)")
 
         # 2. 使用K-D树进行高效邻近查询
         if len(centroids) < 2:
             context.contours = []
             context.success = False
-            context.analysis_results.append(f"有效轮廓数量不足2，无法过滤")
+            context.analysis_results.append(f"Fewer than 2 valid contours, cannot filter")
             return
 
         # 构建K-D树
@@ -70,11 +70,11 @@ class CvStepFilterByCentroidDistance(CvStep):
                 filtered_contours.append(context.contours[original_idx])
                 retained_indices.append(str(original_idx))
 
-        context.analysis_results.append(f"轮廓 {', '.join(retained_indices) if retained_indices else '无'} 被保留")
+        context.analysis_results.append(f"Contours {', '.join(retained_indices) if retained_indices else '无'} kept")
         context.contours = filtered_contours
         if not filtered_contours:
             context.success = False
-        context.analysis_results.append(f"按质心距离过滤后剩余 {len(filtered_contours)} 个轮廓")
+        context.analysis_results.append(f"{len(filtered_contours)} contours left after centroid distance filtering")
 
         if context.debug_mode and draw_contours and filtered_contours:
             display_with_contours = context.display_image.copy()

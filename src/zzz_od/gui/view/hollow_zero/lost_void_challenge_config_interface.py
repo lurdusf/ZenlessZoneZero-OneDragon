@@ -90,20 +90,20 @@ class LostVoidChallengeConfigInterface(VerticalScrollInterface):
         self.error_message.setTextColor(FluentThemeColor.RED.value)
         widget.add_widget(self.error_message)
 
-        self.name_opt = TextSettingCard(icon=FluentIcon.GAME, title='配置名称', content='默认配置复制后可修改')
+        self.name_opt = TextSettingCard(icon=FluentIcon.GAME, title='配置名称', content='Copy the default config to make changes')
         self.name_opt.value_changed.connect(self._on_name_changed)
         widget.add_widget(self.name_opt)
 
         self.predefined_team_opt = ComboBoxSettingCard(icon=FluentIcon.GAME, title='预备编队')
         widget.add_widget(self.predefined_team_opt)
 
-        self.priority_team_opt = SwitchSettingCard(icon=FluentIcon.GAME, title='当期UP代理人',
-                                                   content='每周第1次 优先选择包含当期UP的编队')
+        self.priority_team_opt = SwitchSettingCard(icon=FluentIcon.GAME, title='Current Rate-Up Agents',
+                                                   content='On the first run each week, prefer teams that include the current rate-up Agents')
         self.priority_team_opt.value_changed.connect(self.on_priority_team_changed)
         widget.add_widget(self.priority_team_opt)
 
-        self.manually_choose_agent_opt = SwitchSettingCard(icon=FluentIcon.PEOPLE, title='矩阵行动 - 手动选择代理人',
-                                                           content='需要在下框配置代理人 可用试用角色（矩阵行动无法保存默认配队）')
+        self.manually_choose_agent_opt = SwitchSettingCard(icon=FluentIcon.PEOPLE, title='Matrix Action - Choose Agents Manually',
+                                                           content="Configure Agents in the box below; trial characters are allowed (Matrix Action can't save a default team)")
         self.manually_choose_agent_opt.value_changed.connect(self.on_manually_choose_agent_changed)
         widget.add_widget(self.manually_choose_agent_opt)
 
@@ -112,16 +112,16 @@ class LostVoidChallengeConfigInterface(VerticalScrollInterface):
         widget.add_widget(self.team_info_card)
 
         self.auto_battle_opt = ComboBoxSettingCard(icon=FluentIcon.GAME, title='自动战斗',
-                                                   content='预备编队使用游戏内配队时生效')
+                                                   content='Takes effect when the preset team uses the in-game team')
         self.auto_battle_opt.value_changed.connect(self._on_auto_battle_config_changed)
         widget.add_widget(self.auto_battle_opt)
 
         self.chase_new_mode_opt = SwitchSettingCard(icon=FluentIcon.TAG, title='追新模式',
-                                                      content='优先选择未满级的调查战略，开启后将禁用下方的调查战略选项')
+                                                      content='Prefer investigation strategies that are not max level. When enabled, the investigation strategy option below is disabled')
         self.chase_new_mode_opt.value_changed.connect(self._on_chase_new_mode_toggled)
         widget.add_widget(self.chase_new_mode_opt)
 
-        self.investigation_strategy_opt = ComboBoxSettingCard(icon=FluentIcon.GAME, title='调查战略',
+        self.investigation_strategy_opt = ComboBoxSettingCard(icon=FluentIcon.GAME, title='Investigation Strategy',
                                                               options_enum=LostVoidPeriodBuffNo)
         widget.add_widget(self.investigation_strategy_opt)
 
@@ -129,24 +129,24 @@ class LostVoidChallengeConfigInterface(VerticalScrollInterface):
                                                       options_enum=LostVoidPeriodBuffNo)
         widget.add_widget(self.period_buff_no_opt)
 
-        self.store_gold_opt = SwitchSettingCard(icon=FluentIcon.GAME, title='商店-使用金币购买',
-                                                content='想不买东西速刷时或在刷取成就:「空洞金融大亨」时关闭')
+        self.store_gold_opt = SwitchSettingCard(icon=FluentIcon.GAME, title='Shop - Buy with Gear Coins',
+                                                content='Turn off for fast runs without buying, or when farming the achievement "Hollow Financial Tycoon"')
         widget.add_widget(self.store_gold_opt)
 
         self.store_blood_opt = SwitchSettingCard(icon=FluentIcon.GAME, title='商店-使用血量购买',
-                                                 content='练度低情况下 仅建议绝境武备开启')
+                                                 content='With low-level characters, only recommended for Desperate Armament')
         widget.add_widget(self.store_blood_opt)
 
         self.store_blood_min_opt = TextSettingCard(icon=FluentIcon.GAME, title='商店-使用血量购买',
-                                                   content='血量 ≥ x% 时 才会进行购买')
+                                                   content='Only buy when HP ≥ x%')
         widget.add_widget(self.store_blood_min_opt)
 
-        self.priority_new_opt = SwitchSettingCard(icon=FluentIcon.GAME, title='优先选择NEW!藏品',
-                                                  content='最高优先级 但不保证识别正确')
+        self.priority_new_opt = SwitchSettingCard(icon=FluentIcon.GAME, title='Prefer NEW! Artifacts',
+                                                  content='Highest priority, but recognition is not guaranteed to be correct')
         widget.add_widget(self.priority_new_opt)
 
-        self.buy_only_priority_2_opt = TextSettingCard(icon=FluentIcon.GAME, title='x次内只买高优先级',
-                                                       content='到达第 x 轮（已刷新 x-1 次）后 才购买高优先级之外的藏品')
+        self.buy_only_priority_2_opt = TextSettingCard(icon=FluentIcon.GAME, title='Only High Priority Within x Rounds',
+                                                       content='Only buy artifacts outside the high priority after reaching round x (x-1 refreshes)')
         widget.add_widget(self.buy_only_priority_2_opt)
 
         widget.add_stretch(1)
@@ -276,7 +276,7 @@ class LostVoidChallengeConfigInterface(VerticalScrollInterface):
         self.region_type_priority_input.setDisabled(not chosen or is_sample)
 
         if is_sample:
-            self._update_error_message('当前为默认配置，点击复制后可修改')
+            self._update_error_message('This is the default config, copy it to make changes')
         else:
             self._update_error_message('')
 
@@ -343,8 +343,8 @@ class LostVoidChallengeConfigInterface(VerticalScrollInterface):
         删除
         :return:
         """
-        _title = '删除确认'
-        _content = '即将删除该配置'
+        _title = 'Confirm Delete'
+        _content = 'This config will be deleted'
         _mb = MessageBox(gt(_title), gt(_content), self)
         _mb.yesButton.setText(gt("确定"))
         _mb.cancelButton.setText(gt("取消"))

@@ -15,7 +15,7 @@ class Gotify(PushChannel):
         config_schema = [
             PushChannelConfigField(
                 var_suffix="URL",
-                title="Gotify 地址",
+                title="Gotify URL",
                 icon="SEND",
                 field_type=FieldTypeEnum.TEXT,
                 placeholder="https://push.example.de:8080",
@@ -26,12 +26,12 @@ class Gotify(PushChannel):
                 title="App Token",
                 icon="VPN",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="Gotify 的 App Token",
+                placeholder="Gotify App Token",
                 required=True
             ),
             PushChannelConfigField(
                 var_suffix="PRIORITY",
-                title="消息优先级",
+                title="Message Priority",
                 icon="CLOUD",
                 field_type=FieldTypeEnum.COMBO,
                 options=["", "0", "1", "2", "3", "4", "5"],
@@ -78,7 +78,7 @@ class Gotify(PushChannel):
 
             # Gotify 目前不支持图片推送，忽略图片参数
             if image is not None:
-                log.info("Gotify 暂不支持图片推送，仅发送文本消息")
+                log.info("Gotify does not support image notifications yet, sending text only")
 
             # 构建请求数据
             data = {
@@ -96,24 +96,24 @@ class Gotify(PushChannel):
                 result = response.json()
 
                 if result.get("id"):
-                    log.info("gotify 推送成功！")
+                    log.info("gotify notification sent!")
                     return True, "推送成功"
                 else:
-                    error_msg = f"gotify 推送失败！"
+                    error_msg = f"gotify notification failed!"
                     log.error(error_msg)
                     return False, error_msg
 
             except requests.RequestException as e:
-                error_msg = f"gotify 请求异常: {str(e)}"
+                error_msg = f"gotify request error: {str(e)}"
                 log.error(error_msg)
                 return False, error_msg
             except Exception as e:
-                error_msg = f"gotify 推送异常: {str(e)}"
+                error_msg = f"gotify notification error: {str(e)}"
                 log.error(error_msg)
                 return False, error_msg
 
         except Exception as e:
-            return False, f"gotify 推送系统异常: {str(e)}"
+            return False, f"gotify notification system error: {str(e)}"
 
     def validate_config(self, config: dict[str, str]) -> tuple[bool, str]:
         """
@@ -129,9 +129,9 @@ class Gotify(PushChannel):
         token = config.get('TOKEN', '')
 
         if len(url) == 0:
-            return False, "Gotify 地址不能为空"
+            return False, "Gotify URL cannot be empty"
 
         if len(token) == 0:
-            return False, "App Token 不能为空"
+            return False, "App Token cannot be empty"
 
-        return True, "配置验证通过"
+        return True, "Config validation passed"

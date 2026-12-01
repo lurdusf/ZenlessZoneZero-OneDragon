@@ -216,11 +216,11 @@ class OverlayHudWindow:
         self._engine.load(QUrl.fromLocalFile(str(self._qml_path)))
         roots = self._engine.rootObjects()
         if not roots:
-            raise RuntimeError("overlay_hud.qml 加载失败，无 root 对象")
+            raise RuntimeError("Failed to load overlay_hud.qml, no root object")
         root = roots[0]
         if not isinstance(root, QQuickWindow):
             raise RuntimeError(
-                f"overlay_hud.qml 根对象类型异常: {type(root).__name__}"
+                f"overlay_hud.qml root object has unexpected type: {type(root).__name__}"
             )
         # 校验通过再赋值，避免异常时 self._window 被污染、后续复用到错误对象
         self._window = root

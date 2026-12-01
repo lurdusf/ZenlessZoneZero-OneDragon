@@ -20,26 +20,26 @@ class WePlusBot(PushChannel):
         config_schema = [
             PushChannelConfigField(
                 var_suffix="TOKEN",
-                title="用户令牌",
+                title="User Token",
                 icon="VPN",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="请输入用户令牌",
+                placeholder="Enter user token",
                 required=True
             ),
             PushChannelConfigField(
                 var_suffix="RECEIVER",
-                title="消息接收者",
+                title="Message Recipient",
                 icon="PEOPLE",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="请输入消息接收者",
+                placeholder="Enter message recipient",
                 required=True
             ),
             PushChannelConfigField(
                 var_suffix="VERSION",
-                title="调用版本",
+                title="API Version",
                 icon="CLOUD",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="可选",
+                placeholder="Optional",
                 required=False
             )
         ]
@@ -107,11 +107,11 @@ class WePlusBot(PushChannel):
             if response_json.get("code") == 200:
                 return True, "推送成功"
             else:
-                return False, "推送失败"
+                return False, "Notification failed"
 
         except Exception as e:
-            log.error("微加机器人 推送异常", exc_info=True)
-            return False, f"微加机器人推送异常：{str(e)}"
+            log.error("WePlus Bot notification error", exc_info=True)
+            return False, f"WePlus Bot notification error: {str(e)}"
 
     def validate_config(self, config: dict[str, str]) -> tuple[bool, str]:
         """
@@ -127,9 +127,9 @@ class WePlusBot(PushChannel):
         receiver = config.get('RECEIVER', '')
 
         if len(token) == 0:
-            return False, "用户令牌不能为空"
+            return False, "User token cannot be empty"
 
         if len(receiver) == 0:
-            return False, "消息接收者不能为空"
+            return False, "Message recipient cannot be empty"
 
-        return True, "配置验证通过"
+        return True, "Config validation passed"

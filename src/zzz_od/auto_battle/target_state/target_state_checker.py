@@ -81,11 +81,11 @@ class TargetStateChecker:
             return None
 
         if not task.area_name:
-            log.error(f'任务 {task.task_id}: 多模板匹配缺少区域名')
+            log.error(f'Task {task.task_id}: multi-template match missing area name')
             return None
         area = self.ctx.screen_loader.get_area('战斗画面', task.area_name)
         if area is None:
-            log.error(f'任务 {task.task_id}: 战斗画面中找不到区域 {task.area_name}')
+            log.error(f'Task {task.task_id}: area {task.area_name} not found in battle screen')
             return None
 
         preferred = self._preferred_state.get(task.task_id)
@@ -96,7 +96,7 @@ class TargetStateChecker:
             template_name = params.get('template_name')
             threshold = params.get('threshold', 0.85)
             if not template_name:
-                log.error(f'状态 {state_def.state_name}: 缺少模板名称')
+                log.error(f'State {state_def.state_name}: missing template name')
                 continue
             sub_dir, template_id = template_name.split('/')
             match_result = self.ctx.tm.crop_and_match_template(
@@ -108,7 +108,7 @@ class TargetStateChecker:
             )
             if match_result.max is None:
                 continue
-            log.debug(f'任务 {task.task_id}: {state_def.state_name} 置信度 {match_result.max.confidence:.4f}')
+            log.debug(f'Task {task.task_id}: {state_def.state_name} confidence {match_result.max.confidence:.4f}')
             self._preferred_state[task.task_id] = state_def.state_name
             return state_def.state_name
 
@@ -128,7 +128,7 @@ class TargetStateChecker:
             # 将start_time传递给具体的检查函数
             return handler(cv_result, state_def, cv_result.start_time)
         else:
-            log.debug(f"未知的 TargetCheckWay: {state_def.check_way} for state {state_def.state_name}")
+            log.debug(f"Unknown TargetCheckWay: {state_def.check_way} for state {state_def.state_name}")
             return False # 未知check_way视为不处理
 
     def _check_contour_count(self, cv_result: CvPipelineContext, state_def: TargetStateDef, _start_time: float) -> bool | None:
@@ -240,17 +240,17 @@ class TargetStateChecker:
 
         # 1. 验证输入
         if not cv_result.contours:
-            log.debug(f"状态 {state_def.state_name}: 未找到轮廓")
+            log.debug(f"State {state_def.state_name}: contour not found")
             return None if state_def.clear_on_miss else False
 
         if cv_result.mask_image is None:
-            log.warn(f"状态 {state_def.state_name} 需要CV流水线提供 mask_image 输出，但未找到。")
+            log.warn(f"State {state_def.state_name} requires mask_image output from the CV pipeline, but none was found.")
             return None if state_def.clear_on_miss else False
 
         # 2. 获取参数
         contour_index = state_def.check_params.get('contour_index', 0)
         if len(cv_result.contours) <= contour_index:
-            log.debug(f"状态 {state_def.state_name}: 轮廓索引 {contour_index} 越界 (共 {len(cv_result.contours)} 个轮廓)")
+            log.debug(f"State {state_def.state_name}: contour index {contour_index} out of range ({len(cv_result.contours)} contours in total)")
             return None if state_def.clear_on_miss else False
 
         # 3. 计算
@@ -259,7 +259,7 @@ class TargetStateChecker:
             mask_width = cv_result.mask_image.shape[1]
 
             if mask_width == 0:
-                log.debug(f"状态 {state_def.state_name}: 遮罩宽度为0")
+                log.debug(f"State {state_def.state_name}: mask width is 0")
                 return None if state_def.clear_on_miss else False
 
             # 【核心修正】: 使用外接矩形的宽度，而不是轮廓周长
@@ -273,7 +273,7 @@ class TargetStateChecker:
             return True, result_percent
 
         except (ValueError, TypeError, AttributeError) as e:
-            log.exception(f"计算轮廓宽度与遮罩宽度比率时出错: {e}")
+            log.exception(f"Error calculating contour width to mask width ratio: {e}")
             return None if state_def.clear_on_miss else False
 
     def _check_template_match_confidence(self, cv_result: CvPipelineContext, state_def: TargetStateDef, _start_time: float) -> bool | None:
@@ -288,11 +288,11 @@ class TargetStateChecker:
         threshold = state_def.check_params.get('threshold', 0.8)
         match_result = cv_result.match_result
         if match_result is None or match_result.max is None:
-            log.debug(f"状态 {state_def.state_name}: 模板匹配无结果")
+            log.debug(f"State {state_def.state_name}: no template match result")
             return None if state_def.clear_on_miss else False
 
         confidence = match_result.max.confidence
-        log.debug(f"状态 {state_def.state_name}: 模板匹配置信度 {confidence:.4f} (阈值 {threshold})")
+        log.debug(f"State {state_def.state_name}: template match confidence {confidence:.4f} (threshold {threshold})")
         if confidence >= threshold:
             return True
         return None if state_def.clear_on_miss else False
@@ -323,8 +323,8 @@ class TargetStateChecker:
             # 在这里，我们不再遍历OCR文本中的每个词，而是将整个OCR文本与候选词进行比较
             # 这更适合短语匹配
             best_match, score = str_utils.find_best_match_by_similarity(ocr_text, expected_texts, threshold)
-            log.debug(f"状态 {state_def.state_name}: OCR文本='{ocr_text}', 候选='{expected_texts}', "
-                      f"最佳匹配='{best_match}', 分数={score:.2f} (阈值 {threshold})")
+            log.debug(f"State {state_def.state_name}: OCR text='{ocr_text}', candidates='{expected_texts}', "
+                      f"best match='{best_match}', score={score:.2f} (threshold {threshold})")
 
             if best_match is not None:
                 return True

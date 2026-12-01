@@ -418,29 +418,29 @@ class ChargePlanInterface(VerticalScrollInterface, GroupIdMixin):
 
         self.help_opt = HelpCard(
             url='https://one-dragon.com/zzz/zh/feat/feat_one_dragon/charge_plan.html',
-            title='体力计划说明',
-            content='合理安排每日体力消耗，支持自定义优先级和循环执行',
+            title='About Battery Charge Plan',
+            content='Plan your daily Battery Charge usage, with custom priority and looping',
         )
         self.content_widget.add_widget(self.help_opt)
 
-        self.loop_opt = SwitchSettingCard(icon=FluentIcon.SYNC, title='循环执行', content='开启后，除本次已跳过的特训目标外，其余计划均已完成时会重置全部计划')
-        self.skip_plan_opt = SwitchSettingCard(icon=FluentIcon.FLAG, title='跳过计划', content='开启后，某项计划因电量不足且无法恢复达标时，会依次尝试后续计划')
+        self.loop_opt = SwitchSettingCard(icon=FluentIcon.SYNC, title='Loop', content='Restart all plans when done (except skipped training targets)')
+        self.skip_plan_opt = SwitchSettingCard(icon=FluentIcon.FLAG, title='Skip Plan', content="If a plan lacks Battery Charge, try the next plans in order")
         self.content_widget.add_widget(HorizontalSettingCardGroup([self.loop_opt, self.skip_plan_opt], spacing=6))
 
-        self.daily_reset_plan_times_opt = SwitchSettingCard(icon=FluentIcon.HISTORY, title='每日重置', content='开启后，每天首次运行体力计划前，会将所有体力计划已运行次数清零')
-        self.restore_charge_opt = ComboBoxSettingCard(icon=FluentIcon.ADD_TO, title='恢复电量', content='电量不足时尝试按所选方式有效补足缺口', options_enum=RestoreChargeEnum)
+        self.daily_reset_plan_times_opt = SwitchSettingCard(icon=FluentIcon.HISTORY, title='Daily Reset', content='Reset all plan run counts before the first run each day')
+        self.restore_charge_opt = ComboBoxSettingCard(icon=FluentIcon.ADD_TO, title='恢复电量', content='If Battery Charge is low, restore it with the selected method', options_enum=RestoreChargeEnum)
         self.content_widget.add_widget(HorizontalSettingCardGroup([self.daily_reset_plan_times_opt, self.restore_charge_opt], spacing=6))
 
         self.double_reward_group = ExpandSettingCardGroup(
             icon=FluentIcon.FLAG,
-            title='双倍活动',
-            content='有活动时自动添加对应任务',
+            title='Double Event',
+            content='Automatically add the matching tasks when an event is active',
         )
         self.content_widget.add_widget(self.double_reward_group)
 
         # 自动识别实战模拟室双倍活动开关
         self.double_reward_opt = SwitchSettingCard(
-            icon=FluentIcon.FLAG, title='启用双倍活动'
+            icon=FluentIcon.FLAG, title='Enable Double Event'
         )
         self.double_reward_opt.value_changed.connect(
             self.on_double_reward_changed
@@ -464,12 +464,12 @@ class ChargePlanInterface(VerticalScrollInterface, GroupIdMixin):
         self.cancel_btn.clicked.connect(self._on_cancel_clicked)
 
         self.remove_all_completed_btn = PushButton(
-            icon=FluentIcon.DELETE, text='删除已完成'
+            icon=FluentIcon.DELETE, text='Delete Completed'
         )
         self.remove_all_completed_btn.clicked.connect(self._on_remove_all_completed_clicked)
 
         self.remove_all_btn = PushButton(
-            icon=FluentIcon.DELETE, text='删除所有'
+            icon=FluentIcon.DELETE, text='Delete All'
         )
         self.remove_all_btn.clicked.connect(self._on_remove_all_clicked)
 
@@ -477,7 +477,7 @@ class ChargePlanInterface(VerticalScrollInterface, GroupIdMixin):
             self.cancel_btn,
             self.remove_all_completed_btn,
             self.remove_all_btn
-        ], icon=FluentIcon.DELETE, title='删除体力计划')
+        ], icon=FluentIcon.DELETE, title='Delete Battery Charge Plans')
         self.content_widget.add_widget(self.remove_setting_card)
 
         # 创建可拖动的列表容器
@@ -568,10 +568,10 @@ class ChargePlanInterface(VerticalScrollInterface, GroupIdMixin):
         self.update_plan_list_display()
 
     def _on_remove_all_completed_clicked(self) -> None:
-        dialog = Dialog('警告', '是否删除所有已完成的体力计划？', self)
+        dialog = Dialog('Warning', 'Delete all completed Battery Charge plans?', self)
         dialog.setTitleBarVisible(False)
-        dialog.yesButton.setText('确定')
-        dialog.cancelButton.setText('取消')
+        dialog.yesButton.setText('OK')
+        dialog.cancelButton.setText('Cancel')
         if dialog.exec():
             self.plan_list_backup = self.config.plan_list.copy()
             not_completed_plans = [plan for plan in self.config.plan_list
@@ -582,10 +582,10 @@ class ChargePlanInterface(VerticalScrollInterface, GroupIdMixin):
         self.update_plan_list_display()
 
     def _on_remove_all_clicked(self) -> None:
-        dialog = Dialog('警告', '是否删除所有体力计划？', self)
+        dialog = Dialog('Warning', 'Delete all Battery Charge plans?', self)
         dialog.setTitleBarVisible(False)
-        dialog.yesButton.setText('确定')
-        dialog.cancelButton.setText('取消')
+        dialog.yesButton.setText('OK')
+        dialog.cancelButton.setText('Cancel')
         if dialog.exec():
             self.plan_list_backup = self.config.plan_list.copy()
             self.config.plan_list.clear()

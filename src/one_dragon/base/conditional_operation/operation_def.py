@@ -43,4 +43,4 @@ class OperationDef:
                 "state", "state_list", "seconds", "seconds_add", "value", "add",
                 "agent_name"
             ]:
-                raise ValueError(f"未知字段 {k}")
+                raise ValueError(f"Unknown field {k}")

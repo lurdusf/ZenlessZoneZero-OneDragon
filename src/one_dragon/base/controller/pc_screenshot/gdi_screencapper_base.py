@@ -52,12 +52,12 @@ class GdiScreencapperBase(ScreencapperBase):
             # 同时也解决了共享模式下 mfcDC 与实时获取的 hwndDC 可能不匹配的问题
             temp_dc = ctypes.windll.user32.GetDC(0)
             if not temp_dc:
-                raise Exception('无法获取屏幕设备上下文')
+                raise Exception('Cannot get screen device context')
 
             try:
                 mfcDC = ctypes.windll.gdi32.CreateCompatibleDC(temp_dc)
                 if not mfcDC:
-                    raise Exception('无法创建兼容设备上下文')
+                    raise Exception('Cannot create compatible device context')
 
                 self.ctx.mfcDC = mfcDC
                 return True
@@ -65,7 +65,7 @@ class GdiScreencapperBase(ScreencapperBase):
                 # 立即释放临时 DC
                 ctypes.windll.user32.ReleaseDC(0, temp_dc)
         except Exception:
-            log.debug(f"初始化 {self.__class__.__name__} 失败", exc_info=True)
+            log.debug(f"Failed to initialize {self.__class__.__name__}", exc_info=True)
             self.cleanup()
             return False
 
@@ -82,14 +82,14 @@ class GdiScreencapperBase(ScreencapperBase):
                 try:
                     ctypes.windll.gdi32.DeleteObject(self.ctx.saveBitMap)
                 except Exception:
-                    log.debug("删除 saveBitMap 失败", exc_info=True)
+                    log.debug("Failed to delete saveBitMap", exc_info=True)
 
             # 删除兼容 DC
             if self.ctx.mfcDC:
                 try:
                     ctypes.windll.gdi32.DeleteDC(self.ctx.mfcDC)
                 except Exception:
-                    log.debug("删除 mfcDC 失败", exc_info=True)
+                    log.debug("Failed to delete mfcDC", exc_info=True)
 
             self._clear_fields()
 
@@ -150,7 +150,7 @@ class GdiScreencapperBase(ScreencapperBase):
                 try:
                     ctypes.windll.user32.ReleaseDC(hwnd, hwndDC)
                 except Exception:
-                    log.debug("ReleaseDC 失败", exc_info=True)
+                    log.debug("ReleaseDC failed", exc_info=True)
 
     def _capture_with_retry(self, width: int, height: int) -> MatLike | None:
         """尝试执行截图操作，失败时自动重新初始化 mfcDC 并重试一次
@@ -197,7 +197,7 @@ class GdiScreencapperBase(ScreencapperBase):
             try:
                 ctypes.windll.gdi32.DeleteObject(self.ctx.saveBitMap)
             except Exception:
-                log.debug("删除旧 saveBitMap 失败", exc_info=True)
+                log.debug("Failed to delete old saveBitMap", exc_info=True)
         self.ctx.saveBitMap = 0
         self.ctx.buffer = None
         self.ctx.bmpinfo_buffer = None
@@ -208,13 +208,13 @@ class GdiScreencapperBase(ScreencapperBase):
         # 避免因为 hwndDC 与 mfcDC 不兼容导致 SelectObject 失败
         screen_dc = ctypes.windll.user32.GetDC(0)
         if not screen_dc:
-            log.error("无法获取屏幕 DC")
+            log.error("Cannot get screen DC")
             return False
 
         try:
             saveBitMap, buffer, bmpinfo_buffer = self._create_bitmap_resources(width, height, screen_dc)
         except Exception as e:
-            log.debug("创建位图资源失败: %s", e, exc_info=True)
+            log.debug("Failed to create bitmap resources: %s", e, exc_info=True)
             return False
         finally:
             ctypes.windll.user32.ReleaseDC(0, screen_dc)
@@ -257,7 +257,7 @@ class GdiScreencapperBase(ScreencapperBase):
             process = ctypes.windll.kernel32.GetCurrentProcess()
             gdi_objects = ctypes.windll.user32.GetGuiResources(process, 0)
             raise Exception(
-                f'无法创建 DIBSection (w={width}, h={height}, last_error={last_error}, gdi_objects={gdi_objects})'
+                f'Cannot create DIBSection (w={width}, h={height}, last_error={last_error}, gdi_objects={gdi_objects})'
             )
 
         return saveBitMap, pBits, bmpinfo_buffer
@@ -300,14 +300,14 @@ class GdiScreencapperBase(ScreencapperBase):
 
             return screenshot
         except Exception:
-            log.debug("从位图构建截图失败", exc_info=True)
+            log.debug("Failed to build screenshot from bitmap", exc_info=True)
             return None
         finally:
             try:
                 if prev_obj is not None:
                     ctypes.windll.gdi32.SelectObject(ctx.mfcDC, prev_obj)
             except Exception:
-                log.debug("恢复原始 DC 对象失败", exc_info=True)
+                log.debug("Failed to restore original DC object", exc_info=True)
 
     def capture(self, rect: Rect, independent: bool = False) -> MatLike | None:
         """获取全屏截图并裁剪到窗口区域
@@ -319,7 +319,7 @@ class GdiScreencapperBase(ScreencapperBase):
         Returns:
             截图数组，失败返回 None
         """
-        raise NotImplementedError("子类必须实现 capture 方法")
+        raise NotImplementedError("Subclass must implement the capture method")
 
     def _do_capture(self, context: GdiCaptureContext) -> bool:
         """执行具体的截图操作
@@ -329,7 +329,7 @@ class GdiScreencapperBase(ScreencapperBase):
         Returns:
             是否截图成功
         """
-        raise NotImplementedError("子类必须实现 _do_capture 方法")
+        raise NotImplementedError("Subclass must implement the _do_capture method")
 
     def _capture_independent(
         self, hwnd: int, width: int, height: int, src_x: int = 0, src_y: int = 0
@@ -356,11 +356,11 @@ class GdiScreencapperBase(ScreencapperBase):
         try:
             hwndDC = ctypes.windll.user32.GetDC(hwnd)
             if not hwndDC:
-                raise Exception('无法获取设备上下文')
+                raise Exception('Cannot get device context')
 
             mfcDC = ctypes.windll.gdi32.CreateCompatibleDC(hwndDC)
             if not mfcDC:
-                raise Exception('无法创建兼容设备上下文')
+                raise Exception('Cannot create compatible device context')
 
             saveBitMap, buffer, bmpinfo_buffer = self._create_bitmap_resources(width, height, hwndDC)
 
@@ -379,7 +379,7 @@ class GdiScreencapperBase(ScreencapperBase):
 
             return self._capture_and_convert_bitmap(ctx)
         except Exception:
-            log.debug("独立模式截图失败", exc_info=True)
+            log.debug("Standalone mode screenshot failed", exc_info=True)
             return None
         finally:
             try:
@@ -390,4 +390,4 @@ class GdiScreencapperBase(ScreencapperBase):
                 if hwndDC:
                     ctypes.windll.user32.ReleaseDC(hwnd, hwndDC)
             except Exception:
-                log.debug("独立模式资源释放失败", exc_info=True)
+                log.debug("Failed to release standalone mode resources", exc_info=True)

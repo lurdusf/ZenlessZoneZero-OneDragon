@@ -23,7 +23,7 @@ class Telegram(PushChannel):
             ),
             PushChannelConfigField(
                 var_suffix="USER_ID",
-                title="用户 ID",
+                title="User ID",
                 icon="PEOPLE",
                 field_type=FieldTypeEnum.TEXT,
                 placeholder="1234567890",
@@ -34,7 +34,7 @@ class Telegram(PushChannel):
                 title="API_HOST",
                 icon="CLOUD",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="可选"
+                placeholder="Optional"
             )
         ]
 
@@ -91,7 +91,7 @@ class Telegram(PushChannel):
                     # 发送图片
                     image_bytes = self.image_to_bytes(image)
                     if image_bytes is None:
-                        return False, "图片处理失败"
+                        return False, "Image processing failed"
 
                     image_bytes.seek(0)
                     files = {
@@ -115,21 +115,21 @@ class Telegram(PushChannel):
                 if result.get("ok"):
                     return True, "推送成功"
                 else:
-                    error_msg = f"Telegram 推送失败: {result.get('description', '未知错误')}"
+                    error_msg = f"Telegram notification failed: {result.get('description', '未知错误')}"
                     log.error(error_msg)
                     return False, error_msg
 
             except requests.RequestException as e:
-                error_msg = f"Telegram 请求异常: {str(e)}"
+                error_msg = f"Telegram request error: {str(e)}"
                 log.error(error_msg)
                 return False, error_msg
             except Exception as e:
-                error_msg = f"Telegram 推送异常: {str(e)}"
+                error_msg = f"Telegram notification error: {str(e)}"
                 log.error(error_msg)
                 return False, error_msg
 
         except Exception as e:
-            return False, f"Telegram 推送系统异常: {str(e)}"
+            return False, f"Telegram notification system error: {str(e)}"
 
     def validate_config(self, config: dict[str, str]) -> tuple[bool, str]:
         """
@@ -145,9 +145,9 @@ class Telegram(PushChannel):
         user_id = config.get('USER_ID', '')
 
         if len(bot_token) == 0:
-            return False, "BOT_TOKEN 不能为空"
+            return False, "BOT_TOKEN cannot be empty"
 
         if len(user_id) == 0:
-            return False, "USER_ID 不能为空"
+            return False, "USER_ID cannot be empty"
 
-        return True, "配置验证通过"
+        return True, "Config validation passed"

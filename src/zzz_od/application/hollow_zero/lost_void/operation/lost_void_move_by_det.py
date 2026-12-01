@@ -225,8 +225,8 @@ class LostVoidMoveByDet(ZOperation):
 
         frame_result = self.ctx.lost_void.detect_to_go(self.last_screenshot, screenshot_time=self.last_screenshot_time,
                                                        ignore_list=self.ignore_entry_list)
-        log.info('寻路节点[%s] 当前目标=%s 检测结果=%s',
-                 '移动前转向', self.target_type, self._get_detected_class_summary(frame_result))
+        log.info('Pathfinding node [%s] current target=%s detection result=%s',
+                 'Turn Before Moving', self.target_type, self._get_detected_class_summary(frame_result))
 
         if self.check_interact_stop(self.last_screenshot, frame_result):
             return self.round_success(LostVoidMoveByDet.STATUS_ARRIVAL, data=self.last_target_name)
@@ -237,16 +237,16 @@ class LostVoidMoveByDet(ZOperation):
             if self.target_type == LostVoidDetector.CLASS_ENTRY:
                 detected_class_name_list = self._get_detected_class_names(frame_result)
                 if LostVoidDetector.CLASS_INTERACT in detected_class_name_list:
-                    log.info('寻路节点[%s] 当前目标=%s 未检测到入口，但检测到更高优先级目标=%s，返回上层重识别',
-                             '移动前转向', self.target_type, LostVoidDetector.CLASS_INTERACT)
+                    log.info('Pathfinding node [%s] current target=%s no entrance detected, but found higher-priority target=%s, returning to upper level to re-detect',
+                             'Turn Before Moving', self.target_type, LostVoidDetector.CLASS_INTERACT)
                     return self.round_success(LostVoidMoveByDet.STATUS_NEED_DETECT)
                 if LostVoidDetector.CLASS_DISTANCE in detected_class_name_list:
-                    log.info('寻路节点[%s] 当前目标=%s 未检测到入口，但检测到更高优先级目标=%s，返回上层重识别',
-                             '移动前转向', self.target_type, LostVoidDetector.CLASS_DISTANCE)
+                    log.info('Pathfinding node [%s] current target=%s no entrance detected, but found higher-priority target=%s, returning to upper level to re-detect',
+                             'Turn Before Moving', self.target_type, LostVoidDetector.CLASS_DISTANCE)
                     return self.round_success(LostVoidMoveByDet.STATUS_NEED_DETECT)
 
-            log.info('寻路节点[%s] 当前目标=%s 未识别到可追踪目标，检测结果=%s',
-                     '移动前转向', self.target_type, self._get_detected_class_summary(frame_result))
+            log.info('Pathfinding node [%s] current target=%s no trackable target detected, detection result=%s',
+                     'Turn Before Moving', self.target_type, self._get_detected_class_summary(frame_result))
             if self.last_target_result is not None:
                 self._reset_turn_calibration_status()  # 丢失目标，重置校准
                 self._reset_stuck_status()
@@ -275,8 +275,8 @@ class LostVoidMoveByDet(ZOperation):
         frame_result: DetectFrameResult = self.ctx.lost_void.detect_to_go(
             self.last_screenshot, screenshot_time=self.last_screenshot_time,
             ignore_list=self.ignore_entry_list)
-        log.info('寻路节点[%s] 当前目标=%s 检测结果=%s',
-                 '移动', self.target_type, self._get_detected_class_summary(frame_result))
+        log.info('Pathfinding node [%s] current target=%s detection result=%s',
+                 'Move', self.target_type, self._get_detected_class_summary(frame_result))
 
         if self.check_interact_stop(self.last_screenshot, frame_result):
             self.ctx.controller.stop_moving_forward()
@@ -297,18 +297,18 @@ class LostVoidMoveByDet(ZOperation):
                 # 调用的时候识别的是入口 但进入之后发现有其他优先级更高的 退出执行
                 another_result = self.ctx.lost_void.detector.get_result_by_x(frame_result, LostVoidDetector.CLASS_DISTANCE)
                 if another_result is not None:
-                    log.info('寻路节点[%s] 当前目标=%s 未检测到入口，但检测到更高优先级目标=%s，返回上层重识别',
-                             '移动', self.target_type, LostVoidDetector.CLASS_DISTANCE)
+                    log.info('Pathfinding node [%s] current target=%s no entrance detected, but found higher-priority target=%s, returning to upper level to re-detect',
+                             'Move', self.target_type, LostVoidDetector.CLASS_DISTANCE)
                     return self.round_success(status=LostVoidMoveByDet.STATUS_NEED_DETECT)
 
                 another_result = self.ctx.lost_void.detector.get_result_by_x(frame_result, LostVoidDetector.CLASS_INTERACT)
                 if another_result is not None:
-                    log.info('寻路节点[%s] 当前目标=%s 未检测到入口，但检测到更高优先级目标=%s，返回上层重识别',
-                             '移动', self.target_type, LostVoidDetector.CLASS_INTERACT)
+                    log.info('Pathfinding node [%s] current target=%s no entrance detected, but found higher-priority target=%s, returning to upper level to re-detect',
+                             'Move', self.target_type, LostVoidDetector.CLASS_INTERACT)
                     return self.round_success(status=LostVoidMoveByDet.STATUS_NEED_DETECT)
 
-            log.info('寻路节点[%s] 当前目标=%s 未识别到可追踪目标，检测结果=%s',
-                     '移动', self.target_type, self._get_detected_class_summary(frame_result))
+            log.info('Pathfinding node [%s] current target=%s no trackable target detected, detection result=%s',
+                     'Move', self.target_type, self._get_detected_class_summary(frame_result))
             self.lost_target_during_move_times += 1
             # 移动过程中多次丢失目标 通常是因为识别不准
             # 游戏1.6版本出现了可以因为丢失目标转动镜头而一直无法进入脱困 issues #867
@@ -426,7 +426,7 @@ class LostVoidMoveByDet(ZOperation):
 
         # --- 执行转向并更新状态 ---
         if self.ctx.env_config.is_debug:
-            log.debug(f'转向指令: X={turn_distance_x}, Y={turn_distance_y}, 当前X比例: {self.estimated_turn_ratio:.4f}, 移动中: {is_moving}, 校准轴: {calibration_axis}')
+            log.debug(f'Turn command: X={turn_distance_x}, Y={turn_distance_y}, current X ratio: {self.estimated_turn_ratio:.4f}, moving: {is_moving}, calibration axis: {calibration_axis}')
 
         # 使用新的统一方法执行移动
         self.ctx.controller.move_mouse_relative(turn_distance_x, turn_distance_y)
@@ -528,10 +528,10 @@ class LostVoidMoveByDet(ZOperation):
         判断两次识别到的可见目标是否整体保持不动
         """
         if len(last_target_list) == 0:
-            return False, f'上一轮无可见目标 current={len(new_target_list)}'
+            return False, f'No visible targets in last round current={len(new_target_list)}'
 
         if len(last_target_list) != len(new_target_list):
-            return False, f'目标数量变化 last={len(last_target_list)} current={len(new_target_list)}'
+            return False, f'Target count changed last={len(last_target_list)} current={len(new_target_list)}'
 
         used_idx_set: set[int] = set()
         class_changed: bool = False
@@ -555,7 +555,7 @@ class LostVoidMoveByDet(ZOperation):
 
             if matched_idx is None:
                 return False, (
-                    f'目标未匹配 name={new_target.leftest_target_name} '
+                    f'Target not matched name={new_target.leftest_target_name} '
                     f'center={new_target.entire_rect.center}'
                 )
 
@@ -565,9 +565,9 @@ class LostVoidMoveByDet(ZOperation):
             used_idx_set.add(matched_idx)
 
         if class_changed:
-            return True, '全部可见目标位移都在阈值内，且存在类别抖动'
+            return True, 'All visible targets moved within threshold, with class jitter'
         else:
-            return True, '全部可见目标位移都在阈值内'
+            return True, 'All visible targets moved within threshold'
 
     def check_stuck(self, frame_result: DetectFrameResult, new_target: MoveTargetWrapper) -> OperationRoundResult | None:
         """

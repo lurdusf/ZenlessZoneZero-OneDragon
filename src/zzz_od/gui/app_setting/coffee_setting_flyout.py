@@ -18,8 +18,8 @@ class CoffeeSettingFlyout(AppSettingFlyout):
     def _setup_ui(self, layout: QVBoxLayout) -> None:
         self.transport_point_opt = ComboBoxSettingCard(
             icon='',
-            title='传送地点',
-            content='选择前往的咖啡店',
+            title='Teleport Location',
+            content='Choose which Coffee Shop to go to',
             options_enum=CoffeeTransportPoint,
             margins=self.card_margins,
         )
@@ -28,7 +28,7 @@ class CoffeeSettingFlyout(AppSettingFlyout):
         self.run_charge_plan_afterwards_opt = SwitchSettingCard(
             icon='',
             title='结束后运行体力计划',
-            content='咖啡店在体力计划后运行可开启',
+            content='Enable to run Coffee Shop after the Battery Charge plan',
             margins=self.card_margins,
         )
         layout.addWidget(self.run_charge_plan_afterwards_opt)

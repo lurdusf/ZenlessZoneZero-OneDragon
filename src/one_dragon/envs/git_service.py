@@ -99,14 +99,14 @@ def _parse_shallow_snapshot(snapshot: bytes | None) -> list[str]:
     if not snapshot:
         return []
     if b'\r' in snapshot or not snapshot.endswith(b'\n'):
-        raise ValueError('shallow 文件必须使用 LF 行尾')
+        raise ValueError('shallow file must use LF line endings')
 
     oids: list[str] = []
     for raw_line in snapshot.splitlines():
         try:
             oid = Oid(hex=raw_line.decode('ascii'))
         except (UnicodeDecodeError, ValueError) as error:
-            raise ValueError('shallow 文件包含无效 OID') from error
+            raise ValueError('shallow file contains an invalid OID') from error
         oids.append(str(oid))
     return oids
 
@@ -186,7 +186,7 @@ def _temporary_fetch_timeout_context() -> Iterator[None]:
                     setattr(settings, setting_name, timeout_ms)
                     effective_values[setting_name] = int(getattr(settings, setting_name))
             log.info(
-                'Git fetch 超时设置: server_connect_timeout=%sms, server_timeout=%sms',
+                'Git fetch timeout settings: server_connect_timeout=%sms, server_timeout=%sms',
                 effective_values.get('server_connect_timeout', '不可用'),
                 effective_values.get('server_timeout', '不可用'),
             )
@@ -210,11 +210,11 @@ def _remove_temp_repo(temp_repo_dir: str) -> None:
         return
     except PermissionError as error:
         if sys.platform == 'win32' and error.winerror in (5, 32):
-            log.info(f'Git fetch 临时仓库仍被占用，将在下次启动时清理: {temp_repo_dir}')
+            log.info(f'Git fetch temp repository still in use, will clean up on next start: {temp_repo_dir}')
             return
-        log.warning(f'清理 Git fetch 临时仓库失败: {temp_repo_dir}', exc_info=True)
+        log.warning(f'Failed to clean up Git fetch temp repository: {temp_repo_dir}', exc_info=True)
     except Exception:
-        log.warning(f'清理 Git fetch 临时仓库失败: {temp_repo_dir}', exc_info=True)
+        log.warning(f'Failed to clean up Git fetch temp repository: {temp_repo_dir}', exc_info=True)
 
 
 def _is_process_running(process_id: int) -> bool:
@@ -311,7 +311,7 @@ def _fetch_remote_worker(
 
         if actual_depth == 0 and not alternate_ready:
             actual_depth = 1
-            log.warning('正式仓库对象目录不可用，降级为 shallow fetch')
+            log.warning('Main repository object directory unavailable, falling back to shallow fetch')
         elif actual_depth == 0 and base_ref is not None and base_oid is not None:
             try:
                 temp_repo.references.create(base_ref, Oid(hex=base_oid), force=True)
@@ -320,7 +320,7 @@ def _fetch_remote_worker(
                 actual_depth = 1
                 with contextlib.suppress(Exception):
                     temp_repo.references.delete(base_ref)
-                log.warning('增量基线不可用，降级为 shallow fetch', exc_info=True)
+                log.warning('Incremental baseline unavailable, falling back to shallow fetch', exc_info=True)
 
         if alternate_ready or inherited_shallow_snapshot is not None or base_ref is not None:
             temp_repo.free()
@@ -344,7 +344,7 @@ def _fetch_remote_worker(
 
         try:
             log.info(
-                f'worker 开始 Git fetch: branch={branch_name}, '
+                f'worker starting Git fetch: branch={branch_name}, '
                 f'depth={actual_depth}, proxy={bool(proxy)}'
             )
             with _temporary_fetch_timeout_context():
@@ -355,7 +355,7 @@ def _fetch_remote_worker(
                     callbacks=callbacks,
                 )
             callbacks.flush_sideband_progress()
-            log.info(f'worker Git fetch 已返回: branch={branch_name}, depth={actual_depth}')
+            log.info(f'worker Git fetch returned: branch={branch_name}, depth={actual_depth}')
         except Exception as error:
             can_fallback = primary_branch_incremental or (
                 isinstance(error, KeyError)
@@ -366,7 +366,7 @@ def _fetch_remote_worker(
                 raise
 
             if primary_branch_incremental:
-                log.warning('基于项目主分支的增量 fetch 失败，降级为 shallow fetch', exc_info=True)
+                log.warning('Incremental fetch based on the project main branch failed, falling back to shallow fetch', exc_info=True)
             refs_to_delete = {target_ref}
             if base_ref is not None:
                 refs_to_delete.add(base_ref)
@@ -440,7 +440,7 @@ class _FetchProgressRemoteCallbacks(RemoteCallbacks):
 
     def _check_timeout(self) -> None:
         if self._timeout is not None and time.monotonic() - self._started_at >= self._timeout:
-            raise TimeoutError(f'Git 远程拉取超过 {self._timeout:g} 秒')
+            raise TimeoutError(f'Git remote fetch took more than {self._timeout:g} seconds')
 
     def _emit(self, message: str, progress: float | None = None) -> None:
         if self._progress_callback is not None:
@@ -534,7 +534,7 @@ class _FetchProgressRemoteCallbacks(RemoteCallbacks):
         if message == self._last_sideband_message:
             return
         self._last_sideband_message = message
-        self._emit(f'远程消息: {message}')
+        self._emit(f'Remote message: {message}')
 
     def sideband_progress(self, string: str) -> None:
         self._check_timeout()
@@ -556,7 +556,7 @@ class _FetchProgressRemoteCallbacks(RemoteCallbacks):
     def update_tips(self, refname: str, old: Oid, new: Oid) -> None:
         self._check_timeout()
         self.flush_sideband_progress()
-        self._emit(f'更新引用: {refname}')
+        self._emit(f'Updating ref: {refname}')
 
 
 class GitService:
@@ -605,7 +605,7 @@ class GitService:
             # 检查是否是有效的 git 仓库
             git_dir = discover_repository(self.repo_dir)
             if not git_dir:
-                raise ValueError(f'目录 {self.repo_dir} 不是有效的 Git 仓库')
+                raise ValueError(f'Directory {self.repo_dir} is not a valid Git repository')
             try:
                 self._repo = Repository(git_dir)
             except Exception:
@@ -624,7 +624,7 @@ class GitService:
         if remote_url is None:
             remote_url = self._get_git_repository()
         if not remote_url:
-            raise ValueError('未能获取有效的远程仓库地址')
+            raise ValueError('Failed to get a valid remote repository URL')
 
         repo = self._open_repo()
         remote_name = self.env_config.git_remote
@@ -634,11 +634,11 @@ class GitService:
             if remote.url == remote_url:
                 return remote
 
-            log.info(f'更新远程仓库地址: {remote.url} -> {remote_url}')
+            log.info(f'Updating remote repository URL: {remote.url} -> {remote_url}')
             repo.remotes.set_url(remote_name, remote_url)
             return repo.remotes[remote_name]
 
-        log.info(f'创建远程仓库: {remote_name} -> {remote_url}')
+        log.info(f'Creating remote: {remote_name} -> {remote_url}')
         repo.remotes.create(remote_name, remote_url)
         return repo.remotes[remote_name]
 
@@ -679,7 +679,7 @@ class GitService:
         """获取当前选择模式下首个候选代码源地址。"""
         candidates = self._get_repository_candidates()
         if not candidates:
-            raise ValueError('未能获取有效的远程仓库地址')
+            raise ValueError('Failed to get a valid remote repository URL')
         return candidates[0][1]
 
     def _restore_origin(self) -> bool:
@@ -691,7 +691,7 @@ class GitService:
             self._ensure_remote(primary_url)
             return True
         except Exception:
-            log.error('恢复主仓库远程地址失败', exc_info=True)
+            log.error('Failed to restore main repository remote URL', exc_info=True)
             return False
 
     @contextlib.contextmanager
@@ -806,8 +806,8 @@ class GitService:
             raise _LocalGitMetadataError('commit history has undeclared gap') from error
 
         log.warning(
-            f'检测到项目主分支 {primary_branch} 存在未声明历史缺口，'
-            f'已将 {boundary_oid} 记录为 shallow 边界；如需完整历史，请执行 '
+            f'Undeclared history gap detected in project main branch {primary_branch}, '
+            f'recorded {boundary_oid} as the shallow boundary; for full history, run '
             f'git fetch --unshallow {self.env_config.git_remote} {primary_branch}'
         )
         return repaired_repo, repaired_snapshot
@@ -889,7 +889,7 @@ class GitService:
         callbacks = _FetchProgressRemoteCallbacks(report_progress, timeout=None)
 
         try:
-            log.info(f'开始导入临时 Git 仓库: {remote_path}')
+            log.info(f'Importing temporary Git repository: {remote_path}')
             active_repo.remotes.create(remote_name, remote_path)
             active_repo.config[f'remote.{remote_name}.tagopt'] = '--no-tags'
             remote = active_repo.remotes[remote_name]
@@ -910,7 +910,7 @@ class GitService:
                 tag_object = active_repo.revparse_single(target_ref)
                 tag_commit = tag_object.peel(Commit)
                 active_repo.references.create(remote_branch_ref, tag_commit.id, force=True)
-            log.info(f'临时 Git 仓库导入完成: branch={branch_name}')
+            log.info(f'Temporary Git repository imported: branch={branch_name}')
         except BaseException:
             with contextlib.suppress(Exception):
                 if remote_name in active_repo.remotes.names():
@@ -934,7 +934,7 @@ class GitService:
                             force=True,
                         )
             except Exception:
-                log.error('恢复 Git 导入前状态失败', exc_info=True)
+                log.error('Failed to restore state from before Git import', exc_info=True)
             raise
 
     def _fetch_remote_once(
@@ -1038,7 +1038,7 @@ class GitService:
 
         try:
             log.info(
-                f'启动 Git fetch worker: branch={branch_name}, depth={depth}, '
+                f'Starting Git fetch worker: branch={branch_name}, depth={depth}, '
                 f'proxy={bool(proxy)}, timeout={REMOTE_FETCH_TIMEOUT:g}s'
             )
             worker.start()
@@ -1054,16 +1054,16 @@ class GitService:
                     assert last_message_at is not None
                     activity_remaining = REMOTE_FETCH_IDLE_TIMEOUT - (now - last_message_at)
                     activity_timeout_message = (
-                        f'Git 远程拉取消息空闲超过 {REMOTE_FETCH_IDLE_TIMEOUT:g} 秒'
+                        f'Git remote fetch idle for more than {REMOTE_FETCH_IDLE_TIMEOUT:g} seconds'
                     )
                 else:
                     activity_remaining = REMOTE_FETCH_INITIAL_TIMEOUT - (now - started_at)
                     activity_timeout_message = (
-                        f'Git 远程拉取首条消息超过 {REMOTE_FETCH_INITIAL_TIMEOUT:g} 秒'
+                        f'Git remote fetch got no first message within {REMOTE_FETCH_INITIAL_TIMEOUT:g} seconds'
                     )
 
                 if total_remaining <= 0:
-                    timeout_message = f'Git 远程拉取超过 {REMOTE_FETCH_TIMEOUT:g} 秒'
+                    timeout_message = f'Git remote fetch took more than {REMOTE_FETCH_TIMEOUT:g} seconds'
                 elif activity_remaining <= 0:
                     timeout_message = activity_timeout_message
                 else:
@@ -1072,7 +1072,7 @@ class GitService:
                 if timeout_message:
                     abandoned.set()
                     log.warning(
-                        f'Git fetch worker 超时，作废本次尝试: url={remote_url}, {timeout_message}'
+                        f'Git fetch worker timed out, discarding this attempt: url={remote_url}, {timeout_message}'
                     )
                     raise TimeoutError(timeout_message)
 
@@ -1084,14 +1084,14 @@ class GitService:
                 handle_message(messages.get_nowait())
 
             if result is None:
-                raise RuntimeError('Git fetch worker 异常退出，未返回结果')
+                raise RuntimeError('Git fetch worker exited abnormally without returning a result')
             if not bool(result.get('success')):
-                raise RuntimeError(str(result.get('error', '未知错误')))
+                raise RuntimeError(str(result.get('error', 'Unknown error')))
 
             worker.join(timeout=2)
             if worker.is_alive():
                 abandoned.set()
-                raise RuntimeError('Git fetch worker 返回结果后未能退出')
+                raise RuntimeError('Git fetch worker failed to exit after returning a result')
 
             self._import_fetch_result(
                 temp_repo_dir,
@@ -1135,28 +1135,28 @@ class GitService:
         """备份损坏的 Git 目录并重新建立浅仓库。"""
         failure_message = gt('本地代码更新失败')
         if self._rebuilding_repository:
-            log.error('本地 Git 仓库重建期间再次检测到损坏，停止重复重建')
+            log.error('Local Git repository corruption detected again during rebuild, stopping repeated rebuilds')
             return GitSyncStatus.LOCAL_UPDATE_FAILED, failure_message
 
         opened_repo: Repository | None = None
         try:
             discovered_git_dir = discover_repository(self.repo_dir)
             if not discovered_git_dir:
-                log.error(f'目录 {self.repo_dir} 不是有效的 Git 仓库，无法备份')
+                log.error(f'Directory {self.repo_dir} is not a valid Git repository, cannot back up')
                 return GitSyncStatus.LOCAL_UPDATE_FAILED, failure_message
 
             git_dir = Path(discovered_git_dir).resolve()
             if not git_dir.is_dir():
-                log.error(f'本地 Git 目录不存在，无法备份: {git_dir}')
+                log.error(f'Local Git directory does not exist, cannot back up: {git_dir}')
                 return GitSyncStatus.LOCAL_UPDATE_FAILED, failure_message
             if (git_dir / 'commondir').is_file() or (git_dir / 'worktrees').is_dir():
-                log.error('检测到关联 worktree，暂不自动重建本地 Git 仓库')
+                log.error('Linked worktree detected, not rebuilding local Git repository automatically')
                 return GitSyncStatus.LOCAL_UPDATE_FAILED, failure_message
 
             try:
                 opened_repo = Repository(str(git_dir))
             except Exception:
-                log.warning('旧 Git 仓库无法打开，跳过 remote 检查并直接备份重建')
+                log.warning('Old Git repository cannot be opened, skipping remote check and backing up and rebuilding directly')
             else:
                 # one-dragon-fetch-* 是导入临时仓库时创建的内部 remote，
                 # 正常用完即删；仅进程被强杀等场景可能残留空配置，不算用户额外 remote。
@@ -1166,7 +1166,7 @@ class GitService:
                     if name != 'origin' and not name.startswith('one-dragon-fetch-')
                 )
                 if extra_remotes:
-                    log.error(f'检测到 origin 以外的远程仓库，暂不自动重建本地 Git 仓库: {extra_remotes}')
+                    log.error(f'Remotes other than origin detected, not rebuilding local Git repository automatically: {extra_remotes}')
                     return GitSyncStatus.LOCAL_UPDATE_FAILED, failure_message
 
             timestamp = time.strftime('%Y%m%d_%H%M%S')
@@ -1174,7 +1174,7 @@ class GitService:
             if backup_dir.exists():
                 backup_dir = git_dir.with_name(f'{git_dir.name}.corrupted.{timestamp}.{uuid.uuid4().hex[:8]}')
 
-            log.warning(f'检测到本地 Git 仓库损坏，备份旧 Git 目录: {git_dir} -> {backup_dir}')
+            log.warning(f'Local Git repository corruption detected, backing up old Git directory: {git_dir} -> {backup_dir}')
             cached_repo = self._repo
             self._repo = None
             if cached_repo is not None:
@@ -1193,12 +1193,12 @@ class GitService:
                 self._rebuilding_repository = False
 
             if status is not GitSyncStatus.SUCCESS:
-                log.error(f'本地 Git 仓库重建失败，旧目录已保留: {message}')
+                log.error(f'Failed to rebuild local Git repository, old directory kept: {message}')
                 return GitSyncStatus.LOCAL_UPDATE_FAILED, failure_message
-            log.info(f'本地 Git 仓库重建完成，旧目录备份于: {backup_dir}')
+            log.info(f'Local Git repository rebuilt, old directory backed up at: {backup_dir}')
             return GitSyncStatus.SUCCESS, gt('本地代码更新完成')
         except Exception:
-            log.error('备份或重建本地 Git 仓库失败，保留现场', exc_info=True)
+            log.error('Failed to back up or rebuild local Git repository, leaving it as is', exc_info=True)
             return GitSyncStatus.LOCAL_UPDATE_FAILED, failure_message
         finally:
             if opened_repo is not None:
@@ -1222,9 +1222,9 @@ class GitService:
         try:
             for repository, repository_url in self._get_repository_candidates():
                 repository_name = self._get_repository_item(repository).ui_text
-                log.info(f'尝试代码源: {repository_name}')
+                log.info(f'Trying code source: {repository_name}')
                 if progress_callback is not None:
-                    progress_callback(stage_start, f'尝试代码源: {repository_name}')
+                    progress_callback(stage_start, f'Trying code source: {repository_name}')
                 try:
                     self._fetch_remote_once(
                         repository_url,
@@ -1238,30 +1238,30 @@ class GitService:
                     break
                 except _LocalGitMetadataError:
                     local_repository_damaged = True
-                    log.error('本地 Git 元数据损坏，停止代码源回退', exc_info=True)
+                    log.error('Local Git metadata corrupted, stopping code source fallback', exc_info=True)
                     break
                 except Exception as error:
                     if self._is_missing_object_error(error):
                         local_repository_damaged = True
-                        log.error('导入远程对象时发现本地 Git 对象缺失，停止代码源回退', exc_info=True)
+                        log.error('Local Git objects missing while importing remote objects, stopping code source fallback', exc_info=True)
                         break
                     source_errors.append(
                         f'{repository_name}: {self._format_source_error(error)}'
                     )
-                    log.warning(f'代码源 {repository_name} 拉取失败，尝试下一个代码源', exc_info=True)
+                    log.warning(f'Fetch from code source {repository_name} failed, trying next code source', exc_info=True)
         finally:
             restored = True if local_repository_damaged else self._restore_origin()
 
         if not success and local_repository_damaged:
             if self._rebuilding_repository:
                 return GitSyncStatus.LOCAL_UPDATE_FAILED, gt('本地代码更新失败')
-            log.warning('检测到本地 Git 仓库损坏，开始自动备份并重建本地 Git 仓库')
+            log.warning('Local Git repository corruption detected, starting automatic backup and rebuild of the local Git repository')
             return self._rebuild_repository(progress_callback, tag_name)
         if not restored:
-            log.error('拉取结束后无法恢复主仓库远程地址')
+            log.error('Cannot restore main repository remote URL after fetch')
             return GitSyncStatus.LOCAL_UPDATE_FAILED, gt('本地代码更新失败')
         if not success:
-            log.error('所有代码源均拉取失败')
+            log.error('Fetch failed from all code sources')
             message = gt('暂时无法获取更新')
             if source_errors:
                 message = f'{message}：{"；".join(source_errors)}'
@@ -1271,10 +1271,10 @@ class GitService:
             try:
                 self.env_config.last_repository_url = used_repository.url
             except Exception:
-                log.warning('记录上次成功代码源失败', exc_info=True)
+                log.warning('Failed to record last successful code source', exc_info=True)
 
         used_repository_name = self._get_repository_item(used_repository).ui_text if used_repository else ''
-        log.info(f'远程代码拉取成功，实际代码源: {used_repository_name}')
+        log.info(f'Remote code fetched, code source used: {used_repository_name}')
         if progress_callback is not None:
             progress_callback(stage_end, gt('拉取远程代码成功'))
         return GitSyncStatus.SUCCESS, gt('拉取远程代码成功')
@@ -1305,7 +1305,7 @@ class GitService:
             repo.reset(target_oid, ResetMode.HARD)
             return True
         except Exception:
-            log.error(f'重置到提交 {target_id} 失败', exc_info=True)
+            log.error(f'Failed to reset to commit {target_id}', exc_info=True)
             return False
 
     def _get_local_and_remote_oid(self) -> tuple[Oid | None, Oid | None, str]:
@@ -1347,7 +1347,7 @@ class GitService:
             repo = self._open_repo()
             is_clean = len(repo.status()) == 0
         except Exception:
-            log.error('检测当前代码是否有修改失败', exc_info=True)
+            log.error('Failed to check for local code changes', exc_info=True)
             return GitSyncStatus.LOCAL_UPDATE_FAILED, gt('检测当前代码状态失败')
 
         if not is_clean and not self.env_config.force_update:
@@ -1369,7 +1369,7 @@ class GitService:
             head_target = repo.head.target
             return repo.walk(head_target, sort_mode)
         except Exception:
-            log.error('获取commit遍历器失败', exc_info=True)
+            log.error('Failed to get commit walker', exc_info=True)
             return None
 
     def _get_file_at_commit(self, commit_oid: Oid, file_path: str) -> bytes | None:
@@ -1412,23 +1412,23 @@ class GitService:
         # 从目标 commit 的 project.yml 获取清单路径
         manifest_git_path = self._get_manifest_path_from_commit(target_oid)
         if not manifest_git_path:
-            log.warning(f'目标版本缺少有效模块清单路径，阻止代码更新。目标: {str(target_oid)[:7]}')
+            log.warning(f'Target version lacks a valid module manifest path, blocking code update. Target: {str(target_oid)[:7]}')
             return False, gt('目标版本的运行环境与当前不兼容')
 
         # 读取目标 commit 中的 manifest
         remote_manifest = self._get_file_at_commit(target_oid, manifest_git_path)
         if remote_manifest is None:
-            log.warning(f'目标版本模块清单读取失败，阻止代码更新。目标: {str(target_oid)[:7]}')
+            log.warning(f'Failed to read target version module manifest, blocking code update. Target: {str(target_oid)[:7]}')
             return False, gt('目标版本的运行环境与当前不兼容')
 
         try:
             compatible = check_manifest_compatible(local_manifest, remote_manifest)
         except Exception:
-            log.warning(f'检查模块清单时出错，阻止代码更新。目标: {str(target_oid)[:7]}', exc_info=True)
+            log.warning(f'Error checking module manifest, blocking code update. Target: {str(target_oid)[:7]}', exc_info=True)
             return False, gt('目标版本的运行环境与当前不兼容')
 
         if not compatible:
-            log.warning(f'运行环境不兼容，阻止代码更新。目标: {str(target_oid)[:7]}')
+            log.warning(f'Runtime environment incompatible, blocking code update. Target: {str(target_oid)[:7]}')
             return False, gt('目标版本的运行环境与当前不兼容')
 
         return True, ''
@@ -1469,9 +1469,9 @@ class GitService:
             return self._check_manifest_compatible(remote_oid)
         except Exception:
             if load_runtime_manifest() is None:
-                log.warning('检查模块清单时出错，跳过检查', exc_info=True)
+                log.warning('Error checking module manifest, skipping check', exc_info=True)
                 return True, ''
-            log.warning('检查模块清单时出错，阻止代码更新', exc_info=True)
+            log.warning('Error checking module manifest, blocking code update', exc_info=True)
             return False, gt('目标版本的运行环境与当前不兼容')
 
     def _checkout_branch(self) -> tuple[GitSyncStatus, bool, str]:
@@ -1480,7 +1480,7 @@ class GitService:
             repo = self._open_repo()
         except Exception:
             message = gt('切换到目标版本失败')
-            log.error('打开本地仓库失败', exc_info=True)
+            log.error('Failed to open local repository', exc_info=True)
             return GitSyncStatus.LOCAL_UPDATE_FAILED, False, message
 
         remote_name = self.env_config.git_remote
@@ -1498,24 +1498,24 @@ class GitService:
                 try:
                     remote_commit = repo.get(repo.references[remote_ref].target)
                     repo.create_branch(branch_name, remote_commit)
-                    log.debug(f'从远程分支创建本地分支: {branch_name}')
+                    log.debug(f'Creating local branch from remote branch: {branch_name}')
                 except Exception:
                     message = gt('切换到目标版本失败')
-                    log.error(f'创建本地分支 {branch_name} 失败', exc_info=True)
+                    log.error(f'Failed to create local branch {branch_name}', exc_info=True)
                     return GitSyncStatus.LOCAL_UPDATE_FAILED, False, message
             else:
                 message = gt('切换到目标版本失败')
-                log.error(f'本地和远程都不存在分支 {branch_name}')
+                log.error(f'Branch {branch_name} exists neither locally nor remotely')
                 return GitSyncStatus.LOCAL_UPDATE_FAILED, False, message
 
         try:
             repo.checkout(local_ref, strategy=CheckoutStrategy.FORCE)
             repo.set_head(local_ref)
-            log.info(f'成功切换到分支 {branch_name}')
+            log.info(f'Switched to branch {branch_name}')
             return GitSyncStatus.SUCCESS, branch_changed, ''
         except Exception:
             message = gt('切换到目标版本失败')
-            log.error(f'切换到分支 {branch_name} 失败', exc_info=True)
+            log.error(f'Failed to switch to branch {branch_name}', exc_info=True)
             return GitSyncStatus.LOCAL_UPDATE_FAILED, False, message
 
     def _sync_with_remote(self, force: bool) -> tuple[GitSyncStatus, str]:
@@ -1527,7 +1527,7 @@ class GitService:
         if local_oid is None:
             if force:
                 if self._reset_hard(remote_oid):
-                    log.debug(f'重置到远程提交成功: {str(remote_oid)[:7]}')
+                    log.debug(f'Reset to remote commit: {str(remote_oid)[:7]}')
                     return GitSyncStatus.SUCCESS, gt('更新完成')
 
                 message = gt('重置到远程提交失败')
@@ -1539,7 +1539,7 @@ class GitService:
             return GitSyncStatus.LOCAL_UPDATE_FAILED, message
 
         if local_oid == remote_oid:
-            log.info(f'本地代码已是最新: {str(local_oid)[:7]}')
+            log.info(f'Local code is up to date: {str(local_oid)[:7]}')
             return GitSyncStatus.UP_TO_DATE, gt('当前已是最新版本')
 
         can_fast_forward = False
@@ -1549,7 +1549,7 @@ class GitService:
 
         if can_fast_forward:
             if self._reset_hard(remote_oid):
-                log.debug(f'快进更新成功: {str(local_oid)[:7]} -> {str(remote_oid)[:7]}')
+                log.debug(f'Fast-forward update succeeded: {str(local_oid)[:7]} -> {str(remote_oid)[:7]}')
                 return GitSyncStatus.SUCCESS, gt('更新完成')
 
             message = gt('快进更新失败')
@@ -1558,7 +1558,7 @@ class GitService:
 
         if force:
             if self._reset_hard(remote_oid):
-                log.debug(f'强制更新成功: {str(local_oid)[:7]} -> {str(remote_oid)[:7]}')
+                log.debug(f'Force update succeeded: {str(local_oid)[:7]} -> {str(remote_oid)[:7]}')
                 return GitSyncStatus.SUCCESS, gt('更新完成')
 
             message = gt('强制更新失败')
@@ -1566,7 +1566,7 @@ class GitService:
             return GitSyncStatus.LOCAL_UPDATE_FAILED, message
 
         message = gt('检测到程序文件有改动')
-        log.error(f'本地代码无法快进且未开启强制更新: {str(local_oid)[:7]} -> {str(remote_oid)[:7]}')
+        log.error(f'Local code cannot fast-forward and force update is disabled: {str(local_oid)[:7]} -> {str(remote_oid)[:7]}')
         return GitSyncStatus.LOCAL_CHANGES, message
 
     def _clone_repository(
@@ -1686,7 +1686,7 @@ class GitService:
         try:
             return local_ref not in self._open_repo().references
         except Exception:
-            log.warning('无法判断首次 checkout 是否完成，按已有仓库更新处理', exc_info=True)
+            log.warning('Cannot tell whether the first checkout completed, treating as existing repository update', exc_info=True)
             return False
 
     def fetch_latest_code(
@@ -1701,7 +1701,7 @@ class GitService:
             else:
                 status, _ = self._fetch_and_checkout_latest_branch(progress_callback)
         except Exception:
-            log.error('更新代码时发生未处理异常', exc_info=True)
+            log.error('Unhandled exception while updating code', exc_info=True)
             status = GitSyncStatus.FAILED
         return status, gt(status.value)
 
@@ -1715,7 +1715,7 @@ class GitService:
             head = repo.head
             return head.shorthand if head else None
         except Exception:
-            log.error('获取当前分支失败', exc_info=True)
+            log.error('Failed to get current branch', exc_info=True)
             return None
 
     def get_head_commit_id(self, short: bool = False) -> str | None:
@@ -1767,7 +1767,7 @@ class GitService:
         Returns:
             GitLog列表
         """
-        log.info(f"{gt('获取commit')} 第{page_num + 1}页")
+        log.info(f"{gt('获取commit')} page {page_num + 1}")
         walker = self._get_commit_walker()
         if not walker:
             return []
@@ -1798,7 +1798,7 @@ class GitService:
         try:
             self._ensure_remote()
         except Exception:
-            log.error('更新远程仓库地址失败', exc_info=True)
+            log.error('Failed to update remote repository URL', exc_info=True)
 
     def reset_to_commit(self, commit_id: str) -> tuple[bool, str]:
         """
@@ -1812,7 +1812,7 @@ class GitService:
             obj = repo.revparse_single(commit_id)
             target_oid = obj.id
         except Exception:
-            log.error(f'解析提交ID失败: {commit_id}', exc_info=True)
+            log.error(f'Failed to parse commit ID: {commit_id}', exc_info=True)
             return False, gt('解析提交ID失败')
 
         compatible, msg = self._check_manifest_compatible(target_oid)
@@ -1849,15 +1849,15 @@ class GitService:
                     callbacks = self._create_fetch_callbacks(None, 0.0, 1.0)
                     with self._temporary_fetch_timeout():
                         heads = remote.list_heads(callbacks=callbacks, proxy=self._get_proxy_address())
-                    log.info(f'标签查询使用代码源: {repository_name}')
+                    log.info(f'Tag lookup using code source: {repository_name}')
                     break
                 except Exception:
-                    log.warning(f'代码源 {repository_name} 获取标签失败，尝试下一个代码源', exc_info=True)
+                    log.warning(f'Code source {repository_name} failed to get tags, trying next code source', exc_info=True)
         finally:
             restored = self._restore_origin()
 
         if heads is None or not restored:
-            log.error('获取最新标签失败')
+            log.error('Failed to get latest tag')
             return '', ''
 
         # 提取标签名称并解析为 Version 对象

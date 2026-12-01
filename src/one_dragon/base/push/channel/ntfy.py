@@ -20,7 +20,7 @@ class Ntfy(PushChannel):
                 icon="SEND",
                 field_type=FieldTypeEnum.TEXT,
                 default="https://ntfy.sh",
-                placeholder="ntfy服务器",
+                placeholder="ntfy server",
                 required=True,
             ),
             PushChannelConfigField(
@@ -28,12 +28,12 @@ class Ntfy(PushChannel):
                 title="TOPIC",
                 icon="PEOPLE",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="ntfy 应用 Topic",
+                placeholder="ntfy app Topic",
                 required=True
             ),
             PushChannelConfigField(
                 var_suffix="PRIORITY",
-                title="消息优先级",
+                title="Message Priority",
                 icon="CLOUD",
                 field_type=FieldTypeEnum.COMBO,
                 options=["1", "2", "3", "4", "5"],
@@ -44,28 +44,28 @@ class Ntfy(PushChannel):
                 title="TOKEN",
                 icon="VPN",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="ntfy 应用 token"
+                placeholder="ntfy app token"
             ),
             PushChannelConfigField(
                 var_suffix="USERNAME",
-                title="用户名称",
+                title="Username",
                 icon="PEOPLE",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="ntfy 应用用户名"
+                placeholder="ntfy app username"
             ),
             PushChannelConfigField(
                 var_suffix="PASSWORD",
-                title="用户密码",
+                title="Password",
                 icon="VPN",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="ntfy 应用密码"
+                placeholder="ntfy app password"
             ),
             PushChannelConfigField(
                 var_suffix="ACTIONS",
-                title="用户动作",
+                title="User Actions",
                 icon="APPLICATION",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="ntfy 用户动作，最多三个"
+                placeholder="ntfy user actions, up to three"
             )
         ]
 
@@ -123,7 +123,7 @@ class Ntfy(PushChannel):
         if image is not None:
             image_bytes = self.image_to_bytes(image)
             if image_bytes is None:
-                return False, "图片处理失败"
+                return False, "Image processing failed"
 
             image_bytes.seek(0)
             data_list.append(image_bytes.getvalue())
@@ -155,18 +155,18 @@ class Ntfy(PushChannel):
                 if response.status_code == 200:
                     success_cnt += 1
                 else:
-                    error_msg = f"Ntfy 推送失败！错误信息：{response.text}"
+                    error_msg = f"Ntfy notification failed! Error: {response.text}"
                     log.error(error_msg)
 
             if success_cnt == len(data_list):
-                return True, "Ntfy 推送成功！"
+                return True, "Ntfy notification sent!"
             elif success_cnt > 0:
-                return True, "部分 Ntfy 推送成功！"
+                return True, "Some Ntfy notifications sent!"
             else:
-                return False, "Ntfy 推送失败！"
+                return False, "Ntfy notification failed!"
 
         except Exception as e:
-            error_msg = f"Ntfy 推送异常: {str(e)}"
+            error_msg = f"Ntfy notification error: {str(e)}"
             log.error(error_msg, exc_info=True)
             return False, error_msg
 
@@ -184,6 +184,6 @@ class Ntfy(PushChannel):
         topic = config.get('TOPIC', '')
 
         if len(topic) == 0:
-            return False, "TOPIC 不能为空"
+            return False, "TOPIC cannot be empty"
 
-        return True, "配置验证通过"
+        return True, "Config validation passed"

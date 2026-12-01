@@ -230,7 +230,7 @@ class ApplicationRunContext:
             Application: 创建的应用实例
         """
         if app_id not in self._application_factory_map:
-            raise Exception(f"应用未注册 {app_id}")
+            raise Exception(f"App not registered {app_id}")
         factory = self._application_factory_map[app_id]
         return factory.create_application(instance_idx=instance_idx, group_id=group_id)
 
@@ -245,7 +245,7 @@ class ApplicationRunContext:
             str: 应用名称
         """
         if app_id not in self._application_factory_map:
-            raise Exception(f"应用未注册 {app_id}")
+            raise Exception(f"App not registered {app_id}")
 
         return self._application_factory_map[app_id].app_name
 
@@ -279,10 +279,10 @@ class ApplicationRunContext:
             group_id = self.current_group_id
 
         if app_id is None or instance_idx is None or group_id is None:
-            raise Exception("参数不能为空")
+            raise Exception("Parameters cannot be empty")
 
         if app_id not in self._application_factory_map:
-            raise Exception(f"应用未注册 {app_id}")
+            raise Exception(f"App not registered {app_id}")
 
         factory = self._application_factory_map[app_id]
         return factory.get_config(instance_idx, group_id)
@@ -313,10 +313,10 @@ class ApplicationRunContext:
             instance_idx = self.current_instance_idx
 
         if app_id is None or instance_idx is None:
-            raise Exception("参数不能为空")
+            raise Exception("Parameters cannot be empty")
 
         if app_id not in self._application_factory_map:
-            raise Exception(f"应用未注册 {app_id}")
+            raise Exception(f"App not registered {app_id}")
 
         factory = self._application_factory_map[app_id]
         return factory.get_run_record(instance_idx)
@@ -399,10 +399,10 @@ class ApplicationRunContext:
             bool: 是否成功开始运行
         """
         if not self.is_context_stop:
-            log.error("请先结束其他运行中的功能 再启动")
+            log.error("Stop other running features before starting")
             return False
         if self.ctx.controller is None:
-            log.error("未初始化控制器")
+            log.error("Controller not initialized")
             return False
 
         if self.ctx.controller.init_before_context_run():
@@ -413,7 +413,7 @@ class ApplicationRunContext:
             )
             return True
         else:
-            log.error("运行前初始化失败")
+            log.error("Pre-run initialization failed")
             return False
 
     def stop_running(self) -> ApplicationRunResult:
@@ -433,13 +433,13 @@ class ApplicationRunContext:
         根据当前状态在暂停和运行之间切换，并发送相应的事件。
         """
         if self._run_state == ApplicationRunContextStateEnum.RUNNING:
-            log.info("暂停运行")
+            log.info("Run paused")
             self._run_state = ApplicationRunContextStateEnum.PAUSE
             self.event_bus.dispatch_event(
                 ApplicationRunContextStateEventEnum.PAUSE, self._run_state
             )
         elif self._run_state == ApplicationRunContextStateEnum.PAUSE:
-            log.info("恢复运行")
+            log.info("Run resumed")
             self._run_state = ApplicationRunContextStateEnum.RUNNING
             self.event_bus.dispatch_event(
                 ApplicationRunContextStateEventEnum.RESUME, self._run_state
@@ -481,7 +481,7 @@ class ApplicationRunContext:
         while not self.ctx.ready_for_application:
             now = time.time()
             if now - start_time >= init_timeout:
-                log.error("等待应用 %s 初始化超时", app_id)
+                log.error("Timed out waiting for app %s to initialize", app_id)
                 return self._create_run_result(
                     RunFinishReason.NOT_STARTED, app_id, instance_idx, group_id
                 )
@@ -489,7 +489,7 @@ class ApplicationRunContext:
             time.sleep(1)
 
         if not self.is_app_registered(app_id):
-            log.error("应用 %s 未注册", app_id)
+            log.error("App %s not registered", app_id)
             return self._create_run_result(
                 RunFinishReason.NOT_STARTED, app_id, instance_idx, group_id
             )
@@ -503,7 +503,7 @@ class ApplicationRunContext:
         try:
             app = self.get_application(app_id, instance_idx, group_id)
         except Exception:
-            log.error("创建应用 %s 失败", app_id, exc_info=True)
+            log.error("Failed to create app %s", app_id, exc_info=True)
             return self._finish_running(
                 self._create_run_result(
                     RunFinishReason.FAILED, app_id, instance_idx, group_id
@@ -525,7 +525,7 @@ class ApplicationRunContext:
             )
         except Exception as e:
             finish_reason = RunFinishReason.FAILED
-            log.error("运行应用 %s 失败", app_id, exc_info=True)
+            log.error("Failed to run app %s", app_id, exc_info=True)
             # 异常时固化失败终态，避免 last_application_result 留 None 被误判为成功。
             self.last_application_result = OperationResult(
                 success=False, status=f'执行异常: {e}'

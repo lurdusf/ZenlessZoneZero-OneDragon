@@ -95,7 +95,7 @@ class AppSettingManager(QObject):
             try:
                 result = self._discover_providers()
             except Exception:
-                log.warning('扫描应用设置提供者失败', exc_info=True)
+                log.warning('Failed to scan app settings providers', exc_info=True)
                 result = None
             with self._scan_lock:
                 again = self._scan_again
@@ -210,7 +210,7 @@ class AppSettingManager(QObject):
                     setting_file, info.source, base_dir, seen_app_ids, app_setting_map
                 )
 
-        log.info(f"发现 {len(app_setting_map)} 个应用设置提供者")
+        log.info(f"Found {len(app_setting_map)} app settings providers")
         return app_setting_map
 
     @staticmethod
@@ -255,12 +255,12 @@ class AppSettingManager(QObject):
         try:
             provider = self._load_provider(setting_file, source, base_dir)
         except Exception:
-            log.warning(f"加载应用设置文件失败: {setting_file}", exc_info=True)
+            log.warning(f"Failed to load app settings file: {setting_file}", exc_info=True)
             return
         if provider is None:
             return
         if provider.app_id in seen_app_ids:
-            log.warning(f"重复的应用设置 app_id '{provider.app_id}'，跳过: {setting_file}")
+            log.warning(f"Duplicate app settings app_id '{provider.app_id}', skipping: {setting_file}")
             return
 
         seen_app_ids.add(provider.app_id)
@@ -276,7 +276,7 @@ class AppSettingManager(QObject):
         """动态导入 setting 文件并查找唯一的 AppSettingProvider 子类。"""
         result = resolve_module_name(setting_file, source, base_dir)
         if result is None:
-            log.warning(f"无法解析模块路径: {setting_file}")
+            log.warning(f"Cannot resolve module path: {setting_file}")
             return None
 
         module_name, module_root = result
@@ -300,7 +300,7 @@ class AppSettingManager(QObject):
             return None
         if len(found) > 1:
             names = [cls.__name__ for cls in found]
-            log.warning(f"模块 {module_name} 中发现多个 AppSettingProvider: {names}，仅使用第一个")
+            log.warning(f"Multiple AppSettingProvider found in module {module_name}: {names}, using only the first one")
         return found[0]()
 
     # ─── UI 分发 ──────────────────────────────────────────

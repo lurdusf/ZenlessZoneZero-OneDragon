@@ -51,13 +51,13 @@ class AppNotifySettingFlyout(FlyoutViewBase):
 
         self.lifecycle_opt = ComboBoxSettingCard(
             icon='',
-            title='应用通知',
+            title='App Notifications',
             margins=self.card_margins,
             options_enum=NotifyLifecycleMode,
         )
         self.detail_opt = ComboBoxSettingCard(
             icon='',
-            title='节点通知',
+            title='Node Notifications',
             margins=self.card_margins,
             options_enum=NotifyDetailMode,
         )

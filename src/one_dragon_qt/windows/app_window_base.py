@@ -6,6 +6,7 @@ from qfluentwidgets import NavigationItemPosition, SplashScreen
 
 from one_dragon.envs.project_config import ProjectConfig
 from one_dragon.utils import os_utils
+from one_dragon.utils.i18_utils import get_default_lang
 from one_dragon_qt.widgets.base_interface import BaseInterface
 from one_dragon_qt.widgets.navigation_button import NavigationButton
 from one_dragon_qt.windows.window import PhosWindow
@@ -54,9 +55,21 @@ class AppWindowBase(PhosWindow):
         """
         pass
 
+    # 侧边导航栏很窄（约 64px），英文全称放不下时使用的短名；页面标题仍用全称
+    _SHORT_NAV_TEXT_EN: dict[str, str] = {
+        '游戏助手': 'Assistant',
+        '一条龙': 'Dailies',
+        '资源管理': 'Resources',
+        '多账户管理': 'Accounts',
+        '账户管理': 'Accounts',
+    }
+
     def add_sub_interface(self, interface: BaseInterface, position=NavigationItemPosition.TOP):
         """添加子页面，并在导航栏创建对应按钮"""
-        self.addSubInterface(interface, interface.nav_icon, interface.nav_text, position=position)
+        nav_text = interface.nav_text
+        if get_default_lang() == 'en':
+            nav_text = self._SHORT_NAV_TEXT_EN.get(getattr(interface, 'nav_text_cn', ''), nav_text)
+        self.addSubInterface(interface, interface.nav_icon, nav_text, position=position)
 
     def add_nav_widget(self, widget: NavigationButton,
                        position: NavigationItemPosition = NavigationItemPosition.TOP) -> None:

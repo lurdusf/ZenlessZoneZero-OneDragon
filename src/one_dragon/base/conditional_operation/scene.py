@@ -26,7 +26,7 @@ class Scene:
         # TODO 调试代码 后续删除
         for k in data.keys():
             if k not in ["priority", 'triggers', 'interval', 'handlers']:
-                raise ValueError(f'未知字段 {k}')
+                raise ValueError(f'Unknown field {k}')
 
     def set_handlers(self, handlers: list[StateHandler]) -> None:
         """

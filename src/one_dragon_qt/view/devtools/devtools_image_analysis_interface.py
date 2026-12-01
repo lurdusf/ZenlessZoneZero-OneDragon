@@ -64,7 +64,7 @@ class PipelineNameDialog(MessageBoxBase):
 
 
 class DevtoolsImageAnalysisInterface(VerticalScrollInterface):
-    _CREATE_NEW_PIPELINE_TEXT = '[ 新建流水线... ]'
+    _CREATE_NEW_PIPELINE_TEXT = '[ New pipeline... ]'
 
     def __init__(self, ctx: OneDragonContext, parent=None):
         self.ctx: OneDragonContext = ctx
@@ -796,8 +796,8 @@ class DevtoolsImageAnalysisInterface(VerticalScrollInterface):
             center_hsv = hsv_result['center_hsv']
             diff_hsv = hsv_result['diff_hsv']
 
-            content += f"\nHSV中心: {center_hsv}"
-            content += f"\nHSV差值: {diff_hsv}"
+            content += f"\nHSV center: {center_hsv}"
+            content += f"\nHSV diff: {diff_hsv}"
 
         # 显示结果
         InfoBar.success(

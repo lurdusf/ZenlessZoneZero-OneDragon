@@ -33,34 +33,34 @@ class WorkWeixinApp(PushChannel):
         config_schema = [
             PushChannelConfigField(
                 var_suffix="CORP_ID",
-                title="企业 ID",
+                title="Corp ID",
                 icon="APPLICATION",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="企业微信后台 -> 我的企业 -> 企业信息 -> 企业 ID",
+                placeholder="WeCom admin -> My Company -> Company Info -> Corp ID",
                 required=True,
             ),
             PushChannelConfigField(
                 var_suffix="CORP_SECRET",
-                title="应用 Secret",
+                title="App Secret",
                 icon="VPN",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="企业微信后台 -> 应用管理 -> 自建应用 -> 你的应用 -> Secret",
+                placeholder="WeCom admin -> App Management -> Self-built Apps -> Your App -> Secret",
                 required=True,
             ),
             PushChannelConfigField(
                 var_suffix="AGENT_ID",
-                title="应用 AgentId",
+                title="App AgentId",
                 icon="MESSAGE",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="企业微信后台 -> 应用管理 -> 自建应用 -> 你的应用 -> AgentId",
+                placeholder="WeCom admin -> App Management -> Self-built Apps -> Your App -> AgentId",
                 required=True,
             ),
             PushChannelConfigField(
                 var_suffix="TO_USER",
-                title="接收者 ID",
+                title="Recipient ID",
                 icon="PEOPLE",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="成员ID，多个用 '|' 分隔。默认 @all",
+                placeholder="Member IDs, separate multiple with '|'. Default @all",
                 default="@all",
                 required=False,
             ),
@@ -105,13 +105,13 @@ class WorkWeixinApp(PushChannel):
                     access_token = data["access_token"]
                     expires_in = data["expires_in"]  # 默认 7200 秒
                     self._last_access_token_info = (access_token, time.time() + expires_in)
-                    log.info("企业微信应用 Access Token 获取成功")
+                    log.info("WeCom app Access Token obtained")
                     return access_token, ""
                 else:
-                    return "", f"获取 Access Token 失败: {data.get('errmsg', '未知错误')}"
+                    return "", f"Failed to get Access Token: {data.get('errmsg', '未知错误')}"
             except Exception as e:
-                log.error("获取企业微信应用 Access Token 请求异常", exc_info=True)
-                return "", f"获取 Access Token 异常: {str(e)}"
+                log.error("WeCom app Access Token request error", exc_info=True)
+                return "", f"Access Token error: {str(e)}"
 
     def _upload_image_media(
         self,
@@ -130,7 +130,7 @@ class WorkWeixinApp(PushChannel):
         image_bytes_io = self.image_to_bytes(image, max_bytes=TARGET_SIZE)
 
         if image_bytes_io is None:
-            return "", "图片转换或压缩失败"
+            return "", "Image conversion or compression failed"
 
         image_bytes = image_bytes_io.getvalue()
 
@@ -143,13 +143,13 @@ class WorkWeixinApp(PushChannel):
             data = response.json()
 
             if data.get("errcode") == 0:
-                log.info(f"企业微信应用临时图片素材上传成功，media_id: {data.get('media_id')}")
+                log.info(f"WeCom app temporary image uploaded, media_id: {data.get('media_id')}")
                 return data["media_id"], ""
             else:
-                return "", f"临时图片素材上传失败: {data.get('errmsg', '未知错误')}"
+                return "", f"Failed to upload temporary image material: {data.get('errmsg', '未知错误')}"
         except Exception as e:
-            log.error("企业微信应用临时图片素材上传请求异常", exc_info=True)
-            return "", f"临时图片素材上传异常: {str(e)}"
+            log.error("WeCom app temporary image material upload request error", exc_info=True)
+            return "", f"Temporary image material upload error: {str(e)}"
 
     def _upload_image_permanent(
         self,
@@ -168,7 +168,7 @@ class WorkWeixinApp(PushChannel):
         image_bytes_io = self.image_to_bytes(image, max_bytes=TARGET_SIZE)
 
         if image_bytes_io is None:
-            return "", "图片转换或压缩失败"
+            return "", "Image conversion or compression failed"
 
         image_bytes = image_bytes_io.getvalue()
 
@@ -182,13 +182,13 @@ class WorkWeixinApp(PushChannel):
 
             if data.get("errcode") == 0:
                 permanent_url = data["url"]
-                log.info(f"企业微信应用图片上传成功，获取永久URL: {permanent_url}")
+                log.info(f"WeCom app image uploaded, got permanent URL: {permanent_url}")
                 return permanent_url, ""
             else:
-                return "", f"图片上传失败: {data.get('errmsg', '未知错误')}"
+                return "", f"Image upload failed: {data.get('errmsg', '未知错误')}"
         except Exception as e:
-            log.error("企业微信应用图片上传请求异常", exc_info=True)
-            return "", f"图片上传异常: {str(e)}"
+            log.error("WeCom app image upload request error", exc_info=True)
+            return "", f"Image upload error: {str(e)}"
 
     def _send_message_api(
         self,
@@ -214,10 +214,10 @@ class WorkWeixinApp(PushChannel):
             if result.get("errcode") == 0:
                 return True, "推送成功"
             else:
-                return False, f"推送失败: {result.get('errmsg', '未知错误')}"
+                return False, f"Notification failed: {result.get('errmsg', '未知错误')}"
         except Exception as e:
-            log.error("企业微信应用消息发送请求异常", exc_info=True)
-            return False, f"消息发送异常: {str(e)}"
+            log.error("WeCom app message send request error", exc_info=True)
+            return False, f"Message send error: {str(e)}"
 
     def push(
         self,
@@ -242,7 +242,7 @@ class WorkWeixinApp(PushChannel):
         """
         ok, msg = self.validate_config(config)
         if not ok:
-            log.error(f"企业微信应用校验失败：{msg}")
+            log.error(f"WeCom app validation failed: {msg}")
             return False, msg
 
         corpid = config.get('CORP_ID', '')
@@ -255,8 +255,8 @@ class WorkWeixinApp(PushChannel):
         # 1. 获取 Access Token
         access_token, token_err = self._get_access_token(corpid, corpsecret, proxies)
         if not access_token:
-            log.error(f"企业微信应用推送失败：{token_err}")
-            return False, f"企业微信应用推送失败：{token_err}"
+            log.error(f"WeCom app notification failed: {token_err}")
+            return False, f"WeCom app notification failed: {token_err}"
 
         # 2. 处理图片：如果传入了图片，尝试上传获取永久URL和临时media_id
         permanent_image_url = ""       # 用于在content中插入img标签
@@ -269,14 +269,14 @@ class WorkWeixinApp(PushChannel):
             if temp_permanent_image_url:
                 permanent_image_url = temp_permanent_image_url
             else:
-                log.warning(f"企业微信应用图片上传获取永久URL失败，无法在消息体中插入图片。错误: {permanent_upload_err}")
+                log.warning(f"WeCom app failed to get permanent URL for uploaded image, cannot insert image into message body. Error: {permanent_upload_err}")
 
             # 尝试上传图片获取临时media_id，用于mpnews封面
             temp_uploaded_media_id, upload_media_err = self._upload_image_media(access_token, image, proxies)
             if temp_uploaded_media_id:
                 effective_thumb_media_id = temp_uploaded_media_id
             else:
-                log.warning(f"企业微信应用图片上传获取临时media_id失败，无法作为封面图。错误: {upload_media_err}")
+                log.warning(f"WeCom app failed to get temporary media_id for uploaded image, cannot use it as cover image. Error: {upload_media_err}")
 
         # 根据是否获取到永久URL，追加content
         if permanent_image_url:
@@ -320,7 +320,7 @@ class WorkWeixinApp(PushChannel):
 
         # 如果图文消息发送失败，尝试回退到文本消息（仅当原意是发送图文且发送失败时）
         if not send_ok and effective_thumb_media_id:
-            log.warning(f"企业微信应用图文消息发送失败：{send_msg}，尝试发送纯文本消息。")
+            log.warning(f"WeCom app news message failed: {send_msg}, trying plain text message.")
             text_fallback_payload = {
                 "touser": touser,
                 "msgtype": "text",
@@ -332,11 +332,11 @@ class WorkWeixinApp(PushChannel):
                 access_token, text_fallback_payload, proxies
             )
             if text_fallback_ok:
-                log.info("企业微信应用图文消息失败，已回退至文本消息推送成功")
-                return True, "图文消息失败，已回退至文本消息推送成功"
+                log.info("WeCom app news message failed, fell back to text message and sent successfully")
+                return True, "News message failed, fell back to text message and sent successfully"
             else:
-                log.error(f"企业微信应用图文消息和文本消息均失败: {send_msg}; 文本回退失败: {text_fallback_msg}")
-                return False, f"图文消息和文本消息均失败: {send_msg}; 文本回退失败: {text_fallback_msg}"
+                log.error(f"WeCom app news and text messages both failed: {send_msg}; text fallback failed: {text_fallback_msg}")
+                return False, f"News and text messages both failed: {send_msg}; text fallback failed: {text_fallback_msg}"
 
         return send_ok, send_msg
 
@@ -355,15 +355,15 @@ class WorkWeixinApp(PushChannel):
         agentid = config.get('AGENT_ID', '')
 
         if not corpid.strip():
-            return False, "企业 ID 不能为空"
+            return False, "Corp ID cannot be empty"
         if not corpsecret.strip():
-            return False, "应用 Secret 不能为空"
+            return False, "App Secret cannot be empty"
         if not agentid.strip():
-            return False, "应用 AgentId 不能为空"
+            return False, "App AgentId cannot be empty"
         # 验证 AgentId 是否为有效数字
         try:
             int(agentid)
         except ValueError:
-            return False, "应用 AgentId 必须是有效的数字"
+            return False, "App AgentId must be a valid number"
 
-        return True, "配置验证通过"
+        return True, "Config validation passed"

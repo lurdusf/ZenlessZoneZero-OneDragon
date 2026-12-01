@@ -181,9 +181,9 @@ class DownloadQueueItemWidget(QWidget):
             ResourceDownloadTaskState.DOWNLOADING: (FluentIcon.CLOSE, '取消'),
             ResourceDownloadTaskState.EXTRACTING: (FluentIcon.CLOSE, '取消'),
             ResourceDownloadTaskState.APPLYING: (FluentIcon.CLOSE, '取消'),
-            ResourceDownloadTaskState.CANCELLING: (FluentIcon.CLOSE, '取消中'),
-            ResourceDownloadTaskState.CANCELLED: (FluentIcon.DELETE, '移除'),
-            ResourceDownloadTaskState.SUCCEEDED: (FluentIcon.DELETE, '移除'),
+            ResourceDownloadTaskState.CANCELLING: (FluentIcon.CLOSE, 'Cancelling'),
+            ResourceDownloadTaskState.CANCELLED: (FluentIcon.DELETE, 'Remove'),
+            ResourceDownloadTaskState.SUCCEEDED: (FluentIcon.DELETE, 'Remove'),
             ResourceDownloadTaskState.FAILED: (FluentIcon.SYNC, '重试'),
         }[task.state]
         self.action_button.setIcon(action_icon)

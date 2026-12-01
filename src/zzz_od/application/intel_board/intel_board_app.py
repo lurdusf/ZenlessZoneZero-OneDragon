@@ -261,7 +261,7 @@ class IntelBoardApp(ZApplication):
     @operation_node(name='选择任意预备编队')
     def choose_any_predefined_team(self) -> OperationRoundResult:
         fallback_team = self.ctx.team_config.team_list[0]
-        log.warning(f'因未选择预备编队，当前副本没有代理人出战，使用预备编队 {fallback_team.name} 重新出战')
+        log.warning(f'No preset team selected, so no agents deployed in this mission; redeploying with preset team {fallback_team.name}')
         op = ChoosePredefinedTeam(self.ctx, [fallback_team.idx])
         return self.round_by_op_result(op.execute())
 
@@ -402,9 +402,9 @@ class IntelBoardApp(ZApplication):
     @node_notify(when=NotifyTiming.CURRENT_DONE, detail=True)
     @operation_node(name='结束处理')
     def finish_processing(self) -> OperationRoundResult:
-        status = (f'完成 恶名狩猎: {self.run_record.notorious_hunt_count}, '
-                 f'专业挑战室: {self.run_record.expert_challenge_count}, '
-                 f'累计经验: {self.run_record.total_exp}')
+        status = (f'Done Notorious Hunt: {self.run_record.notorious_hunt_count}, '
+                 f'Expert Challenge: {self.run_record.expert_challenge_count}, '
+                 f'Total EXP: {self.run_record.total_exp}')
 
         return self.round_success(status)
 

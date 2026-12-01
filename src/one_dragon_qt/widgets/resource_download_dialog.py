@@ -45,7 +45,7 @@ class ResourceUpdateDialog(MessageBoxBase):
         ctx: OneDragonEnvContext,
         queue: DownloadQueueService,
         specs: list[ResourceDownloadSpec],
-        title: str = '可用资源更新',
+        title: str = 'Resource Updates Available',
         show_remember: bool = False,
         parent: QWidget | None = None,
     ) -> None:
@@ -70,11 +70,11 @@ class ResourceUpdateDialog(MessageBoxBase):
                 ResourceDownloadTaskState.CANCELLED,
             )
             already_queued = existing is not None and not retryable
-            check = CheckBox(spec.title)
+            check = CheckBox(gt(spec.title))
             check.setChecked(not already_queued)
             check.setEnabled(not already_queued)
             check.stateChanged.connect(self._update_confirm_enabled)
-            version = f'{spec.current_version or "未安装"} → {spec.target_version}'
+            version = f'{spec.current_version or gt("未安装")} → {spec.target_version}'
             reason = (
                 gt('已在队列')
                 if already_queued
@@ -97,7 +97,7 @@ class ResourceUpdateDialog(MessageBoxBase):
         source_row.addWidget(BodyLabel(gt('下载源')))
         self.source_combo = ComboBox()
         for option in build_resource_source_options(ctx.env_config):
-            self.source_combo.addItem(option.label, userData=option.value)
+            self.source_combo.addItem(gt(option.label), userData=option.value)
         current_source = ctx.env_config.resource_source
         for index in range(self.source_combo.count()):
             if self.source_combo.itemData(index) == current_source:

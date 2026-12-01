@@ -25,7 +25,7 @@ class SynologyChat(PushChannel):
                 title="URL",
                 icon="SEND",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="请输入 Synology Chat 的 URL",
+                placeholder="Enter the Synology Chat URL",
                 required=True
             ),
             PushChannelConfigField(
@@ -33,7 +33,7 @@ class SynologyChat(PushChannel):
                 title="Token",
                 icon="VPN",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="请输入 Synology Chat 的 Token",
+                placeholder="Enter the Synology Chat Token",
                 required=True
             )
         ]
@@ -89,11 +89,11 @@ class SynologyChat(PushChannel):
             if response.status_code == 200:
                 return True, "推送成功"
             else:
-                return False, f"推送失败，状态码：{response.status_code}"
+                return False, f"Notification failed, status code: {response.status_code}"
 
         except Exception as e:
-            log.error("Synology Chat 推送异常", exc_info=True)
-            return False, f"Synology Chat 推送异常: {str(e)}"
+            log.error("Synology Chat notification error", exc_info=True)
+            return False, f"Synology Chat notification error: {str(e)}"
 
     def validate_config(self, config: dict[str, str]) -> tuple[bool, str]:
         """
@@ -109,9 +109,9 @@ class SynologyChat(PushChannel):
         token = config.get('TOKEN', '')
 
         if len(url) == 0:
-            return False, "URL 不能为空"
+            return False, "URL cannot be empty"
 
         if len(token) == 0:
-            return False, "Token 不能为空"
+            return False, "Token cannot be empty"
 
-        return True, "配置验证通过"
+        return True, "Config validation passed"

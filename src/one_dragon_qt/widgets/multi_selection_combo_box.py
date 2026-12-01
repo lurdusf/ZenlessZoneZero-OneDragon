@@ -143,7 +143,7 @@ class FluentDropdownButton(QFrame):
     height_changed = Signal()  # 当按钮最小高度因标签换行改变时发出信号
 
     def __init__(
-        self, placeholder_text: str = "请选择...", max_width: int = None, parent=None
+        self, placeholder_text: str = "Select...", max_width: int = None, parent=None
     ) -> None:
         """初始化下拉按钮
 
@@ -333,7 +333,7 @@ class MultiSelectionComboBox(QWidget, AdapterInitMixin):
 
         self._items: list[ConfigItem] = []  # 所有 ConfigItem 列表
         self._selected_items: list[ConfigItem] = []  # 选中的 ConfigItem 列表
-        self._placeholder_text: str = "请选择..."
+        self._placeholder_text: str = "Select..."
         self._max_width = max_width
         self._fixed_width = fixed_width
         self._min_width = (

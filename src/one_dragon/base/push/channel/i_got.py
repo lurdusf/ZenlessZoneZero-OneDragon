@@ -20,10 +20,10 @@ class IGot(PushChannel):
         config_schema = [
             PushChannelConfigField(
                 var_suffix="PUSH_KEY",
-                title="推送 Key",
+                title="Push Key",
                 icon="VPN",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="请输入 iGot 的 推送 Key",
+                placeholder="Enter the iGot Push Key",
                 required=True
             )
         ]
@@ -78,11 +78,11 @@ class IGot(PushChannel):
                 return True, "推送成功"
             else:
                 error_msg = response_json.get("errMsg", "未知错误")
-                return False, f"推送失败：{error_msg}"
+                return False, f"Notification failed: {error_msg}"
 
         except Exception as e:
-            log.error("iGot 推送异常", exc_info=True)
-            return False, f"iGot 推送异常: {str(e)}"
+            log.error("iGot notification error", exc_info=True)
+            return False, f"iGot notification error: {str(e)}"
 
     def validate_config(self, config: dict[str, str]) -> tuple[bool, str]:
         """
@@ -97,6 +97,6 @@ class IGot(PushChannel):
         push_key = config.get('PUSH_KEY', '')
 
         if len(push_key) == 0:
-            return False, "推送 Key 不能为空"
+            return False, "Push Key cannot be empty"
 
-        return True, "配置验证通过"
+        return True, "Config validation passed"

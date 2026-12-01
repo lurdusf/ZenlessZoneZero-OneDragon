@@ -59,8 +59,8 @@ class ButtonGroup(QWidget):
         # 创建主页按钮
         home_button = IconButton(
             FluentIcon.HOME.icon(color=QColor("#fff")),
-            tip_title="官网",
-            tip_content="使用说明 · 功能介绍",
+            tip_title="Website",
+            tip_content="User Guide · Features",
             isTooltip=True,
         )
         home_button.setIconSize(QSize(30, 30))
@@ -72,7 +72,7 @@ class ButtonGroup(QWidget):
         github_button = IconButton(
             FluentIcon.GITHUB.icon(color=QColor("#fff")),
             tip_title="GitHub",
-            tip_content="源码 · 反馈 · Star⭐",
+            tip_content="Source · Feedback · Star⭐",
             isTooltip=True,
         )
         github_button.setIconSize(QSize(30, 30))
@@ -83,8 +83,8 @@ class ButtonGroup(QWidget):
         # 创建 文档 按钮
         doc_button = IconButton(
             FluentIcon.LIBRARY.icon(color=QColor("#fff")),
-            tip_title="帮助文档",
-            tip_content="遇到问题？点这里找答案",
+            tip_title="Help Docs",
+            tip_content="Having problems? Find answers here",
             isTooltip=True,
         )
         doc_button.setIconSize(QSize(30, 30))
@@ -95,8 +95,8 @@ class ButtonGroup(QWidget):
         # 创建 频道 按钮
         chat_button = IconButton(
             FluentIcon.CHAT.icon(color=QColor("#fff")),
-            tip_title="官方频道",
-            tip_content="加入官方交流频道",
+            tip_title="Official Channel",
+            tip_content="Join the official community channel",
             isTooltip=True,
         )
         chat_button.setIconSize(QSize(30, 30))
@@ -183,17 +183,17 @@ class BackgroundImageDownloader(BaseThread):
             self.save_path = ui_dir / 'version_poster.webp'
             self.url = "https://hyp-api.mihoyo.com/hyp/hyp-connect/api/getGames?launcher_id=jGHBHlcOq1&language=zh-cn"
             self.config_key = f'last_{download_type}_fetch_time'
-            self.error_msg = "版本海报异步获取失败"
+            self.error_msg = "Failed to fetch version poster asynchronously"
         elif download_type == "static_background":
             self.save_path = ui_dir / 'static_background.webp'
             self.url = "https://hyp-api.mihoyo.com/hyp/hyp-connect/api/getAllGameBasicInfo?launcher_id=jGHBHlcOq1&language=zh-cn"
             self.config_key = f'last_{download_type}_fetch_time'
-            self.error_msg = "静态背景异步获取失败"
+            self.error_msg = "Failed to fetch static background asynchronously"
         elif download_type == "dynamic_background":
             self.save_path = ui_dir / 'dynamic_background.webm'
             self.url = "https://hyp-api.mihoyo.com/hyp/hyp-connect/api/getAllGameBasicInfo?launcher_id=jGHBHlcOq1&language=zh-cn"
             self.config_key = f'last_{download_type}_fetch_time'
-            self.error_msg = "动态背景异步获取失败"
+            self.error_msg = "Failed to fetch dynamic background asynchronously"
 
     def _run_impl(self):
         if not self.save_path.exists():
@@ -286,7 +286,7 @@ class BackgroundImageDownloader(BaseThread):
                 try:
                     temp_path.unlink()
                 except Exception as cleanup_err:
-                    log.warning(f"清理临时文件失败: {cleanup_err}")
+                    log.warning(f"Failed to clean up temp files: {cleanup_err}")
             raise
 
     def _download_dynamic_background_video(self, video_url: str) -> bool:
@@ -390,7 +390,7 @@ class HomeInterface(BaseInterface):
         h2_layout.addStretch()
 
         # 启动游戏按钮布局
-        self.start_button = PillPushButton(FluentIcon.PLAY_SOLID, '启动一条龙')
+        self.start_button = PillPushButton(FluentIcon.PLAY_SOLID, 'Start OneDragon')
         self.start_button.setObjectName("start_button")
         self.start_button.setFont(QFont("Microsoft YaHei", 16, QFont.Weight.Bold))
         self.start_button.setFixedHeight(48)
@@ -563,9 +563,9 @@ class HomeInterface(BaseInterface):
         self._ready = len(issues) == 0
         self._apply_button_icon()
         if self._ready:
-            self.start_button.setText('启动一条龙')
+            self.start_button.setText('Start OneDragon')
         else:
-            self.start_button.setText(f'{len(issues)} 项待配置 ')
+            self.start_button.setText(f'{len(issues)} items to configure ')
 
     def _find_widget_by_name(self, name: str) -> QWidget | None:
         stacked = self.main_window.stackedWidget
@@ -635,9 +635,9 @@ class HomeInterface(BaseInterface):
             self._update_start_button_style_from_banner()
             self.ctx.signal.reload_banner = False
             if show_notification:
-                self._show_info_bar("背景已更新", "新的背景已成功应用", 3000)
+                self._show_info_bar("Background updated", "The new background has been applied", 3000)
         except Exception as e:
-            log.error(f"刷新背景时出错: {e}")
+            log.error(f"Error refreshing background: {e}")
 
     def choose_banner_media(self) -> str:
         """选择主页背景媒体文件"""

@@ -12,12 +12,12 @@ class CvStepFilterByRGB(CvStep):
 
     def get_params(self) -> Dict[str, Any]:
         return {
-            'lower_rgb': {'type': 'tuple_int', 'default': (0, 0, 0), 'range': (0, 255), 'label': 'RGB下限', 'tooltip': '过滤颜色的RGB下限 (R, G, B)。所有通道值都低于此值的像素将被过滤。'},
-            'upper_rgb': {'type': 'tuple_int', 'default': (255, 255, 255), 'range': (0, 255), 'label': 'RGB上限', 'tooltip': '过滤颜色的RGB上限 (R, G, B)。所有通道值都高于此值的像素将被过滤。'},
+            'lower_rgb': {'type': 'tuple_int', 'default': (0, 0, 0), 'range': (0, 255), 'label': 'RGB Lower Bound', 'tooltip': 'Lower RGB bound of the filter color (R, G, B). Pixels with all channels below this value are filtered out.'},
+            'upper_rgb': {'type': 'tuple_int', 'default': (255, 255, 255), 'range': (0, 255), 'label': 'RGB Upper Bound', 'tooltip': 'Upper RGB bound of the filter color (R, G, B). Pixels with all channels above this value are filtered out.'},
         }
 
     def get_description(self) -> str:
-        return "根据 RGB 范围过滤图像，生成一个二值遮罩。 `lower_rgb` 和 `upper_rgb` 分别是 RGB 颜色的下界和上界。"
+        return "Filter the image by RGB range to produce a binary mask. `lower_rgb` and `upper_rgb` are the lower and upper RGB bounds."
 
     def _execute(self, context: CvPipelineContext, lower_rgb: tuple = (0, 0, 0), upper_rgb: tuple = (255, 255, 255), **kwargs):
         mask = cv2_utils.filter_by_color(context.display_image, mode='rgb', lower_rgb=lower_rgb, upper_rgb=upper_rgb)

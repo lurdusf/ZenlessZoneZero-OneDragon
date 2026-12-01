@@ -64,7 +64,7 @@ class OperationExecutor:
                 except TimeoutError:
                     continue
                 except Exception:
-                    log.error('指令执行出错', exc_info=True)
+                    log.error('Operation execution error', exc_info=True)
                     break
 
             with self._op_lock:

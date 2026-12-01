@@ -167,12 +167,12 @@ class OverlayManager(QObject):
         current = self.config.display_mode
         next_mode = order[(order.index(current) + 1) % len(order)]
         self.config.display_mode = next_mode
-        toast_text = {"off": "HUD 已关闭", "normal": "HUD 开启", "debug": "HUD 调试"}[next_mode]
+        toast_text = {"off": "HUD Off", "normal": "HUD On", "debug": "HUD Debug"}[next_mode]
         self._toast_until = time.time() + 5.0
         self._safe_follow_window()
         if self._hud_window is not None:
             self._hud_window.set_toast(toast_text)
-        log.info(f"Overlay 显示模式切换为 {next_mode}")
+        log.info(f"Overlay display mode switched to {next_mode}")
 
     def _on_log_received_signal(self, payload: object) -> None:
         if self._hud_window is None:
@@ -235,7 +235,7 @@ class OverlayManager(QObject):
         try:
             self._follow_window()
         except Exception:
-            log.error("更新 Overlay 窗口失败", exc_info=True)
+            log.error("Failed to update Overlay window", exc_info=True)
 
     def _sync_bus_enabled(self) -> None:
         """同步调试总线开关：档位关闭时，生产端跳过构造 trace 对象。"""
@@ -249,7 +249,7 @@ class OverlayManager(QObject):
         if not self._supported:
             self._hide_overlay()
             if not self._warned_unsupported:
-                log.warning("Overlay 已禁用：系统版本低于 Windows 10 2004（build 19041）")
+                log.warning("Overlay disabled: system version is below Windows 10 2004 (build 19041)")
                 self._warned_unsupported = True
             return
 
@@ -257,7 +257,7 @@ class OverlayManager(QObject):
         if game_rect is None:
             self._hide_overlay()
             if not self._warned_waiting_game_window:
-                log.info("Overlay 已启用，等待游戏窗口可用后显示")
+                log.info("Overlay enabled, will show once the game window is available")
                 self._warned_waiting_game_window = True
             return
         self._warned_waiting_game_window = False
@@ -379,7 +379,7 @@ class OverlayManager(QObject):
         try:
             self._poll_input_mode()
         except Exception:
-            log.error("更新 Overlay 交互模式失败", exc_info=True)
+            log.error("Failed to update Overlay interaction mode", exc_info=True)
 
     def _poll_input_mode(self) -> None:
         toggle_key = str(self.ctx.key_debug or "f12").lower()
@@ -403,7 +403,7 @@ class OverlayManager(QObject):
         try:
             self._refresh_state_panel()
         except Exception:
-            log.error("刷新 Overlay 状态面板失败", exc_info=True)
+            log.error("Failed to refresh Overlay status panel", exc_info=True)
 
     def _refresh_state_panel(self) -> None:
         if self.config.display_mode == "off":
@@ -773,15 +773,15 @@ class OverlayManager(QObject):
         """
         run_ctx = self.ctx.run_context
         if run_ctx.is_context_running:
-            start_label = "暂停"
+            start_label = "Pause"
         elif run_ctx.is_context_pause:
             start_label = "继续"
         else:
             start_label = "开始"
         items = (
             (self.ctx.key_start_running, start_label),
-            (self.ctx.key_stop_running, "停止"),
-            (self.ctx.key_debug or "f12", "显示"),
+            (self.ctx.key_stop_running, "Stop"),
+            (self.ctx.key_debug or "f12", "Show"),
         )
         return ";".join(
             f"{name}|{label}"

@@ -6,6 +6,7 @@ from PySide6.QtGui import QColor, QIcon, QShowEvent
 from qfluentwidgets import FluentIconBase, ToolTip
 
 from one_dragon.base.config.config_item import ConfigItem
+from one_dragon.utils.i18_utils import gt
 from one_dragon_qt.services.styles_manager import OdQtStyleSheet
 from one_dragon_qt.utils.layout_utils import IconSize, Margins
 from one_dragon_qt.widgets.adapter_init_mixin import AdapterInitMixin
@@ -248,12 +249,12 @@ class MultiSelectionComboBoxSettingCard(SettingCardBase, AdapterInitMixin):
         selected_items = self.combo_box.get_selected_items()
         if selected_items:
             # 获取第一个选中项的描述
-            desc = selected_items[0].desc
+            desc = gt(selected_items[0].desc)
             if len(selected_items) > 1:
-                desc = f"已选 {len(selected_items)} 项"
+                desc = f"{len(selected_items)} selected"
             self.setContent(desc)
         else:
-            self.setContent("未选择")
+            self.setContent("Not Selected")
 
     def set_value(self, value: list, emit_signal: bool = True) -> None:
         """设置多选下拉框的值。"""

@@ -81,11 +81,7 @@ def configure_project_runtime_logging(
     """
     if project_logger_name == framework_logger_name:
         raise ValueError(
-            'configure_project_runtime_logging 需要不同的 '
-            'project_logger_name 和 framework_logger_name；否则 '
-            '_configure_runtime_logger 会对同一个 logger 调用两次 '
-            '_close_managed_handlers，导致 ProjectRuntimeLoggingContext '
-            '静默丢失其中一套 handler 配置。'
+            'configure_project_runtime_logging requires different project_logger_name and framework_logger_name; otherwise _configure_runtime_logger calls _close_managed_handlers twice on the same logger, causing ProjectRuntimeLoggingContext to silently lose one set of handler config.'
         )
 
     project_logger = logging.getLogger(project_logger_name)

@@ -186,7 +186,7 @@ def get_all_hollow_zero_challenge_config(with_sample: bool = True) -> List[Hollo
             config = HollowZeroChallengeConfig(module_name)
             config_list.append(config)
         except Exception:
-            log.error('配置文件读取错误 跳过 %s', config_name)
+            log.error('Config file read error, skipping %s', config_name)
     return config_list
 
 

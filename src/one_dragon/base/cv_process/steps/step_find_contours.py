@@ -20,13 +20,13 @@ class CvFindContoursStep(CvStep):
         super().__init__('查找轮廓')
 
     def get_description(self) -> str:
-        return "在二值图像中查找轮廓。`mode` 是轮廓检索模式，`method` 是轮廓逼近方法。`draw_contours` 决定是否在图上画出轮廓。"
+        return "Find contours in a binary image. `mode` is the contour retrieval mode, `method` is the contour approximation method. `draw_contours` decides whether to draw the contours on the image."
 
     def get_params(self) -> Dict[str, Any]:
         return {
-            'mode': {'type': 'enum', 'default': 'EXTERNAL', 'options': list(self.mode_map.keys()), 'label': '轮廓检索模式', 'tooltip': 'EXTERNAL:只找最外层轮廓。LIST:查找所有轮廓，不建立层次结构。TREE:建立完整层次结构。'},
-            'method': {'type': 'enum', 'default': 'SIMPLE', 'options': list(self.method_map.keys()), 'label': '轮廓逼近方法', 'tooltip': 'SIMPLE:压缩水平、垂直和对角线段，只保留端点。NONE:存储所有轮廓点。'},
-            'draw_contours': {'type': 'bool', 'default': True, 'label': '绘制轮廓', 'tooltip': '是否在调试图像上用绿色线条画出找到的轮廓。'},
+            'mode': {'type': 'enum', 'default': 'EXTERNAL', 'options': list(self.mode_map.keys()), 'label': 'Contour Retrieval Mode', 'tooltip': 'EXTERNAL: outermost contours only. LIST: all contours, no hierarchy. TREE: full hierarchy.'},
+            'method': {'type': 'enum', 'default': 'SIMPLE', 'options': list(self.method_map.keys()), 'label': 'Contour Approximation Method', 'tooltip': 'SIMPLE: compress horizontal, vertical and diagonal segments, keeping only endpoints. NONE: store all contour points.'},
+            'draw_contours': {'type': 'bool', 'default': True, 'label': 'Draw Contours', 'tooltip': 'Whether to draw the found contours with green lines on the debug image.'},
         }
 
     def _execute(self, context: CvPipelineContext, mode: str = 'EXTERNAL', method: str = 'SIMPLE', draw_contours: bool = True, **_kwargs):
@@ -37,7 +37,7 @@ class CvFindContoursStep(CvStep):
         height, width = context.mask_image.shape
         total_pixels = height * width
         if total_pixels == 0:
-            context.error_str = "错误：输入图像尺寸为0"
+            context.error_str = "Error: input image size is 0"
             context.success = False
             return
 
@@ -52,7 +52,7 @@ class CvFindContoursStep(CvStep):
         if not contours:
             context.success = False
 
-        context.analysis_results.append(f"找到 {len(contours)} 个轮廓")
+        context.analysis_results.append(f"Found {len(contours)} contours")
 
         if context.debug_mode and draw_contours:
             # 在一个新图像上绘制轮廓，以免影响下一步的处理

@@ -32,7 +32,7 @@ class CvPipeline:
         for _, step in enumerate(self.steps):
             # 在每一步开始前检查超时
             if context.check_timeout():
-                context.error_str = f"流水线执行超时 (限制 {context.timeout} 秒)"
+                context.error_str = f"Pipeline execution timed out (limit {context.timeout} s)"
                 context.success = False
                 break  # 超时则中断后续步骤
 

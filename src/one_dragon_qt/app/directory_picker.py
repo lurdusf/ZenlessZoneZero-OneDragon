@@ -36,27 +36,27 @@ from one_dragon_qt.windows.window import PhosWindow
 class DirectoryPickerTranslator:
     """简单的翻译器类"""
 
-    def __init__(self, language='zh'):
+    def __init__(self, language='en'):
         self.language = language
         self.translations = {
             'zh': {
-                'title': '请选择安装路径',
-                'placeholder': '选择安装路径...',
-                'browse': '浏览',
+                'title': 'Please Select Installation Path',
+                'placeholder': 'Select installation path...',
+                'browse': 'Browse',
                 'confirm': '确认',
-                'select_directory': '选择目录',
+                'select_directory': 'Select Directory',
                 'warning': '警告',
-                'root_directory_warning': '所选目录为根目录，请选择其他目录。',
-                'path_character_warning': '所选目录的路径包含非法字符，请确保路径全为英文字符且不包含空格。',
-                'directory_not_empty_warning': '所选目录不为空，里面的内容将被覆盖：\n{path}\n\n是否继续使用此目录？',
-                'i_know': '我知道了',
-                'continue_use': '继续使用',
-                'select_other': '选择其他目录',
-                'preparing': '正在准备安装文件...',
-                'copying': '正在复制 {current}/{total}',
-                'cleaning': '正在清理源目录...',
-                'unpack_failed_title': '搬运失败',
-                'unpack_failed_body': '安装文件搬运失败，请重新运行安装器。\n\n{detail}',
+                'root_directory_warning': 'The selected directory is a root directory, please choose another directory.',
+                'path_character_warning': 'The selected directory path contains invalid characters. Make sure the path uses only English characters and contains no spaces.',
+                'directory_not_empty_warning': 'The selected directory is not empty, its contents will be overwritten:\n{path}\n\nContinue using this directory?',
+                'i_know': 'I Understand',
+                'continue_use': 'Continue',
+                'select_other': 'Choose Another Directory',
+                'preparing': 'Preparing installation files...',
+                'copying': 'Copying {current}/{total}',
+                'cleaning': 'Cleaning up source directory...',
+                'unpack_failed_title': 'Move Failed',
+                'unpack_failed_body': 'Failed to move installation files, please run the installer again.\n\n{detail}',
             },
             'en': {
                 'title': 'Please Select Installation Path',
@@ -96,7 +96,7 @@ class DirectoryPickerTranslator:
             else:
                 return 'en'
         except Exception:
-            return 'zh'
+            return 'en'
 
 
 class DirectoryPickerInterface(QWidget):

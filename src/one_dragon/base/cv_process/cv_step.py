@@ -222,7 +222,7 @@ class CvStep:
         :param operation_name: 用于日志记录的操作名称
         """
         if rect is None:
-            context.error_str = f"错误: {operation_name} 的裁剪区域为空"
+            context.error_str = f"Error: crop area of {operation_name} is empty"
             context.success = False
             return
 
@@ -231,4 +231,4 @@ class CvStep:
         # 累加偏移量
         context.crop_offset = (context.crop_offset[0] + rect.x1, context.crop_offset[1] + rect.y1)
 
-        context.analysis_results.append(f"已执行 {operation_name}，区域: {rect}，当前总偏移: {context.crop_offset}")
+        context.analysis_results.append(f"Executed {operation_name}, area: {rect}, current total offset: {context.crop_offset}")

@@ -61,7 +61,7 @@ class PushTestRunner(QThread):
         try:
             ok, msg = self._push_func()
         except Exception as e:
-            ok, msg = False, f'测试推送失败: {e}'
+            ok, msg = False, f'Test push failed: {e}'
 
         self.push_done.emit(ok, msg)
 
@@ -86,24 +86,24 @@ class SettingPushInterface(VerticalScrollInterface):
         content_widget = Column()
 
         self.help_opt = HelpCard(
-            title='设置说明',
-            content='配置运行通知的推送方式或渠道，所有已配置的渠道都会启用',
+            title='About These Settings',
+            content='Configure how run notifications are pushed; all configured channels are enabled',
         )
         content_widget.add_widget(self.help_opt)
 
         self.title_opt = TextSettingCard(
             icon=FluentIcon.MESSAGE,
-            title='自定义通知标题',
+            title='Custom Notification Title',
             input_placeholder='一条龙运行通知'
         )
         content_widget.add_widget(self.title_opt)
 
-        self.send_image_opt = SwitchSettingCard(icon=FluentIcon.PHOTO, title='通知中附带图片')
+        self.send_image_opt = SwitchSettingCard(icon=FluentIcon.PHOTO, title='Attach Image to Notifications')
         content_widget.add_widget(self.send_image_opt)
 
         self.proxy_opt = ComboBoxSettingCard(
             icon=FluentIcon.GLOBE,
-            title='代理设置',
+            title='Proxy Settings',
             options_enum=PushProxy,
         )
         self.proxy_opt.value_changed.connect(self._set_proxy_input_visibility)
@@ -111,19 +111,19 @@ class SettingPushInterface(VerticalScrollInterface):
 
         self.proxy_input_opt = TextSettingCard(
             icon=FluentIcon.GLOBE,
-            title='个人代理地址',
+            title='Personal Proxy Address',
         )
         content_widget.add_widget(self.proxy_input_opt)
 
-        self.test_current_btn = PushButton(text='测试当前方式', icon=FluentIcon.SEND, parent=self)
+        self.test_current_btn = PushButton(text='Test Current Method', icon=FluentIcon.SEND, parent=self)
         self.test_current_btn.clicked.connect(self._send_test_message)
-        self.test_all_btn = PushButton(text='测试全部', icon=FluentIcon.SEND_FILL, parent=self)
+        self.test_all_btn = PushButton(text='Test All', icon=FluentIcon.SEND_FILL, parent=self)
         self.test_all_btn.clicked.connect(self._send_test_all_message)
 
         self.test_notification_card = MultiPushSettingCard(
             icon=FluentIcon.MESSAGE,
-            title='测试通知方式',
-            content='发送测试消息验证通知配置',
+            title='Test Notification Methods',
+            content='Send a test message to verify the notification config',
             btn_list=[self.test_current_btn, self.test_all_btn]
         )
         content_widget.add_widget(self.test_notification_card)
@@ -131,7 +131,7 @@ class SettingPushInterface(VerticalScrollInterface):
         # 通知方式 — 手风琴组：下拉框作为头部，渠道配置项作为子卡片
         self.notification_method_opt = ComboBoxSettingCard(
             icon=FluentIcon.MESSAGE,
-            title='通知方式',
+            title='Notification Method',
             options_list=[
                 ConfigItem(label=i.channel_name, value=i.channel_id)
                 for i in self.ctx.push_service.channels
@@ -139,24 +139,24 @@ class SettingPushInterface(VerticalScrollInterface):
         )
         self.notification_method_opt.value_changed.connect(self._update_notification_ui)
 
-        channel_group = ExpandSettingCardGroup(icon=FluentIcon.MESSAGE, title='通知方式')
+        channel_group = ExpandSettingCardGroup(icon=FluentIcon.MESSAGE, title='Notification Method')
         channel_group.addHeaderWidget(self.notification_method_opt.combo_box)
         channel_group.setExpand(True)
         content_widget.add_widget(channel_group)
 
         # 预创建特殊卡片（稍后按渠道分配）
-        self.pwsh_curl_btn = PushButton(text='PowerShell 风格')
+        self.pwsh_curl_btn = PushButton(text='PowerShell Style')
         self.pwsh_curl_btn.clicked.connect(lambda: self._generate_curl('pwsh'))
-        self.unix_curl_btn = PushButton(text='Unix 风格')
+        self.unix_curl_btn = PushButton(text='Unix Style')
         self.unix_curl_btn.clicked.connect(lambda: self._generate_curl('unix'))
-        self.curl_btn = MultiPushSettingCard(icon=FluentIcon.CODE, title='生成 cURL 命令', btn_list=[self.pwsh_curl_btn, self.unix_curl_btn])
+        self.curl_btn = MultiPushSettingCard(icon=FluentIcon.CODE, title='Generate cURL Command', btn_list=[self.pwsh_curl_btn, self.unix_curl_btn])
         self.curl_btn.setVisible(False)
 
         email_services = PushEmailServices.load_services()
         service_options = [ConfigItem(label=name, value=name, desc="") for name in email_services]
         self.email_service_opt = EditableComboBoxSettingCard(
             icon=FluentIcon.MESSAGE,
-            title='邮箱服务选择',
+            title='Email Service',
             options_list=service_options,
             input_placeholder='选择后自动填充相关配置'
         )
@@ -280,11 +280,11 @@ class SettingPushInterface(VerticalScrollInterface):
                 self._show_error_message(str(e))
                 return
 
-        self._start_test_push(test_method, "已向当前通知方式发送测试消息")
+        self._start_test_push(test_method, "Test message sent to the current notification method")
 
     def _send_test_all_message(self):
         """发送测试消息到所有已配置的通知方式"""
-        self._start_test_push(None, "已向所有已配置的通知方式发送测试消息")
+        self._start_test_push(None, "Test message sent to all configured notification methods")
 
     def _start_test_push(self, channel_id: str | None, success_msg: str) -> None:
         """
@@ -307,8 +307,8 @@ class SettingPushInterface(VerticalScrollInterface):
         self.test_all_btn.setDisabled(True)
         self._clear_error_bar()
         self._info_bar = InfoBar.info(
-            title='提示',
-            content="正在发送测试消息...",
+            title='Notice',
+            content="Sending test message...",
             orient=InfoBarPosition.TOP,
             isClosable=True,
             duration=-1,
@@ -343,7 +343,7 @@ class SettingPushInterface(VerticalScrollInterface):
 
         # 部分渠道失败时 ok 仍为 True 错误信息通过 msg 带回来
         if not ok or len(msg) > 0:
-            self._show_error_message(msg if msg else "测试推送失败")
+            self._show_error_message(msg if msg else "Test push failed")
         else:
             self._show_success_message(success_msg)
 
@@ -421,7 +421,7 @@ class SettingPushInterface(VerticalScrollInterface):
             if card.adapter is not None:
                 card.adapter.set_value(openid)
 
-        self._show_success_message('绑定成功')
+        self._show_success_message('Bound successfully')
 
     def on_interface_shown(self) -> None:
         VerticalScrollInterface.on_interface_shown(self)
@@ -457,7 +457,7 @@ class SettingPushInterface(VerticalScrollInterface):
 
         # 检查必需的 URL 配置
         if not config['url']:
-            self._show_error_message("请先配置 Webhook URL")
+            self._show_error_message("Please configure the Webhook URL first")
             return
 
         # 使用 CurlGenerator 处理配置
@@ -465,12 +465,12 @@ class SettingPushInterface(VerticalScrollInterface):
         curl_command = curl_generator.generate_curl_command(config, style)
 
         if not curl_command:
-            self._show_error_message("Webhook URL 不能为空")
+            self._show_error_message("Webhook URL cannot be empty")
             return
 
         # 复制到剪贴板
         PcClipboard.copy_string(curl_command)
-        self._show_success_message("cURL 命令已复制到剪贴板！")
+        self._show_success_message("cURL command copied to clipboard!")
 
     def _validate_webhook_config(self) -> None:
         """
@@ -480,7 +480,7 @@ class SettingPushInterface(VerticalScrollInterface):
         config = self.ctx.push_service.get_channel_config('WEBHOOK')
         url = config.get('URL')
         if not url:
-            raise ValueError("Webhook URL 未配置，无法推送")
+            raise ValueError("Webhook URL not configured; cannot push")
 
         body = config.get('BODY')
         headers = config.get('HEADERS')
@@ -488,14 +488,14 @@ class SettingPushInterface(VerticalScrollInterface):
 
         # 检查是否包含 $content
         if not any('$content' in str(field) for field in [url, body, headers]):
-            raise ValueError("URL、请求头或者请求体中必须包含 $content 变量")
+            raise ValueError("The URL, headers or body must contain the $content variable")
 
         # 如果是JSON格式，验证JSON的合法性
         if content_type == "application/json" and not self._validate_json_format(body):
-            raise ValueError("请求体不是合法的JSON格式")
+            raise ValueError("Request body is not valid JSON")
 
         if headers and headers != "{}" and not self._validate_json_format(headers):
-            raise ValueError("请求头不是合法的JSON格式")
+            raise ValueError("Request headers are not valid JSON")
 
     def _validate_json_format(self, json_str: str) -> bool:
         """验证JSON格式的合法性"""
@@ -531,7 +531,7 @@ class SettingPushInterface(VerticalScrollInterface):
         """显示错误消息提示，不自动消失，新的错误替换旧的"""
         self._clear_error_bar()
         self._error_bar = InfoBar.error(
-            title='错误',
+            title='Error',
             content=message,
             orient=InfoBarPosition.TOP,
             isClosable=True,

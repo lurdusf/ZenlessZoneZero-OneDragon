@@ -45,7 +45,7 @@ class HollowEvalSpeedSettingInterface(VerticalScrollInterface, GroupIdMixin):
     def get_content_widget(self) -> QWidget:
         widget = Column()
 
-        self.tip_label = BodyLabel(text='注意：用这个方法刷业绩会使周期丁尼的总量减少')
+        self.tip_label = BodyLabel(text='Note: farming performance this way reduces the total Dennies for the period')
         self.tip_label.setTextColor(FluentThemeColor.RED.value)
         widget.add_widget(self.tip_label)
 
@@ -56,26 +56,26 @@ class HollowEvalSpeedSettingInterface(VerticalScrollInterface, GroupIdMixin):
             self.agent_btn_list.append(agent_btn)
         self.agents_opt = MultiPushSettingCard(
             btn_list=self.agent_btn_list, icon=FluentIcon.PEOPLE,
-            title='目标配队', content='按照自动战斗配置 选择角色位置',
+            title='Target Team', content='Choose character slots according to the Auto Battle config',
         )
         widget.add_widget(self.agents_opt)
 
         self.auto_battle_opt = ComboBoxSettingCard(
-            icon=FluentIcon.GAME, title='自动战斗', content='战斗使用的自动战斗配置',
+            icon=FluentIcon.GAME, title='自动战斗', content='Auto Battle config used in battle',
         )
         widget.add_widget(self.auto_battle_opt)
 
         self.daily_plan_times_opt = SpinBoxSettingCard(
             icon=FluentIcon.CALENDAR,
-            title='每天进入次数',
-            content='将空洞分摊到每天运行',
+            title='Daily Entries',
+            content='Spread Hollow runs across each day',
         )
         widget.add_widget(self.daily_plan_times_opt)
 
         self.run_record_opt = PushSettingCard(
             icon=FluentIcon.SYNC,
-            title='运行记录',
-            text='重置记录'
+            title='Run Record',
+            text='Reset Record'
         )
         self.run_record_opt.clicked.connect(self._on_reset_record_clicked)
         widget.add_widget(self.run_record_opt)
@@ -134,12 +134,12 @@ class HollowEvalSpeedSettingInterface(VerticalScrollInterface, GroupIdMixin):
 
     def _update_run_record_display(self) -> None:
         if self.run_record.is_finished_by_week():
-            content = '已完成刷取业绩 如错误可重置'
+            content = 'Performance farming completed. Reset if this is wrong'
         else:
-            content = f'进入次数 本日: {self.run_record.daily_run_times}'
+            content = f'Entries today: {self.run_record.daily_run_times}'
         self.run_record_opt.setContent(content)
 
     def _on_reset_record_clicked(self) -> None:
         self.run_record.reset_for_weekly()
-        log.info('重置成功')
+        log.info('Reset successful')
         self._update_run_record_display()

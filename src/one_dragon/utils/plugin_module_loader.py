@@ -191,7 +191,7 @@ def import_module_from_file(
     # 加载目标模块
     spec = importlib.util.spec_from_file_location(module_name, file_path)
     if spec is None or spec.loader is None:
-        raise ImportError(f"无法创建模块 spec: {file_path}")
+        raise ImportError(f"Failed to create module spec: {file_path}")
 
     module = importlib.util.module_from_spec(spec)
     sys.modules[module_name] = module

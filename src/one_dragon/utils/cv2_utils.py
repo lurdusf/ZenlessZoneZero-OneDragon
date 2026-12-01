@@ -246,7 +246,7 @@ def concat_vertically(img: MatLike, next_img: MatLike, decision_height: int = 15
             extra_part = next_img[overlap_h+1:, :]
             # 垂直拼接两张图像
             return cv2.vconcat([img, extra_part])
-    raise Exception('拼接图片失败')
+    raise Exception('Failed to concatenate images')
 
 
 def concat_horizontally(img: MatLike, next_img: MatLike, decision_width: int = 200):
@@ -1296,7 +1296,7 @@ def is_in_gray_mask(img: MatLike, rect: Rect | None = None, threshold: int = 55,
     count = (cond1 | cond2).sum()
     # save_image(img, 'y:\\debug.png')
     percent = count / total
-    log.debug('灰遮罩图片置信度 [%2f]', percent)
+    log.debug('Gray mask image confidence [%2f]', percent)
     # is_colorful(img)
 
     return percent > percent_rate

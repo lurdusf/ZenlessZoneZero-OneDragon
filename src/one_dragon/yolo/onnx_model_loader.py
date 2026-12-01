@@ -41,8 +41,8 @@ class OnnxModelLoader:
         self.output_names: list[str] = []
 
         if not self.check_and_download_model():  # 新模型不ok
-            log.error(f'模型 {self.model_name} 未下载成功 请尝试更换代理下载')
-            log.info(f'尝试使用备用模型 {self.backup_model_name}')
+            log.error(f'Model {self.model_name} was not downloaded successfully, please try another proxy')
+            log.info(f'Trying backup model {self.backup_model_name}')
             self.model_name = self.backup_model_name
             self.model_dir_path = os.path.join(self.model_parent_dir_path, self.model_name)
 
@@ -82,7 +82,7 @@ class OnnxModelLoader:
             os.environ['https_proxy'] = self.personal_proxy
         elif self.gh_proxy:
             download_url = f'{self.gh_proxy_url}/{self.model_download_url}/{self.model_name}.zip'
-        log.info('开始下载 %s %s', self.model_name, download_url)
+        log.info('Start downloading %s %s', self.model_name, download_url)
         zip_file_path = os.path.join(self.model_dir_path, f'{self.model_name}.zip')
         last_log_time = time.time()
 
@@ -94,15 +94,15 @@ class OnnxModelLoader:
             downloaded = block_num * block_size / 1024.0 / 1024.0
             total_size_mb = total_size / 1024.0 / 1024.0
             progress = downloaded / total_size_mb * 100
-            log.info(f"正在下载 {self.model_name}: {downloaded:.2f}/{total_size_mb:.2f} MB ({progress:.2f}%)")
+            log.info(f"Downloading {self.model_name}: {downloaded:.2f}/{total_size_mb:.2f} MB ({progress:.2f}%)")
 
         try:
             _, _ = urllib.request.urlretrieve(download_url, zip_file_path, log_download_progress)
-            log.info('下载完成 %s', self.model_name)
+            log.info('Download complete %s', self.model_name)
             self.unzip_model(zip_file_path)
             return True
         except Exception:
-            log.error('下载失败模型失败', exc_info=True)
+            log.error('Failed to download model', exc_info=True)
             return False
 
     def unzip_model(self, zip_file_path: str):
@@ -111,7 +111,7 @@ class OnnxModelLoader:
         :param zip_file_path: 压缩文件路径
         :return:
         """
-        log.info('开始解压文件 %s', zip_file_path)
+        log.info('Start extracting file %s', zip_file_path)
 
         if not os.path.exists(self.model_dir_path):
             os.mkdir(self.model_dir_path)
@@ -119,7 +119,7 @@ class OnnxModelLoader:
         with zipfile.ZipFile(zip_file_path, 'r') as zip_ref:
             zip_ref.extractall(self.model_dir_path)
 
-        log.info('解压完成 %s', zip_file_path)
+        log.info('Extraction complete %s', zip_file_path)
 
     def load_model(self) -> None:
         """
@@ -135,12 +135,12 @@ class OnnxModelLoader:
                 providers = ['DmlExecutionProvider']
             else:
                 providers = ['CPUExecutionProvider']
-                log.warning('未找到GPU执行提供程序，回退到CPU')
+                log.warning('GPU execution provider not found, falling back to CPU')
         else:
             providers = ['CPUExecutionProvider']
 
         onnx_path = os.path.join(self.model_dir_path, 'model.onnx')
-        log.info('加载模型 %s', onnx_path)
+        log.info('Loading model %s', onnx_path)
 
         session_options = ort.SessionOptions()
         if "DmlExecutionProvider" in providers:
@@ -150,7 +150,7 @@ class OnnxModelLoader:
         session_options.add_session_config_entry('session.intra_op.allow_spinning', '0')
         session_options.add_session_config_entry('session.inter_op.allow_spinning', '0')
 
-        log.info('开始创建ONNX Runtime会话 %s providers=%s', onnx_path, providers)
+        log.info('Start creating ONNX Runtime session %s providers=%s', onnx_path, providers)
         self.session = gpu_executor.create_onnx_session(
             lambda: ort.InferenceSession(
                 onnx_path,
@@ -159,7 +159,7 @@ class OnnxModelLoader:
             ),
             providers=providers,
         )
-        log.info('创建ONNX Runtime会话完成 providers=%s', self.session.get_providers())
+        log.info('ONNX Runtime session created providers=%s', self.session.get_providers())
         self.get_input_details()
         self.get_output_details()
 

@@ -133,7 +133,7 @@ class BattleOpBase(ZOperation):
 
     def _get_auto_battle_op_name(self) -> str | None:
         """返回自动战斗脚本名(None=外层已注入,跳过 init)。子类必须覆写。"""
-        raise NotImplementedError('子类必须提供 auto_battle 脚本名')
+        raise NotImplementedError('Subclass must provide the auto_battle script name')
 
     def _check_battle_state(self) -> bool:
         """调 ``ctx.check_battle_state`` 返 in_battle。默认只 normal;子类按需加其他 flag(基类不感知 flag 参数空间)。"""

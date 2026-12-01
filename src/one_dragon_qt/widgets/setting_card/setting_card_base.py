@@ -61,22 +61,62 @@ class SettingCardBase(SettingCard):
         self.contentLabel.setObjectName("contentLabel")
         FluentStyleSheet.SETTING_CARD.apply(self)
 
+        # 完整说明文字；显示时按卡片里实际可用的宽度省略，悬停提示显示全文（英文翻译通常比中文长）
+        self._full_content: str = self.contentLabel.text()
+        self.contentLabel.setMinimumWidth(1)  # 允许布局压窄说明，避免并排卡片把页面撑宽
+        self._apply_elided_content()
+
+    def _content_available_width(self) -> int:
+        """估算说明文字可用的宽度：卡片宽度减去左侧图标/边距和右侧控件。"""
+        lay = self.hBoxLayout
+        left = lay.contentsMargins().left()
+        right = lay.contentsMargins().right()
+        after_text = False
+        for i in range(lay.count()):
+            item = lay.itemAt(i)
+            if item.layout() is self.vBoxLayout:
+                after_text = True
+                continue
+            widget = item.widget()
+            if widget is not None:
+                if widget.isHidden():
+                    continue
+                size = widget.sizeHint().width()
+            elif item.spacerItem() is not None:
+                size = item.minimumSize().width()  # 固定间距；弹性空白最小为 0
+            else:
+                size = item.sizeHint().width()
+            if after_text:
+                right += size + lay.spacing()
+            else:
+                left += size + lay.spacing()
+        return self.width() - left - right - 8
+
+    def _apply_elided_content(self) -> None:
+        """按可用宽度省略过长的说明文字，并把全文放到悬停提示里。"""
+        label = self.contentLabel
+        full = self._full_content or ''
+        width = min(label.maximumWidth(), self._content_available_width())
+        if width < 80:  # 尚未布局或卡片过窄时不省略，避免只剩省略号
+            width = label.maximumWidth()
+        elided = label.fontMetrics().elidedText(full, Qt.TextElideMode.ElideRight, width)
+        if label.text() != elided:
+            label.setText(elided)
+        label.setToolTip(full if elided != full else '')
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        self._apply_elided_content()  # 窗口缩放、并排卡片时重新计算省略
+
+    def showEvent(self, event) -> None:
+        """样式表字体在显示前才生效，显示时按实际字体重新计算省略"""
+        super().showEvent(event)
+        self._apply_elided_content()
+
     def setContent(self, content: str):
         """设置卡片内容"""
-        if content is not None:
-            # 使用fontMetrics来计算文字是否超出最大宽度，如果超出则添加省略号
-            font_metrics = self.contentLabel.fontMetrics()
-            max_width = self.contentLabel.maximumWidth()
-            elided_text = font_metrics.elidedText(content, Qt.TextElideMode.ElideRight, max_width)
-            self.contentLabel.setText(elided_text)
-            # 设置工具提示显示完整文本
-            if font_metrics.horizontalAdvance(content) > max_width:
-                self.contentLabel.setToolTip(content)
-            else:
-                self.contentLabel.setToolTip("")
-        else:
-            self.contentLabel.setText("")
-            self.contentLabel.setToolTip("")
+        self._full_content = content if content is not None else ''
+        self._apply_elided_content()
         self.contentLabel.setVisible(content is not None and len(content) > 0)  # 根据内容设置可见性
 
     def setIconSize(self, width: int, height: int):

@@ -23,12 +23,12 @@ class Webhook(PushChannel):
                 title="URL",
                 icon="LINK",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="请输入 Webhook URL",
+                placeholder="Enter Webhook URL",
                 required=True
             ),
             PushChannelConfigField(
                 var_suffix="METHOD",
-                title="HTTP 方法",
+                title="HTTP Method",
                 icon="APPLICATION",
                 field_type=FieldTypeEnum.COMBO,
                 options=["POST", "GET", "PUT"],
@@ -46,17 +46,17 @@ class Webhook(PushChannel):
             ),
             PushChannelConfigField(
                 var_suffix="HEADERS",
-                title="请求头 (Headers)",
+                title="Request Headers",
                 icon="LEFT_ARROW",
                 field_type=FieldTypeEnum.KEY_VALUE,
             ),
             PushChannelConfigField(
                 var_suffix="BODY",
-                title="请求体 (Payload)",
+                title="Request Body (Payload)",
                 icon="DOCUMENT",
                 field_type=FieldTypeEnum.CODE_EDITOR,
                 language="json",
-                placeholder="请输入请求体内容",
+                placeholder="Enter request body content",
                 required=True
             ),
         ]
@@ -138,7 +138,7 @@ class Webhook(PushChannel):
                             image_bytes.seek(0)
                             image_base64 = base64.b64encode(image_bytes.getvalue()).decode('utf-8')
                     except Exception as e:
-                        log.error(f"图片处理失败: {e}")
+                        log.error(f"Image processing failed: {e}")
                         image_base64 = ""
 
                 processed_body = processed_body.replace("$image", image_base64)
@@ -173,14 +173,14 @@ class Webhook(PushChannel):
             # 检查响应状态
             response.raise_for_status()
 
-            return True, f"Webhook推送成功！状态码: {response.status_code}"
+            return True, f"Webhook notification sent! Status code: {response.status_code}"
 
         except requests.RequestException as e:
-            log.error("网络请求异常", exc_info=True)
-            return False, f"网络请求异常: {str(e)}"
+            log.error("Network request error", exc_info=True)
+            return False, f"Network request error: {str(e)}"
         except Exception as e:
-            log.error("Webhook推送异常", exc_info=True)
-            return False, f"Webhook推送异常: {str(e)}"
+            log.error("Webhook notification error", exc_info=True)
+            return False, f"Webhook notification error: {str(e)}"
 
     def validate_config(self, config: dict[str, str]) -> tuple[bool, str]:
         """
@@ -198,18 +198,18 @@ class Webhook(PushChannel):
         body = config.get('BODY', '')
 
         if not url.strip():
-            return False, "URL不能为空"
+            return False, "URL cannot be empty"
 
         if not method.strip():
-            return False, "HTTP方法不能为空"
+            return False, "HTTP method cannot be empty"
 
         if method not in ["POST", "GET", "PUT"]:
-            return False, "HTTP方法必须是 POST、GET 或 PUT"
+            return False, "HTTP method must be POST, GET or PUT"
 
         if not content_type.strip():
-            return False, "Content-Type不能为空"
+            return False, "Content-Type cannot be empty"
 
         if not body.strip():
-            return False, "请求体不能为空"
+            return False, "Request body cannot be empty"
 
-        return True, "配置验证通过"
+        return True, "Config validation passed"

@@ -57,21 +57,21 @@ class ApplicationFactory:
         self.app_name: str = app_const.APP_NAME
         self.default_group: bool = app_const.DEFAULT_GROUP
         if not isinstance(self.default_group, bool):
-            raise ValueError(f'应用 {self.app_id} 的 DEFAULT_GROUP 必须为布尔值')
+            raise ValueError(f'DEFAULT_GROUP of app {self.app_id} must be a boolean')
         self.internal_app: bool = getattr(app_const, 'INTERNAL_APP', False)
         if not isinstance(self.internal_app, bool):
-            raise ValueError(f'应用 {self.app_id} 的 INTERNAL_APP 必须为布尔值')
+            raise ValueError(f'INTERNAL_APP of app {self.app_id} must be a boolean')
         if self.default_group and self.internal_app:
             raise ValueError(
-                f'应用 {self.app_id} 的 DEFAULT_GROUP 和 INTERNAL_APP 不能同时为 True，'
-                f'固定入口应用不能默认进入一条龙'
+                f'DEFAULT_GROUP and INTERNAL_APP of app {self.app_id} cannot both be True; '
+                f'fixed-entry apps cannot join OneDragon by default'
             )
         self.need_notify: bool = app_const.NEED_NOTIFY
         priority = getattr(app_const, 'PRIORITY', None)
         if priority is not None and (
             not isinstance(priority, int) or isinstance(priority, bool)
         ):
-            raise ValueError(f'应用 {self.app_id} 的 PRIORITY 必须为整数')
+            raise ValueError(f'PRIORITY of app {self.app_id} must be an integer')
         self.priority: int | None = priority
         self._config_cache: dict[str, ApplicationConfig] = {}
         self._run_record_cache: dict[str, AppRunRecord] = {}
@@ -104,7 +104,7 @@ class ApplicationFactory:
         Returns:
             Application: 创建的应用实例对象
         """
-        raise Exception(f"未提供应用创建方法 {self.app_id}")
+        raise Exception(f"No app creation method provided {self.app_id}")
 
     def create_config(
         self, instance_idx: int, group_id: str
@@ -121,7 +121,7 @@ class ApplicationFactory:
         Returns:
             ApplicationConfig: 创建的配置对象
         """
-        raise Exception(f"未提供应用配置创建方法 {self.app_id}")
+        raise Exception(f"No app config creation method provided {self.app_id}")
 
     def create_run_record(self, instance_idx: int) -> AppRunRecord | None:
         """

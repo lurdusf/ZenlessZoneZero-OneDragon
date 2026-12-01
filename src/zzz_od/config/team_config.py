@@ -82,7 +82,7 @@ class TeamConfig(YamlConfig):
             return
 
         log.info(
-            '预备编队名称更新:下标:%d 原名称:%s 新名称:%s',
+            'Preset team name updated: index: %d old name: %s new name: %s',
             team_idx,
             team.name,
             normalized_name,
@@ -100,7 +100,7 @@ class TeamConfig(YamlConfig):
             normalized_name = str_utils.remove_whitespace(team_name)
             if team.name != normalized_name:
                 log.info(
-                    '预备编队名称更新:下标:%d 原名称:%s 新名称:%s',
+                    'Preset team name updated: index: %d old name: %s new name: %s',
                     team_idx,
                     team.name,
                     normalized_name,

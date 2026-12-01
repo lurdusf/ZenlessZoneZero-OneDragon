@@ -99,18 +99,17 @@ class HotkeyAction:
 
 
 TEMPLATE_STEPS: list[TemplateStep] = [
-    TemplateStep('battle_1', '1 号位', '进入自由训练，建议编队：目标角色、2 号位安比、3 号位妮可。'
-                 '截图时目标角色为当前操作的角色，即左上角的大头像',
+    TemplateStep('battle_1', 'Slot 1', 'Enter Free Training. Suggested team: target character, Anby in slot 2, Nicole in slot 3. When taking the screenshot, the target character must be the active one, i.e. the large portrait in the top left',
                  'battle', 'avatar_1_{agent_id}', 'avatar_1_template'),
-    TemplateStep('battle_2', '2 号位', '使用同样的编队，切换角色，让目标角色出现在大头像右侧的第一个小头像',
+    TemplateStep('battle_2', 'Slot 2', 'Use the same team and switch characters so the target character appears in the first small portrait to the right of the large one',
                  'battle', 'avatar_2_{agent_id}', 'avatar_2_template'),
-    TemplateStep('chain', '连携', '使用同样的编队，在自由训练中触发目标角色的连携技（{side}）',
+    TemplateStep('chain', 'Chain', "Use the same team and trigger the target character's Chain Attack in Free Training ({side})",
                  'battle', 'avatar_chain_{agent_id}', 'avatar_chain_template', side_selectable=True),
-    TemplateStep('quick', '快速支援', '使用同样的编队，在自由训练中触发目标角色的快速支援',
+    TemplateStep('quick', 'Quick Assist', "Use the same team and trigger the target character's Quick Assist in Free Training",
                  'battle', 'avatar_quick_{agent_id}', 'avatar_quick_template'),
-    TemplateStep('hollow', '零号空洞', '进入零号空洞-枯萎之都（走格子）的随意关卡，并设置目标角色为编队 1 号位',
+    TemplateStep('hollow', 'Hollow Zero', 'Enter any stage of Hollow Zero - Withered Domain (grid mode) and put the target character in team slot 1',
                  'hollow', 'avatar_{agent_id}', 'avatar_hollow_template'),
-    TemplateStep('team', '预备编队', '菜单 > 更多 > 预备编队，目标角色在 1 号队伍 1 号位',
+    TemplateStep('team', 'Predefined Team', 'Menu > More > Preset Team, with the target character in slot 1 of team 1',
                  'predefined_team', 'avatar_{agent_id}', 'avatar_template_team'),
 ]
 
@@ -120,8 +119,8 @@ EXPAND_HOTKEY = 'expand'
 # 每个模板一个截图快捷键 另有切换窗口和展开悬浮窗
 HOTKEY_ACTIONS: list[HotkeyAction] = [
     *[HotkeyAction(step.key, step.name, f'ctrl+{idx + 1}') for idx, step in enumerate(TEMPLATE_STEPS)],
-    HotkeyAction(SWITCH_HOTKEY, '切换窗口', 'ctrl+0'),
-    HotkeyAction(EXPAND_HOTKEY, '展开/收起悬浮窗', 'ctrl+9'),
+    HotkeyAction(SWITCH_HOTKEY, 'Switch Window', 'ctrl+0'),
+    HotkeyAction(EXPAND_HOTKEY, 'Expand/Collapse Floating Window', 'ctrl+9'),
 ]
 
 SCREEN_SIZE: tuple[int, int] = (1920, 1080)
@@ -352,7 +351,7 @@ class AgentTemplateGeneratorInterface(VerticalScrollInterface):
             tree = repo.head.peel(pygit2.Commit).tree / 'assets' / 'template' / 'battle'
             return {e.name.removeprefix(prefix) for e in tree if e.name.startswith(prefix)}
         except Exception:
-            log.error('读取已提交的代理人模板失败', exc_info=True)
+            log.error('Failed to read committed agent templates', exc_info=True)
             return None
 
     def _show_git_error(self) -> None:
@@ -554,7 +553,7 @@ class AgentTemplateGeneratorInterface(VerticalScrollInterface):
         try:
             _, screen = controller.screenshot()
         except Exception:
-            log.error('代理人模板截图失败', exc_info=True)
+            log.error('Agent template screenshot failed', exc_info=True)
             screen = None
         if screen is None:
             self.show_info_bar(gt('截图失败'), '', icon=InfoBarIcon.ERROR)
@@ -660,7 +659,7 @@ class AgentTemplateGeneratorInterface(VerticalScrollInterface):
             template.save_mask()
             return True
         except Exception:
-            log.error(f'保存模板失败 {step.sub_dir}/{template.template_id}', exc_info=True)
+            log.error(f'Failed to save template {step.sub_dir}/{template.template_id}', exc_info=True)
             return False
 
     def _save_all(self) -> None:

@@ -12,12 +12,12 @@ class CvDilateStep(CvStep):
 
     def get_params(self) -> Dict[str, Any]:
         return {
-            'kernel_size': {'type': 'int', 'default': 3, 'range': (1, 21), 'label': '膨胀核大小', 'tooltip': '膨胀操作的核大小，奇数。值越大，膨胀效果（连接区域）越强。'},
-            'iterations': {'type': 'int', 'default': 1, 'range': (1, 10), 'label': '迭代次数', 'tooltip': '膨胀操作的执行次数。'},
+            'kernel_size': {'type': 'int', 'default': 3, 'range': (1, 21), 'label': 'Dilation Kernel Size', 'tooltip': 'Kernel size for dilation, odd number. Larger values give stronger dilation (connecting areas).'},
+            'iterations': {'type': 'int', 'default': 1, 'range': (1, 10), 'label': 'Iterations', 'tooltip': 'Number of times dilation is applied.'},
         }
 
     def get_description(self) -> str:
-        return "膨胀操作可以连接断开的区域。 `kernel_size` 是膨胀核的大小，越大膨胀效果越强。`iterations` 是迭代次数。"
+        return "Dilation can connect broken areas. `kernel_size` is the dilation kernel size; larger means stronger dilation. `iterations` is the number of iterations."
 
     def _execute(self, context: CvPipelineContext, kernel_size: int = 3, iterations: int = 1, **kwargs):
         if context.mask_image is None:

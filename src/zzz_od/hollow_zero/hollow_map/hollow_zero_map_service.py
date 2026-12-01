@@ -99,7 +99,7 @@ class HollowZeroMapService:
 
         self.map_list = [x for x in self.map_list if x.not_current_map_times <= 10]
 
-        log.debug('空洞地图识别 耗时 %.2f 秒', time.time() - start_time)
+        log.debug('Hollow map recognition took %.2f seconds', time.time() - start_time)
         return merge_map
 
     def clear_map_result(self) -> None:

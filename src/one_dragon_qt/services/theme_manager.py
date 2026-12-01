@@ -19,15 +19,15 @@ class ThemeManager:
         :param color: RGB颜色元组 (R, G, B)
         """
         if not isinstance(color, tuple) or len(color) != 3:
-            raise ValueError("颜色必须是包含3个整数的元组 (R, G, B)")
+            raise ValueError("Color must be a tuple of 3 integers (R, G, B)")
 
         # 显式转换并验证范围
         try:
             r, g, b = (int(color[0]), int(color[1]), int(color[2]))
         except (ValueError, TypeError, IndexError):
-            raise ValueError("颜色必须是包含3个整数的元组 (R, G, B)")
+            raise ValueError("Color must be a tuple of 3 integers (R, G, B)")
         if not all(0 <= c <= 255 for c in (r, g, b)):
-            raise ValueError("颜色值必须在0-255范围内")
+            raise ValueError("Color values must be in the range 0-255")
 
         # 如果颜色没有变化，直接返回，避免不必要的样式刷新
         if cls._current_color == (r, g, b):

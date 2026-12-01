@@ -118,7 +118,7 @@ class PushService:
         while not self._inited:
             time.sleep(1)
             if time.time() - start_time > 5:
-                raise Exception('推送服务初始化超时')
+                raise Exception('Notification service initialization timed out')
 
         config = PushConfig()
         config.generate_channel_fields(self._id_2_channel_schemas)
@@ -167,19 +167,19 @@ class PushService:
                     proxy_url=self.get_proxy(),
                 )
                 if not ok:
-                    log.error(f'推送失败: {channel_id} {msg}')
+                    log.error(f'Notification failed: {channel_id} {msg}')
                     err_msg += f'{channel_id} {msg}\n'
                     continue
 
                 any_ok = True
-                log.info(f'推送成功: {channel_id}')
+                log.info(f'Notification sent: {channel_id}')
 
             if not any_push:
-                return False, '没有可用的推送渠道'
+                return False, 'No notification channel available'
         else:
             channel = self._id_2_channels.get(channel_id)
             if channel is None:
-                return False, f'推送渠道不存在: {channel_id}'
+                return False, f'Notification channel does not exist: {channel_id}'
             channel_config = self.get_channel_config(channel_id)
             ok, msg = channel.validate_config(channel_config)
             if not ok:
@@ -286,19 +286,19 @@ class PushService:
                     proxy_url=self.get_proxy(),
                 )
                 if not ok:
-                    log.error(f'合并推送失败: {cid} {msg}')
+                    log.error(f'Merged notification failed: {cid} {msg}')
                     err_msg += f'{cid} {msg}\n'
                     continue
 
                 any_ok = True
-                log.info(f'合并推送成功: {cid}')
+                log.info(f'Merged notification sent: {cid}')
 
             if not any_push:
-                return False, '没有可用的推送渠道'
+                return False, 'No notification channel available'
         else:
             channel = self._id_2_channels.get(channel_id)
             if channel is None:
-                return False, f'推送渠道不存在: {channel_id}'
+                return False, f'Notification channel does not exist: {channel_id}'
             channel_config = self.get_channel_config(channel_id)
             ok, msg = channel.validate_config(channel_config)
             if not ok:

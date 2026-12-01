@@ -184,8 +184,8 @@ class PredefinedTeamInterface(SplitAppRunInterface):
         top = Column()
         help_card = PushSettingCard(
             icon=FluentIcon.HELP,
-            title='预备编队识别',
-            text='使用说明',
+            title='Preset Team Recognition',
+            text='Instructions',
         )
         help_card.clicked.connect(self._on_help_clicked)
         top.add_widget(help_card)
@@ -205,14 +205,7 @@ class PredefinedTeamInterface(SplitAppRunInterface):
 
     def _on_help_clicked(self) -> None:
         content = (
-            '▎编队名称\n\n'
-            '请确保编队名称与游戏内完全一致，顺序随意，\n'
-            '名称不匹配会导致无法识别。\n\n'
-            '不建议使用默认的数字命名编队，\n'
-            'OCR 识别数字容易出错，建议使用中文名称。\n\n'
-            '▎自动识别\n\n'
-            '点击「开始」后将自动打开游戏内预备编队页面，\n'
-            '通过截图识别各编队中的代理人并填入左侧配置。'
+            '▎Team names\n\nMake sure team names exactly match the game; order doesn\'t matter.\nMismatched names can\'t be recognized.\n\nAvoid the default numbered team names,\nOCR often misreads digits; Chinese names are recommended.\n\n▎Auto recognition\n\nAfter clicking "Start", the in-game preset team page opens automatically,\nand the Agents in each team are recognized from screenshots and filled into the config on the left.'
         )
         w = MessageBox(gt('使用说明'), content, self.window())
         w.cancelButton.hide()

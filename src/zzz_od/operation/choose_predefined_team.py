@@ -159,13 +159,13 @@ class ChoosePredefinedTeam(ZOperation):
         """
         if not self.shiyu_team_selected:
             if not self.scan_started:
-                log.info('预备编队扫描开始')
+                log.info('Preset team scan started')
                 self.scan_started = True
 
             scan_finished = self._scan_team_page(self.last_screenshot)
             if not scan_finished:
                 log.debug(
-                    '预备编队扫描继续:当前页:%d 下一页:%d 有效:%d',
+                    'Preset team scan continues: current page:%d next page:%d valid:%d',
                     self.current_scroll_page,
                     self.current_scroll_page + 1,
                     len(self.scanned_team_idx_list),
@@ -177,7 +177,7 @@ class ChoosePredefinedTeam(ZOperation):
                     wait=1,
                 )
             log.info(
-                '预备编队扫描完成:有效:%d 禁用:%d 人数识别失败:%d',
+                'Preset team scan done: valid:%d disabled:%d member count unrecognized:%d',
                 len(self.scanned_team_idx_list),
                 self.disabled_team_count,
                 self.unrecognized_team_member_count,
@@ -241,7 +241,7 @@ class ChoosePredefinedTeam(ZOperation):
                     '取消预选后未恢复SELECT',
                     wait=0.5,
                 )
-            log.debug('预备编队取消预选已确认:队伍:%s', target_team.name)
+            log.debug('Preset team preselection cancel confirmed: team:%s', target_team.name)
             self.pending_cancel_button_center = None
             return self.round_wait(
                 ChoosePredefinedTeam.STATUS_CONTINUE_CHOOSE,
@@ -263,7 +263,7 @@ class ChoosePredefinedTeam(ZOperation):
                     wait=0.5,
                 )
             log.info(
-                '预备编队已选:队伍:%s 序号:%d',
+                'Preset team selected: team:%s index:%d',
                 target_team.name,
                 target_team_idx + 1,
             )
@@ -320,7 +320,7 @@ class ChoosePredefinedTeam(ZOperation):
             )
             if selected_button_mr is None:
                 return self.round_fail(f'当前编队未找到SELECT {target_team.name}')
-            log.info('预备编队取消预选:队伍:%s', target_team.name)
+            log.info('Preset team cancel preselection: team:%s', target_team.name)
             self.ctx.controller.click(selected_button_mr.center)
             self.pending_cancel_button_center = selected_button_mr.center
             return self.round_wait(
@@ -329,7 +329,7 @@ class ChoosePredefinedTeam(ZOperation):
             )
 
         log.info(
-            '预备编队选择:队伍:%s 序号:%d',
+            'Preset team select: team:%s index:%d',
             target_team.name,
             target_team_idx + 1,
         )
@@ -346,7 +346,7 @@ class ChoosePredefinedTeam(ZOperation):
             '预备出战',
         )
         if result.is_success:
-            log.info('预备编队选择完成:已点击预备出战')
+            log.info('Preset team selection done: clicked Deploy')
             time.sleep(0.5)
             self.ctx.controller.mouse_move(ScreenNormalWorldEnum.UID.value.center)
             return self.round_success(result.status, wait=0.5)
@@ -373,11 +373,11 @@ class ChoosePredefinedTeam(ZOperation):
                 team_slot_rect,
             )
             if team_name is None:
-                log.debug('预备编队扫描卡位:%d 未识别队名', card_idx + 1)
+                log.debug('Preset team scan card slot:%d team name not recognized', card_idx + 1)
                 continue
             if team_name in self.scanned_team_name_set:
                 log.debug(
-                    '预备编队扫描卡位:%d 队名:%s 已扫描，跳过',
+                    'Preset team scan card slot:%d team name:%s already scanned, skipping',
                     card_idx + 1,
                     team_name,
                 )
@@ -385,7 +385,7 @@ class ChoosePredefinedTeam(ZOperation):
 
             team_idx = page_start_team_idx + card_idx
             if team_idx >= self.MAX_TEAM_COUNT:
-                log.debug('预备编队扫描结束:已达到最大队伍数量:%d', self.MAX_TEAM_COUNT)
+                log.debug('Preset team scan ended: max team count reached:%d', self.MAX_TEAM_COUNT)
                 return True
             new_team_found = True
 
@@ -403,7 +403,7 @@ class ChoosePredefinedTeam(ZOperation):
                 team_slot_rect,
             )
             log.debug(
-                '预备编队扫描卡位:%d 队名:%s 代理人数量:%d 槽位:%s 队伍人数:%s',
+                'Preset team scan card slot:%d team name:%s agent count:%d slots:%s team size:%s',
                 card_idx + 1,
                 team_name,
                 len(agent_list),
@@ -413,7 +413,7 @@ class ChoosePredefinedTeam(ZOperation):
             if team_member_count == 0 or (
                 len(agent_list) == 0 and team_member_count is None
             ):
-                log.debug('预备编队扫描结束:队名:%s 队伍为空', team_name)
+                log.debug('Preset team scan ended: team name:%s team is empty', team_name)
                 return True
 
             self.scanned_team_name_set.add(team_name)
@@ -422,7 +422,7 @@ class ChoosePredefinedTeam(ZOperation):
                 self.ctx.team_config.update_team_name_by_idx(team_idx, team_name)
                 self.unrecognized_team_member_count += 1
                 log.warning(
-                    '预备编队跳过:序号:%d 队名:%s 未识别队伍人数',
+                    'Preset team skipped: index:%d team name:%s team size not recognized',
                     team_idx + 1,
                     team_name,
                 )
@@ -437,7 +437,7 @@ class ChoosePredefinedTeam(ZOperation):
             if is_disabled:
                 self.disabled_team_count += 1
                 log.debug(
-                    '预备编队禁用:序号:%d 队名:%s 代理人槽位不完整:%s 且头像变暗',
+                    'Preset team disabled: index:%d team name:%s incomplete agent slots:%s and avatars dimmed',
                     team_idx + 1,
                     team_name,
                     sorted(agent_slot_set),
@@ -452,7 +452,7 @@ class ChoosePredefinedTeam(ZOperation):
             )
             self.scanned_team_idx_list.append(team_idx)
             log.debug(
-                '预备编队扫描有效:序号:%d 名称:%s 代理人:%s',
+                'Preset team scan valid: index:%d name:%s agents:%s',
                 team_idx + 1,
                 team_name,
                 [agent.agent_name for agent in team_member_list],
@@ -464,7 +464,7 @@ class ChoosePredefinedTeam(ZOperation):
         )
         if scan_finished:
             log.debug(
-                '预备编队扫描结束:当前页:%d 新增队伍:%s',
+                'Preset team scan ended: current page:%d new teams:%s',
                 self.current_scroll_page,
                 new_team_found,
             )
@@ -502,7 +502,7 @@ class ChoosePredefinedTeam(ZOperation):
         """返回当前页第 ``card_idx`` 张编队卡片区域。"""
         area = self.ctx.screen_loader.get_area('编队选择', f'编队槽位{card_idx}')
         if area is None:
-            raise RuntimeError(f'未配置编队槽位{card_idx}')
+            raise RuntimeError(f'Team slot {card_idx} not configured')
         return area.rect
 
     def _get_select_mark_rect(self, team_slot_rect: Rect) -> Rect:
@@ -510,7 +510,7 @@ class ChoosePredefinedTeam(ZOperation):
         left_area = self.ctx.screen_loader.get_area('编队选择', '选择标记左')
         right_area = self.ctx.screen_loader.get_area('编队选择', '选择标记右')
         if left_area is None or right_area is None:
-            raise RuntimeError('未配置编队选择标记区域')
+            raise RuntimeError('Team selection marker area not configured')
         return min(
             [left_area, right_area],
             key=lambda area: abs(area.center.x - team_slot_rect.center.x),
@@ -660,7 +660,7 @@ class ChoosePredefinedTeam(ZOperation):
         )
         if template is None or template.raw is None:
             log.warning(
-                '预备编队头像亮度:代理人:%s 模板:%s 未找到模板原图',
+                'Preset team avatar brightness: agent:%s template:%s template image not found',
                 agent_mr.data.agent_name,
                 agent_mr.template_id,
             )
@@ -669,7 +669,7 @@ class ChoosePredefinedTeam(ZOperation):
         avatar_image = cv2_utils.crop_image_only(screen, agent_mr.rect)
         if avatar_image.size == 0:
             log.warning(
-                '预备编队头像亮度:代理人:%s 模板:%s 头像区域为空',
+                'Preset team avatar brightness: agent:%s template:%s avatar area is empty',
                 agent_mr.data.agent_name,
                 agent_mr.template_id,
             )
@@ -695,7 +695,7 @@ class ChoosePredefinedTeam(ZOperation):
             and brightness_ratio <= self.DISABLED_AVATAR_BRIGHTNESS_RATIO
         )
         log.debug(
-            '预备编队头像亮度:代理人:%s 模板:%s 实际:%.1f 模板:%.1f 比例:%.1f%% 阈值:%.1f%% 判暗:%s',
+            'Preset team avatar brightness: agent:%s template:%s actual:%.1f template:%.1f ratio:%.1f%% threshold:%.1f%% dimmed:%s',
             agent_mr.data.agent_name,
             agent_mr.template_id,
             avatar_brightness,
@@ -778,7 +778,7 @@ class ChoosePredefinedTeam(ZOperation):
             ]
         is_disabled = len(dim_missing_slot_list) > 0
         log.debug(
-            '预备编队禁用判定:队名:%s 槽位:%s 队伍人数:%s 缺失槽位:%s 对应头像变暗:%s 结果:%s',
+            'Preset team disabled check: team name:%s slots:%s team size:%s missing slots:%s matching avatars dimmed:%s result:%s',
             team_name,
             sorted(agent_slot_set),
             team_member_count,
@@ -807,7 +807,7 @@ class ChoosePredefinedTeam(ZOperation):
         time.sleep(1)
         new_screen = self.screenshot()
         new_ocr_result_map = self.ctx.ocr.run_ocr(new_screen)
-        log.debug('预备编队禁用疑似:队名:%s 等待 1 秒后二次确认', team_name)
+        log.debug('Preset team possibly disabled: team name:%s, rechecking after 1 second', team_name)
         return self._is_team_disabled_on_screen(
             new_screen,
             new_ocr_result_map,

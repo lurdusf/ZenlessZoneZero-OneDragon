@@ -7,4 +7,4 @@ def handle_future_result(future: Future):
     try:
         future.result()
     except Exception:
-        log.error('异步执行失败', exc_info=True)
+        log.error('Async execution failed', exc_info=True)

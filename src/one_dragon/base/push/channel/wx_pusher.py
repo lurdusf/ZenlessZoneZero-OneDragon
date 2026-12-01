@@ -16,7 +16,7 @@ class WxPusher(PushChannel):
                 title="appToken",
                 icon="VPN",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="请输入 appToken",
+                placeholder="Enter appToken",
                 required=True
             ),
             PushChannelConfigField(
@@ -24,7 +24,7 @@ class WxPusher(PushChannel):
                 title="TOPIC_IDs",
                 icon="PEOPLE",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="多个用英文分号;分隔",
+                placeholder="Separate multiple with semicolons (;)",
                 required=False
             ),
             PushChannelConfigField(
@@ -32,7 +32,7 @@ class WxPusher(PushChannel):
                 title="UIDs",
                 icon="CLOUD",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="二者至少配置其中之一",
+                placeholder="Configure at least one of the two",
                 required=False
             )
         ]
@@ -94,7 +94,7 @@ class WxPusher(PushChannel):
 
             # topic_ids uids 至少有一个
             if not topic_ids and not uids:
-                return False, "主题ID和用户ID至少需要配置其中之一"
+                return False, "At least one of Topic ID and User ID must be configured"
 
             # 构建请求数据
             data = {
@@ -117,14 +117,14 @@ class WxPusher(PushChannel):
                 if result.get("code") == 1000:
                     return True, "推送成功"
                 else:
-                    return False, f"WxPusher推送失败: {result.get('msg', '未知错误')}"
+                    return False, f"WxPusher notification failed: {result.get('msg', '未知错误')}"
             else:
-                return False, f"HTTP请求失败，状态码: {response.status_code}"
+                return False, f"HTTP request failed, status code: {response.status_code}"
 
         except requests.RequestException as e:
-            return False, f"网络请求异常: {str(e)}"
+            return False, f"Network request error: {str(e)}"
         except Exception as e:
-            return False, f"WxPusher推送异常: {str(e)}"
+            return False, f"WxPusher notification error: {str(e)}"
 
     def validate_config(self, config: dict[str, str]) -> tuple[bool, str]:
         """
@@ -141,10 +141,10 @@ class WxPusher(PushChannel):
         uids_str = config.get('UIDS', '')
 
         if not app_token.strip():
-            return False, "appToken不能为空"
+            return False, "appToken cannot be empty"
 
         if not topic_ids_str.strip() and not uids_str.strip():
-            return False, "主题ID和用户ID至少需要配置其中之一"
+            return False, "At least one of Topic ID and User ID must be configured"
 
         # 验证主题ID格式（如果提供了）
         if topic_ids_str.strip():
@@ -155,8 +155,8 @@ class WxPusher(PushChannel):
                     if id.strip()
                 ]
                 if not topic_ids:
-                    return False, "主题ID格式不正确"
+                    return False, "Invalid Topic ID format"
             except ValueError:
-                return False, "主题ID必须为数字"
+                return False, "Topic ID must be a number"
 
-        return True, "配置验证通过"
+        return True, "Config validation passed"

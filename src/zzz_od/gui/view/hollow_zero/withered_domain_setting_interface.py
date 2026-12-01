@@ -66,30 +66,30 @@ class WitheredDomainSettingInterface(VerticalScrollInterface, GroupIdMixin):
         # 创建一个组合框设置卡片，标题为“挑战副本”
         self.mission_opt = ComboBoxSettingCard(
             icon=FluentIcon.GAME,  # 选择与挑战相关的图标
-            title='挑战副本',
-            content='选择空洞及难度等级',
+            title='Challenge Stage',
+            content='Choose the Hollow and difficulty level',
         )
         left_layout.addWidget(self.mission_opt)
 
         # 创建一个文本设置卡片
         self.weekly_plan_times_opt = SpinBoxSettingCard(
             icon=FluentIcon.CALENDAR,  # 选择与时间相关的图标
-            title='每周基础次数',
-            content='完整通关，用于完成委托任务'
+            title='Weekly Base Runs',
+            content='Full clears, used to complete commissions'
         )
         left_layout.addWidget(self.weekly_plan_times_opt)
 
         self.daily_plan_times_opt = SpinBoxSettingCard(
             icon=FluentIcon.CALENDAR,  # 选择与时间相关的图标
-            title='每天进入次数',
-            content='将空洞分摊到每天运行',
+            title='Daily Entries',
+            content='Spread Hollow runs across each day',
         )
         left_layout.addWidget(self.daily_plan_times_opt)
 
         self.extra_task_opt = ComboBoxSettingCard(
             icon=FluentIcon.CALENDAR,  # 选择与时间相关的图标
-            title='额外刷取',
-            content='完成基础次数后，继续刷取',
+            title='Extra Farming',
+            content='Keep farming after the base runs are done',
             options_enum=HollowZeroExtraTask
         )
         left_layout.addWidget(self.extra_task_opt)
@@ -106,8 +106,8 @@ class WitheredDomainSettingInterface(VerticalScrollInterface, GroupIdMixin):
 
         self.run_record_opt = PushSettingCard(
             icon=FluentIcon.SYNC,
-            title='运行记录',
-            text='重置记录'
+            title='Run Record',
+            text='Reset Record'
         )
         self.run_record_opt.clicked.connect(self._on_reset_record_clicked)
         right_layout.addWidget(self.run_record_opt)
@@ -115,14 +115,14 @@ class WitheredDomainSettingInterface(VerticalScrollInterface, GroupIdMixin):
         # 创建一个组合框设置卡片，标题为“挑战配置”
         self.challenge_config_opt = ComboBoxSettingCard(
             icon=FluentIcon.SETTING,  # 选择与设置相关的图标
-            title='挑战配置', content='选择角色、鸣徽和事件',
+            title='Challenge Config', content='Choose characters, Resonium and events',
         )
         right_layout.addWidget(self.challenge_config_opt)
 
         self.extra_exit_opt = ComboBoxSettingCard(
             icon=FluentIcon.CALENDAR,  # 选择与时间相关的图标
-            title='额外刷取方式',
-            content='额外刷取时，选择何时退出',
+            title='Extra Farming Method',
+            content='When to exit during extra farming',
             options_enum=HollowZeroExtraExitEnum
         )
         right_layout.addWidget(self.extra_exit_opt)
@@ -162,11 +162,11 @@ class WitheredDomainSettingInterface(VerticalScrollInterface, GroupIdMixin):
 
     def _update_run_record_display(self) -> None:
         if self.run_record.period_reward_complete:
-            content = '已完成刷取周期性奖励 如错误可重置'
+            content = 'Periodic rewards farmed. Reset if this is wrong'
         elif self.run_record.no_eval_point:
-            content = '已完成刷取业绩 如错误可重置'
+            content = 'Performance farming completed. Reset if this is wrong'
         else:
-            content = f'通关次数 本日: {self.run_record.daily_run_times}, 本周: {self.run_record.weekly_run_times}'
+            content = f'Clears today: {self.run_record.daily_run_times}, this week: {self.run_record.weekly_run_times}'
         self.run_record_opt.setContent(content)
 
     def _update_mission_options(self) -> None:
@@ -193,5 +193,5 @@ class WitheredDomainSettingInterface(VerticalScrollInterface, GroupIdMixin):
 
     def _on_reset_record_clicked(self) -> None:
         self.run_record.reset_for_weekly()
-        log.info('重置成功')
+        log.info('Reset successful')
         self._update_run_record_display()

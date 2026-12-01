@@ -48,11 +48,11 @@ class PcClipboard:
         """
         try:
             # 脱敏（前后10%的字符不加密）
-            log.info(f'复制文字到剪切板:{mask_text(text)}')
+            log.info(f'Copying text to clipboard: {mask_text(text)}')
             win32clipboard.OpenClipboard()
             win32clipboard.EmptyClipboard()
             win32clipboard.SetClipboardText(text, win32con.CF_UNICODETEXT)
-            log.info('复制文字到剪切板成功')
+            log.info('Copied text to clipboard')
         finally:
             try:
                 win32clipboard.CloseClipboard()
@@ -69,10 +69,10 @@ class PcClipboard:
         keyboard = Controller()
 
         try:
-            log.info('粘贴文字, 查找剪切板')
+            log.info('Pasting text, checking clipboard')
             win32clipboard.OpenClipboard()
             data = win32clipboard.GetClipboardData(win32con.CF_UNICODETEXT)
-            log.info(f'粘贴文字, 获取到:{mask_text(data)}')
+            log.info(f'Pasting text, got: {mask_text(data)}')
         except pywintypes.error:
             data = ''
         finally:
@@ -82,14 +82,14 @@ class PcClipboard:
                 pass
 
         # 使用 pynput 模拟粘贴操作
-        log.info('粘贴文字, 按下 Ctrl+V')
-        log.debug('粘贴文字, 按下 Ctrl')
+        log.info('Pasting text, pressing Ctrl+V')
+        log.debug('Pasting text, pressing Ctrl')
         with keyboard.pressed(Key.ctrl):
             time.sleep(0.2)
-            log.debug('粘贴文字, 按下 V')
+            log.debug('Pasting text, pressing V')
             keyboard.press('v')
             time.sleep(0.2)
-            log.debug('粘贴文字, 释放 V')
+            log.debug('Pasting text, releasing V')
             keyboard.release('v')
 
         return data

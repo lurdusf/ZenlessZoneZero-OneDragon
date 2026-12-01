@@ -21,14 +21,14 @@ class CvCodeGenerator:
         生成整个流水线的代码
         """
         if not steps:
-            return "# 流水线为空"
+            return "# Pipeline is empty"
 
         code_lines = [
             "import cv2",
             "import numpy as np",
             "from one_dragon.utils import cv2_utils",
             "",
-            "# 假设 `img` 是输入的原始图像 (np.ndarray, RGB格式)",
+            "# Assume `img` is the raw input image (np.ndarray, RGB format)",
             "mask = None",
             "contours = None"
         ]
@@ -78,15 +78,15 @@ class CvCodeGenerator:
                 max_radius = step.params.get('max_radius')
                 line = f"contours = [c for c in contours if {min_radius} <= cv2.minEnclosingCircle(c)[1] <= {max_radius}]"
             elif isinstance(step, CvContourPropertiesStep):
-                line = "# 轮廓属性分析步骤不生成代码，因为它主要用于调试显示"
+                line = "# Contour property analysis step generates no code, as it is mainly for debug display"
             elif isinstance(step, CvMatchShapesStep):
                 template_name = step.params.get('template_name')
                 max_dissimilarity = step.params.get('max_dissimilarity')
-                code_lines.append(f"# 加载模板轮廓 '{template_name}.npy'")
+                code_lines.append(f"# Load template contour '{template_name}.npy'")
                 code_lines.append(f"template_contour = np.load('assets/image_analysis_templates/{template_name}.npy')")
                 line = f"contours = [c for c in contours if cv2.matchShapes(template_contour, c, cv2.CONTOURS_MATCH_I1, 0.0) <= {max_dissimilarity}]"
             else:
-                line = f"# 未知步骤: {step.name}"
+                line = f"# Unknown step: {step.name}"
 
             if line:
                 code_lines.append(line)

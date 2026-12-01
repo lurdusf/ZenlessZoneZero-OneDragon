@@ -38,7 +38,7 @@ class StateHandler:
         # TODO 调试代码 后续删除
         for k in data.keys():
             if k not in ["state_template", "debug_name", "states", "interrupt_states", "operations", "sub_handlers"]:
-                raise ValueError(f"未知字段 {k} {data}")
+                raise ValueError(f"Unknown field {k} {data}")
 
     def set_sub_handlers(self, sub_handlers: list[StateHandler]) -> None:
         """

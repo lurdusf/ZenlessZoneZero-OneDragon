@@ -50,7 +50,7 @@ class LostVoidChooseCommon(ZOperation):
                 self.last_choose_target_num = self.to_choose_num
             chosen_cnt = self.get_effective_chosen_count(self.last_screenshot, chosen_list, self.to_choose_num)
             log.info(
-                f'选择决策 | 概览 | 需选={self.to_choose_num} 已选={chosen_cnt} 可选={len(art_list)}'
+                f'Choice decision | overview | to choose={self.to_choose_num} chosen={chosen_cnt} available={len(art_list)}'
             )
             if chosen_cnt >= self.to_choose_num:
                 return self.click_confirm()
@@ -121,8 +121,8 @@ class LostVoidChooseCommon(ZOperation):
 
             if len(merged_list) == 0:
                 log.info(
-                    f'选择决策 | 常规层 | 需选={target_num} 已选={chosen_cnt} '
-                    f'可选={len(available_list)} 结果=无候选 下一步=答题兜底'
+                    f'Choice decision | regular floor | to choose={target_num} chosen={chosen_cnt} '
+                    f'available={len(available_list)} result=no candidate next=answer fallback'
                 )
                 return False
 
@@ -130,12 +130,12 @@ class LostVoidChooseCommon(ZOperation):
             priority_text = ', '.join([i.artifact.display_name for i in priority_list]) if len(priority_list) > 0 else '无'
             merged_text = ', '.join([i.artifact.display_name for i in merged_list]) if len(merged_list) > 0 else '无'
             log.info(
-                f'选择决策 | 常规层 | 需选={target_num} 已选={chosen_cnt} 还需={remain_cnt} 可选={len(available_list)} '
-                f'NEW={new_text} 优先级={priority_text} 合并={merged_text}'
+                f'Choice decision | regular floor | to choose={target_num} chosen={chosen_cnt} remaining={remain_cnt} available={len(available_list)} '
+                f'NEW={new_text} priority={priority_text} merged={merged_text}'
             )
 
             target = merged_list[0]
-            log.info(f'选择决策 | 常规层 | 动作=点击 目标={target.artifact.display_name} 坐标=({target.rect.center.x},{target.rect.center.y})')
+            log.info(f'Choice decision | regular floor | action=click target={target.artifact.display_name} coords=({target.rect.center.x},{target.rect.center.y})')
             self.ctx.controller.click(target.rect.center)
             self.fallback_click_count += 1
             time.sleep(0.3)
@@ -193,7 +193,7 @@ class LostVoidChooseCommon(ZOperation):
         )
         if result.is_success:
             self.ctx.lost_void.priority_updated = False
-            log.info("藏品选择成功，已设置优先级更新标志")
+            log.info("Artifact chosen, priority update flag set")
             return self.round_success(result.status)
         else:
             return self.round_retry(result.status, wait=1)
@@ -211,7 +211,7 @@ class LostVoidChooseCommon(ZOperation):
             can_choose_list, chosen_list = self.get_artifact_pos(current_screen)
             chosen_cnt = self.get_effective_chosen_count(current_screen, chosen_list, target_num)
             if chosen_cnt >= target_num:
-                log.info('选择决策 | 答题兜底 | 结果=已满足目标数量')
+                log.info('Choice decision | answer fallback | result=target count reached')
                 return True
 
             answer_fallback_list = self.sort_candidates([
@@ -220,8 +220,8 @@ class LostVoidChooseCommon(ZOperation):
             ])
             candidate_text = ', '.join([i.artifact.display_name for i in answer_fallback_list]) if len(answer_fallback_list) > 0 else '无'
             log.info(
-                f'选择决策 | 答题兜底 | 需选={target_num} 已选={chosen_cnt} '
-                f'候选数={len(answer_fallback_list)} 候选={candidate_text}'
+                f'Choice decision | answer fallback | to choose={target_num} chosen={chosen_cnt} '
+                f'candidate count={len(answer_fallback_list)} candidates={candidate_text}'
             )
 
             target = None
@@ -236,10 +236,10 @@ class LostVoidChooseCommon(ZOperation):
                     break
 
             if target is None:
-                log.info('选择决策 | 答题兜底 | 结果=无命中 下一步=盲点兜底')
+                log.info('Choice decision | answer fallback | result=no match next=blind-click fallback')
                 break
 
-            log.info(f'选择决策 | 答题兜底 | 动作=点击 目标={target.artifact.display_name} 坐标=({target.rect.center.x},{target.rect.center.y})')
+            log.info(f'Choice decision | answer fallback | action=click target={target.artifact.display_name} coords=({target.rect.center.x},{target.rect.center.y})')
             self.ctx.controller.click(target.rect.center)
             tried_center_list.append(target.rect.center)
             self.fallback_click_count += 1
@@ -249,7 +249,7 @@ class LostVoidChooseCommon(ZOperation):
         _, chosen_after = self.get_artifact_pos(final_screen)
         chosen_after_cnt = self.get_effective_chosen_count(final_screen, chosen_after, target_num)
         if chosen_after_cnt >= target_num:
-            log.info('选择决策 | 答题兜底 | 结果=点击后已满足目标数量')
+            log.info('Choice decision | answer fallback | result=target count reached after click')
             return True
 
         return False
@@ -267,35 +267,35 @@ class LostVoidChooseCommon(ZOperation):
         _, current_screen = self.ctx.controller.screenshot()
         click_target_list = self.get_name_text_click_target_list(current_screen)
         if len(click_target_list) == 0:
-            log.info('选择决策 | 盲点兜底 | 结果=未识别到名称文本块')
+            log.info('Choice decision | blind-click fallback | result=no name text blocks detected')
             return False
 
-        log.info(f'选择决策 | 盲点兜底 | 阶段=第一轮 文本块数={len(click_target_list)}')
+        log.info(f'Choice decision | blind-click fallback | stage=round 1 text blocks={len(click_target_list)}')
         for target_idx, target in enumerate(click_target_list):
             self.ctx.controller.click(target.center)
             time.sleep(0.3)
 
             _, clicked_screen = self.ctx.controller.screenshot()
             if self.has_same_style_selected(clicked_screen):
-                log.info(f'选择决策 | 盲点兜底 | 阶段=第一轮 结果=命中同流派武备 序号={target_idx + 1}/{len(click_target_list)}')
+                log.info(f'Choice decision | blind-click fallback | stage=round 1 result=matched same-style gear index={target_idx + 1}/{len(click_target_list)}')
                 return True
 
-        log.info(f'选择决策 | 盲点兜底 | 阶段=第二轮 文本块数={len(click_target_list)}')
+        log.info(f'Choice decision | blind-click fallback | stage=round 2 text blocks={len(click_target_list)}')
         for target_idx, target in enumerate(click_target_list):
             self.ctx.controller.click(target.center)
             time.sleep(0.3)
 
             _, clicked_screen = self.ctx.controller.screenshot()
             if self.has_selected(clicked_screen):
-                log.info(f'选择决策 | 盲点兜底 | 阶段=第二轮 结果=命中已选择 序号={target_idx + 1}/{len(click_target_list)}')
+                log.info(f'Choice decision | blind-click fallback | stage=round 2 result=matched chosen index={target_idx + 1}/{len(click_target_list)}')
                 return True
 
         _, final_screen = self.ctx.controller.screenshot()
         if self.has_selected(final_screen):
-            log.info('选择决策 | 盲点兜底 | 阶段=第二轮 结果=结束后检测到已选择')
+            log.info('Choice decision | blind-click fallback | stage=round 2 result=chosen detected after finishing')
             return True
 
-        log.info('选择决策 | 盲点兜底 | 结果=两轮结束仍未命中')
+        log.info('Choice decision | blind-click fallback | result=no match after two rounds')
         return False
 
     def try_fill_by_can_choose(self, target_num: int) -> bool:
@@ -311,7 +311,7 @@ class LostVoidChooseCommon(ZOperation):
             can_choose_list, chosen_list = self.get_artifact_pos(current_screen)
             chosen_cnt = self.get_effective_chosen_count(current_screen, chosen_list, target_num)
             if chosen_cnt >= target_num:
-                log.info('选择决策 | can_choose兜底 | 结果=已达到目标数量')
+                log.info('Choice decision | can_choose fallback | result=target count reached')
                 return True
 
             candidate_list = self.sort_candidates([i for i in can_choose_list if i.can_choose])
@@ -338,10 +338,10 @@ class LostVoidChooseCommon(ZOperation):
         _, chosen_after = self.get_artifact_pos(final_screen)
         chosen_after_cnt = self.get_effective_chosen_count(final_screen, chosen_after, target_num)
         if chosen_after_cnt >= target_num:
-            log.info('选择决策 | can_choose兜底 | 结果=点击后已达到目标数量')
+            log.info('Choice decision | can_choose fallback | result=target count reached after click')
             return True
 
-        log.info('选择决策 | can_choose兜底 | 结果=候选耗尽仍未达到目标数量')
+        log.info('Choice decision | can_choose fallback | result=candidates exhausted, target count not reached')
         return False
 
     def get_effective_chosen_count(
@@ -360,7 +360,7 @@ class LostVoidChooseCommon(ZOperation):
             # 以按钮计数为准，同时同步兜底计数，避免后续切换来源时出现突变。
             self.fallback_click_count = confirm_cnt
             return confirm_cnt
-        log.debug(f'按钮计数未命中，使用点击次数兜底={self.fallback_click_count}')
+        log.debug(f'Button count not matched, using click count fallback={self.fallback_click_count}')
         return self.fallback_click_count
 
     def _get_chosen_count_from_confirm_button(self, screen: MatLike, target_num: int | None = None) -> int | None:
@@ -380,13 +380,13 @@ class LostVoidChooseCommon(ZOperation):
             current_cnt = int(match.group(1))
             total_cnt = int(match.group(2))
             if target_num is not None and total_cnt != target_num:
-                log.debug(f'按钮计数忽略 文本={text} 解析={current_cnt}/{total_cnt} 目标={target_num}')
+                log.debug(f'Button count ignored text={text} parsed={current_cnt}/{total_cnt} target={target_num}')
                 continue
             if chosen_cnt is None or current_cnt > chosen_cnt:
                 chosen_cnt = current_cnt
 
         if chosen_cnt is not None:
-            log.debug(f'按钮计数命中 已选={chosen_cnt} 目标={target_num}')
+            log.debug(f'Button count matched chosen={chosen_cnt} target={target_num}')
         return chosen_cnt
 
     def get_name_text_click_target_list(self, screen: MatLike) -> list[MatchResult]:
@@ -455,11 +455,11 @@ class LostVoidChooseCommon(ZOperation):
 
         can_choose_list = [i for i in artifact_pos_list if i.can_choose]
         can_choose_text = ', '.join([i.artifact.display_name for i in can_choose_list]) if len(can_choose_list) > 0 else '无'
-        log.info(f'选择识别 | 可选 | 数量={len(can_choose_list)} 候选={can_choose_text}')
+        log.info(f'Choice detection | available | count={len(can_choose_list)} candidates={can_choose_text}')
 
         chosen_list = [i for i in artifact_pos_list if i.chosen]
         chosen_text = ', '.join([i.artifact.display_name for i in chosen_list]) if len(chosen_list) > 0 else '无'
-        log.info(f'选择识别 | 已选 | 数量={len(chosen_list)} 候选={chosen_text}')
+        log.info(f'Choice detection | chosen | count={len(chosen_list)} candidates={chosen_text}')
 
         return can_choose_list, chosen_list
 
@@ -581,9 +581,9 @@ class LostVoidChooseCommon(ZOperation):
                 matched_rule = 'fallback:none'
 
         log.info(
-            f'选择决策 | 标题 | OCR={title_words if len(title_words) > 0 else ["无"]} '
-            f'规则={matched_rule} 需选={self.to_choose_num} '
-            f'藏品={self.to_choose_artifact} 武备={self.to_choose_gear} 分支={self.to_choose_gear_branch}'
+            f'Choice decision | title | OCR={title_words if len(title_words) > 0 else ["无"]} '
+            f'rule={matched_rule} to choose={self.to_choose_num} '
+            f'artifact={self.to_choose_artifact} gear={self.to_choose_gear} branch={self.to_choose_gear_branch}'
         )
 
 def __debug():

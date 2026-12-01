@@ -92,7 +92,7 @@ class AudioRecorder:
             if not self._record_process_loop():
                 self._record_device_loop()
         except RuntimeError as e:
-            log.warning('音频录制异常，已停止声音闪避识别', exc_info=True)
+            log.warning('Audio recording error, audio dodge detection stopped', exc_info=True)
             if self._error_callback is not None:
                 self._error_callback(e)
         finally:
@@ -111,27 +111,27 @@ class AudioRecorder:
         )
 
         if not is_process_audio_capture_supported():
-            log.info('当前系统不支持按进程录制音频，改为录制默认输出设备')
+            log.info('Per-process audio recording not supported on this system, recording default output device instead')
             return False
 
         hwnd = self._hwnd_getter() if self._hwnd_getter is not None else None
         pid = get_pid_by_hwnd(hwnd)
         if pid is None:
-            log.info('未找到游戏窗口所属进程，改为录制默认输出设备')
+            log.info('Game window process not found, recording default output device instead')
             return False
 
         capture = ProcessAudioCapture(pid, self._sample_rate, self._used_channel)
         try:
             with capture:  # 只在这里打开一次，退出时释放进程录音资源，再回退
-                log.info(f'开始录制游戏进程音频 pid={pid}')
+                log.info(f'Started recording game process audio pid={pid}')
                 while self.running:
                     stream_data = capture.read(timeout_ms=100)
                     if stream_data.shape[0] > 0:
                         self._push_audio(stream_data.mean(axis=1))
         except ProcessAudioCaptureError as e:
             # 不打印堆栈，避免吓到用户；详细原因仅在 debug 日志里
-            log.info('当前系统可能不支持按进程录制音频，改为录制默认输出设备')
-            log.debug(f'按进程录制音频失败: {e}', exc_info=True)
+            log.info('Per-process audio recording may not be supported on this system, recording default output device instead')
+            log.debug(f'Per-process audio recording failed: {e}', exc_info=True)
             return False
         return True
 
@@ -154,7 +154,7 @@ class AudioRecorder:
                 _mic = mic
                 break
         if _mic is None:
-            raise RuntimeError(f'未找到默认扬声器 [{default_speaker.name}] 的 loopback 设备')
+            raise RuntimeError(f'Loopback device for default speaker [{default_speaker.name}] not found')
         _recorder = _mic.recorder(samplerate=self._sample_rate, channels=self._used_channel)
         with _recorder as audio_recorder:
             while self.running:
@@ -253,8 +253,8 @@ class AutoBattleDodgeContext:
         self.ctx.dispatch_event(
             ContextNotifyEvent.EVENT_ID,
             ContextNotifyEvent.warning(
-                title='声音闪避已停用',
-                content=f'音频录制异常，请检查音频设备/独占模式/默认输出设备：{error}',
+                title='Audio dodge disabled',
+                content=f'Audio recording error, please check the audio device / exclusive mode / default output device: {error}',
             ),
         )
 
@@ -302,7 +302,7 @@ class AutoBattleDodgeContext:
         """
         if self._audio_template_fft is not None:
             return
-        log.info('加载声音模板中')
+        log.info('Loading audio templates')
 
         template_dir = Path(os_utils.get_path_under_work_dir('assets', 'template', 'dodge_audio'))
         template_files: tuple[str, ...] = (
@@ -350,7 +350,7 @@ class AutoBattleDodgeContext:
         # 缓存三个模板的频域数据，实时识别时不再重复计算模板 FFT。
         self._audio_template_fft = rfft(template_matrix, n=fft_size, axis=1)
 
-        log.info('加载声音模板完成')
+        log.info('Audio templates loaded')
 
     def _load_audio_template(self, template_path: Path) -> np.ndarray:
         """读取模板并转换为录音使用的采样率和单声道。"""
@@ -373,7 +373,7 @@ class AutoBattleDodgeContext:
         if audio.ndim == 2:
             audio = np.mean(audio, axis=1)
         elif audio.ndim != 1:
-            raise ValueError(f'不支持的音频维度: {audio.ndim}')
+            raise ValueError(f'Unsupported audio dimensions: {audio.ndim}')
 
         target_sample_rate = self._audio_recorder._sample_rate
         if sample_rate != target_sample_rate:
@@ -427,7 +427,7 @@ class AutoBattleDodgeContext:
 
             return should_dodge
         except Exception:
-            log.error('识别画面闪光失败', exc_info=True)
+            log.error('Failed to detect screen flash', exc_info=True)
             return False
         finally:
             self._check_dodge_flash_lock.release()
@@ -466,7 +466,7 @@ class AutoBattleDodgeContext:
 
             return False
         except Exception:
-            log.error('识别闪避声音失败', exc_info=True)
+            log.error('Failed to detect dodge audio', exc_info=True)
             return False
         finally:
             self._check_audio_lock.release()
@@ -482,10 +482,10 @@ class AutoBattleDodgeContext:
             or self._audio_corr_mask is None
             or self._audio_corr_denominator is None
         ):
-            raise RuntimeError('声音模板尚未加载')
+            raise RuntimeError('Audio templates not loaded yet')
         audio_window_size = self._audio_recorder._sample_rate // 2
         if y.ndim != 1 or y.size != audio_window_size:
-            raise ValueError(f'录音长度必须为 {audio_window_size}')
+            raise ValueError(f'Recording length must be {audio_window_size}')
 
         wy = self._standardize_wave(self._get_filter_wave(y))
         # 录音只计算一次 FFT，再与三个模板频域数据广播相乘并批量逆变换。

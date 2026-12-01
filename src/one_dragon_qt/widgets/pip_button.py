@@ -14,11 +14,11 @@ class PipButton(NavigationToggleButton):
 
         super().__init__(
             object_name='pip_button',
-            text='画中画',
+            text='PiP',
             icon_off=FluentIcon.PLAY,
             icon_on=FluentIcon.PLAY_SOLID,
-            tooltip_off='画中画已关闭，点击开启后游戏切到后台自动显示画中画',
-            tooltip_on='画中画已开启，游戏切到后台会自动显示，点击画中画切回游戏',
+            tooltip_off='Picture-in-picture is off. Click to turn it on; it shows automatically when the game goes to the background',
+            tooltip_on='Picture-in-picture is on and shows automatically when the game goes to the background. Click it to return to the game',
             on_click=self._on_clicked,
             parent=parent,
         )

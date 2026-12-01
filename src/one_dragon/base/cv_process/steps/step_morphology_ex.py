@@ -19,12 +19,12 @@ class CvMorphologyExStep(CvStep):
 
     def get_params(self) -> Dict[str, Any]:
         return {
-            'op': {'type': 'enum', 'default': '开运算', 'options': list(self.op_map.keys()), 'label': '操作类型', 'tooltip': '选择高级形态学操作。开运算=先腐蚀后膨胀（去噪），闭运算=先膨胀后腐蚀（填洞）。'},
-            'kernel_size': {'type': 'int', 'default': 3, 'range': (1, 21), 'label': '核大小', 'tooltip': '形态学操作的核大小，奇数。'},
+            'op': {'type': 'enum', 'default': '开运算', 'options': list(self.op_map.keys()), 'label': 'Operation Type', 'tooltip': 'Choose an advanced morphological operation. Opening = erode then dilate (denoise), Closing = dilate then erode (fill holes).'},
+            'kernel_size': {'type': 'int', 'default': 3, 'range': (1, 21), 'label': 'Kernel Size', 'tooltip': 'Kernel size for the morphological operation, odd number.'},
         }
 
     def get_description(self) -> str:
-        return "执行高级形态学操作。`op` 是操作类型（如开运算、闭运算等），`kernel_size` 是操作核的大小。"
+        return "Perform an advanced morphological operation. `op` is the operation type (e.g. opening, closing), `kernel_size` is the kernel size."
 
     def _execute(self, context: CvPipelineContext, op: str = '开运算', kernel_size: int = 3, **kwargs):
         if context.mask_image is None:

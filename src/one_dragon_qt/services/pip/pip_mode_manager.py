@@ -100,7 +100,7 @@ class PipModeManager:
         try:
             self._do_poll()
         except Exception:
-            log.error('画中画轮询异常', exc_info=True)
+            log.error('Picture-in-picture polling error', exc_info=True)
 
     def _do_poll(self) -> None:
         controller = self.ctx.controller
@@ -148,7 +148,7 @@ class PipModeManager:
         c = self._controller
         ctrl = PcScreenshotController(c.game_win, c.standard_width, c.standard_height)
         if ctrl.init_screenshot(c.screenshot_method) is None:
-            log.warning('画中画截图器初始化失败')
+            log.warning('Failed to initialize picture-in-picture screenshot capturer')
             return None
         return ctrl
 

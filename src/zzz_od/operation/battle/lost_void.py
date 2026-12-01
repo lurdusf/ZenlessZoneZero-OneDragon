@@ -61,7 +61,7 @@ class LostVoidBattleOp(BattleOpBase):
         # detector 前置断言(由 ctx.lost_void.init_before_run() 初始化)
         self.detector: LostVoidDetector = ctx.lost_void.detector
         if self.detector is None:
-            raise RuntimeError('LostVoidBattleOp: detector is None, 需 ctx.lost_void.init_before_run()')
+            raise RuntimeError('LostVoidBattleOp: detector is None, requires ctx.lost_void.init_before_run()')
 
     # ===== shadow:移除基类「战前移动」节点;覆写「等待战斗画面」(wait_battle 控制)=====
 
@@ -148,7 +148,7 @@ class LostVoidBattleOp(BattleOpBase):
                             no_in_battle = True
                     except Exception as e:
                         # 刚开始可能有一段时间识别报错 有可能是一张图同时在两个onnx里面跑 加入第二次截图观察
-                        log.error('战斗中识别交互出现异常', exc_info=e)
+                        log.error('Error while detecting interaction during battle', exc_info=e)
                         return None  # 异常 → None
 
                 if not no_in_battle:

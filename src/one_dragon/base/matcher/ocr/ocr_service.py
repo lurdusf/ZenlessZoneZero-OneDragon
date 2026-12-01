@@ -99,13 +99,13 @@ class OcrService:
 
         if (not isinstance(color_range, (list, tuple)) or len(color_range) != 2
                 or not all(isinstance(bound, (list, tuple)) for bound in color_range)):
-            raise ValueError(f'颜色过滤配置格式有误 应为 [[下界],[上界]] 实际 {color_range}')
+            raise ValueError(f'Invalid color filter config format, expected [[lower],[upper]] but got {color_range}')
 
         image_channels: int = image.shape[2] if image.ndim == 3 else 1
         if len(color_range[0]) != image_channels or len(color_range[1]) != image_channels:
             raise ValueError(
-                f'颜色过滤配置的通道数与图片不匹配 图片为 {image_channels} 通道 '
-                f'下界 {color_range[0]} 上界 {color_range[1]} 请检查画面配置里该区域的 color_range'
+                f'Color filter channel count does not match the image: image has {image_channels} channels, '
+                f'lower {color_range[0]} upper {color_range[1]}. Check the color_range of this area in the screen config'
             )
 
         try:
@@ -114,13 +114,13 @@ class OcrService:
             mask = cv2.inRange(image, lower_bound, upper_bound)
         except Exception as e:
             raise ValueError(
-                f'颜色过滤执行失败 下界 {color_range[0]} 上界 {color_range[1]} '
-                f'请检查画面配置里该区域的 color_range 原始错误 {e}'
+                f'Color filter failed, lower {color_range[0]} upper {color_range[1]}. '
+                f'Check the color_range of this area in the screen config. Original error: {e}'
             ) from e
         if np.any(lower_bound.ravel() > upper_bound.ravel()):
             raise ValueError(
-                f'颜色过滤配置的下界不能高于上界 下界 {color_range[0]} 上界 {color_range[1]} '
-                f'请检查画面配置里该区域的 color_range'
+                f'Color filter lower bound cannot be higher than upper bound: lower {color_range[0]} upper {color_range[1]}. '
+                f'Check the color_range of this area in the screen config'
             )
         return cv2.cvtColor(mask, cv2.COLOR_GRAY2RGB)
 
@@ -339,4 +339,4 @@ class OcrService:
     def clear_cache(self) -> None:
         """清空所有缓存"""
         self._cache.clear()
-        log.debug("OCR缓存已清空")
+        log.debug("OCR cache cleared")

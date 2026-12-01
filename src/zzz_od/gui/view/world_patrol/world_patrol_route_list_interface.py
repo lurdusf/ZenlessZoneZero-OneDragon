@@ -70,23 +70,23 @@ class WorldPatrolRouteListInterface(VerticalScrollInterface):
         self.list_type_combo.currentIndexChanged.connect(self.on_list_type_changed)
         list_card = MultiPushSettingCard(
             icon=FluentIcon.FOLDER,
-            title='名单选择',
+            title='List Type',
             btn_list=[self.route_list_combo, self.list_type_combo],
         )
         control_layout.addWidget(list_card)
 
-        self.new_list_btn = PushButton(text='新建')
+        self.new_list_btn = PushButton(text='New')
         self.new_list_btn.clicked.connect(self.on_new_list_clicked)
-        self.save_list_btn = PushButton(text='保存')
+        self.save_list_btn = PushButton(text='Save')
         self.save_list_btn.clicked.connect(self.on_save_list_clicked)
-        self.delete_list_btn = PushButton(text='删除')
+        self.delete_list_btn = PushButton(text='Delete')
         self.delete_list_btn.clicked.connect(self.on_delete_list_clicked)
-        self.cancel_btn = PushButton(text='取消')
+        self.cancel_btn = PushButton(text='Cancel')
         self.cancel_btn.clicked.connect(self.on_cancel_clicked)
 
         list_mgmt_card = MultiPushSettingCard(
             icon=FluentIcon.SAVE,
-            title='编辑',
+            title='Edit',
             btn_list=[self.new_list_btn, self.save_list_btn, self.delete_list_btn, self.cancel_btn],
         )
         control_layout.addWidget(list_mgmt_card)
@@ -99,35 +99,35 @@ class WorldPatrolRouteListInterface(VerticalScrollInterface):
 
         area_card = MultiPushSettingCard(
             icon=FluentIcon.GLOBE,
-            title='区域选择',
+            title='Area Selection',
             btn_list=[self.entry_combo_box, self.area_combo_box]
         )
         control_layout.addWidget(area_card)
 
         # 路线操作
-        self.add_area_btn = PushButton(text='添加整个区域')
+        self.add_area_btn = PushButton(text='Add Whole Area')
         self.add_area_btn.clicked.connect(self.on_add_area_clicked)
-        self.add_route_btn = PushButton(text='添加单条路线')
+        self.add_route_btn = PushButton(text='Add Single Route')
         self.add_route_btn.clicked.connect(self.on_add_route_clicked)
 
         route_ops_card = MultiPushSettingCard(
             icon=FluentIcon.ADD,
-            title='添加路线',
+            title='Add Route',
             btn_list=[self.add_area_btn, self.add_route_btn]
         )
         control_layout.addWidget(route_ops_card)
 
         # 顺序调整
-        self.move_up_btn = PushButton(text='上移')
+        self.move_up_btn = PushButton(text='Move Up')
         self.move_up_btn.clicked.connect(self.on_move_up_clicked)
-        self.move_down_btn = PushButton(text='下移')
+        self.move_down_btn = PushButton(text='Move Down')
         self.move_down_btn.clicked.connect(self.on_move_down_clicked)
-        self.remove_btn = PushButton(text='移除')
+        self.remove_btn = PushButton(text='Remove')
         self.remove_btn.clicked.connect(self.on_remove_clicked)
 
         order_card = MultiPushSettingCard(
             icon=FluentIcon.UP,
-            title='顺序调整',
+            title='Reorder',
             btn_list=[self.move_up_btn, self.move_down_btn, self.remove_btn]
         )
         control_layout.addWidget(order_card)
@@ -143,7 +143,7 @@ class WorldPatrolRouteListInterface(VerticalScrollInterface):
         list_layout.setSpacing(12)
 
         # 标题
-        title_label = BodyLabel('路线列表')
+        title_label = BodyLabel('Route List')
         title_label.setStyleSheet("font-size: 16px; font-weight: bold;")
         list_layout.addWidget(title_label)
 
@@ -153,7 +153,7 @@ class WorldPatrolRouteListInterface(VerticalScrollInterface):
         list_layout.addWidget(self.route_list_widget)
 
         # 可用路线列表
-        available_label = BodyLabel('当前区域可用路线')
+        available_label = BodyLabel('Available routes in current area')
         available_label.setStyleSheet("font-size: 14px; font-weight: bold;")
         list_layout.addWidget(available_label)
 
@@ -238,7 +238,7 @@ class WorldPatrolRouteListInterface(VerticalScrollInterface):
         self.available_routes = routes
 
         for route in routes:
-            display_text = f"{route.idx:02d}. {route.tp_name} ({len(route.op_list)}步)"
+            display_text = f"{route.idx:02d}. {route.tp_name} ({len(route.op_list)} steps)"
             item = QListWidgetItem(display_text)
             item.setData(Qt.ItemDataRole.UserRole, route)
             self.source_route_list_widget.addItem(item)
@@ -275,7 +275,7 @@ class WorldPatrolRouteListInterface(VerticalScrollInterface):
 
     def on_new_list_clicked(self):
         """新建列表按钮点击"""
-        name, ok = QInputDialog.getText(self, '新建路线列表', '请输入列表名称:')
+        name, ok = QInputDialog.getText(self, 'New Route List', 'Enter list name:')
         if ok and name.strip():
             self.current_route_list = WorldPatrolRouteList(
                 name=name.strip(),
@@ -289,7 +289,7 @@ class WorldPatrolRouteListInterface(VerticalScrollInterface):
                     break
             self._update_route_list_display()
             self._update_btn_display()
-            log.info(f'新建路线列表: {name}')
+            log.info(f'New route list: {name}')
 
     def on_save_list_clicked(self):
         """保存列表按钮点击"""
@@ -299,9 +299,9 @@ class WorldPatrolRouteListInterface(VerticalScrollInterface):
         success = self.world_patrol_service.save_world_patrol_route_list(self.current_route_list)
         if success:
             self._update_route_list_combo()
-            log.info(f'保存路线列表成功: {self.current_route_list.name}')
+            log.info(f'Route list saved: {self.current_route_list.name}')
         else:
-            QMessageBox.warning(self, '错误', '保存路线列表失败')
+            QMessageBox.warning(self, 'Error', 'Failed to save route list')
 
     def on_delete_list_clicked(self):
         """删除列表按钮点击"""
@@ -314,9 +314,9 @@ class WorldPatrolRouteListInterface(VerticalScrollInterface):
             self._update_route_list_combo()
             self._update_route_list_display()
             self._update_btn_display()
-            log.info('删除路线列表成功')
+            log.info('Route list deleted')
         else:
-            QMessageBox.warning(self, '错误', '删除路线列表失败')
+            QMessageBox.warning(self, 'Error', 'Failed to delete route list')
 
     def on_cancel_clicked(self) -> None:
         if self.current_route_list is None:
@@ -332,13 +332,13 @@ class WorldPatrolRouteListInterface(VerticalScrollInterface):
 
         # 显示可用路线选择对话框
         if not self.available_routes:
-            QMessageBox.information(self, '提示', '当前区域没有可用路线')
+            QMessageBox.information(self, 'Notice', 'No routes available in the current area')
             return
 
         selected_route = self.source_route_list_widget.currentItem().data(Qt.ItemDataRole.UserRole)
         self.current_route_list.add_route(selected_route.full_id)
         self._update_route_list_display()
-        log.info(f'添加路线: {selected_route.full_id}')
+        log.info(f'Added route: {selected_route.full_id}')
 
     def on_add_area_clicked(self):
         """添加整个区域按钮点击"""
@@ -346,14 +346,14 @@ class WorldPatrolRouteListInterface(VerticalScrollInterface):
             return
 
         if not self.available_routes:
-            QMessageBox.information(self, '提示', '当前区域没有可用路线')
+            QMessageBox.information(self, 'Notice', 'No routes available in the current area')
             return
 
         route_indices = [route.idx for route in self.available_routes]
         for route in self.available_routes:
             self.current_route_list.add_route(route.full_id)
         self._update_route_list_display()
-        log.info(f'添加整个区域: {self.chosen_area.full_name} ({len(route_indices)}条路线)')
+        log.info(f'Added whole area: {self.chosen_area.full_name} ({len(route_indices)} routes)')
 
     def on_move_up_clicked(self):
         """上移按钮点击"""
@@ -386,7 +386,7 @@ class WorldPatrolRouteListInterface(VerticalScrollInterface):
         if 0 <= current_row < len(self.current_route_list.route_items):
             removed_item = self.current_route_list.route_items.pop(current_row)
             self._update_route_list_display()
-            log.info(f'移除路线: {removed_item}')
+            log.info(f'Removed route: {removed_item}')
 
     def on_selection_changed(self):
         """选择变化"""

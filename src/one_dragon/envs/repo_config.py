@@ -138,12 +138,12 @@ class RepoConfig(YamlConfig):
         repository_config = self._get_repository_config()
         primary_branch = repository_config.get('primary_branch', '')
         if not isinstance(primary_branch, str) or not primary_branch.strip():
-            raise ValueError('repositories 必须配置 primary_branch')
+            raise ValueError('repositories must configure primary_branch')
         self.primary_branch: str = primary_branch
         self.branches: tuple[RepositoryBranch, ...] = self._load_branches(repository_config)
         if not any(branch.branch_name == self.primary_branch for branch in self.branches):
             raise ValueError(
-                f'repositories.primary_branch {self.primary_branch} 不在 repositories.branches 中'
+                f'repositories.primary_branch {self.primary_branch} is not in repositories.branches'
             )
         self.repositories: tuple[RepositoryItem, ...] = self._load_repositories(repository_config)
         self._repositories_by_id: dict[str, RepositoryItem] = {
@@ -151,7 +151,7 @@ class RepoConfig(YamlConfig):
         }
         primary_repository_id = repository_config.get('primary', '')
         if not isinstance(primary_repository_id, str) or not primary_repository_id:
-            raise ValueError('repositories 必须配置 primary')
+            raise ValueError('repositories must configure primary')
         self.primary_repository: RepositoryItem = self._get_repository(
             primary_repository_id,
             '主仓库',
@@ -176,34 +176,34 @@ class RepoConfig(YamlConfig):
     def _get_repository_config(self) -> dict:
         raw_repositories = self.get('repositories', {})
         if not isinstance(raw_repositories, dict):
-            raise ValueError('config/repository.yml 必须配置 repositories')
+            raise ValueError('config/repository.yml must configure repositories')
         if not raw_repositories:
-            raise ValueError('repositories 必须配置 primary')
+            raise ValueError('repositories must configure primary')
         if 'primary' not in raw_repositories:
-            raise ValueError('repositories 必须配置 primary')
+            raise ValueError('repositories must configure primary')
         if 'primary_branch' not in raw_repositories:
-            raise ValueError('repositories 必须配置 primary_branch')
+            raise ValueError('repositories must configure primary_branch')
         if 'branches' not in raw_repositories:
-            raise ValueError('repositories 必须配置 branches')
+            raise ValueError('repositories must configure branches')
         if 'options' not in raw_repositories:
-            raise ValueError('repositories 必须配置 options')
+            raise ValueError('repositories must configure options')
         return raw_repositories
 
     def _load_branches(self, repository_config: dict) -> tuple[RepositoryBranch, ...]:
         raw_branches = repository_config.get('branches', {})
         if not isinstance(raw_branches, dict) or not raw_branches:
-            raise ValueError('repositories.branches 必须配置代码分支')
+            raise ValueError('repositories.branches must configure code branches')
 
         branches: list[RepositoryBranch] = []
         for branch_name, raw_branch in raw_branches.items():
             if not isinstance(branch_name, str) or not branch_name or not isinstance(raw_branch, dict):
-                raise ValueError('代码分支配置必须是分支名到对象的映射')
+                raise ValueError('Code branch config must be a mapping of branch name to object')
             label = raw_branch.get('label', '')
             desc = raw_branch.get('desc', '')
             if not isinstance(label, str) or not label:
-                raise ValueError(f'代码分支 {branch_name} 必须配置 label')
+                raise ValueError(f'Code branch {branch_name} must configure label')
             if not isinstance(desc, str):
-                raise ValueError(f'代码分支 {branch_name} 的 desc 必须是字符串')
+                raise ValueError(f'desc of code branch {branch_name} must be a string')
             branches.append(
                 RepositoryBranch(
                     branch_name=branch_name,
@@ -216,22 +216,22 @@ class RepoConfig(YamlConfig):
     def _load_repositories(self, repository_config: dict) -> tuple[RepositoryItem, ...]:
         raw_repositories = repository_config.get('options', {})
         if not isinstance(raw_repositories, dict) or not raw_repositories:
-            raise ValueError('repositories.options 必须配置代码源')
+            raise ValueError('repositories.options must configure code sources')
 
         repositories: list[RepositoryItem] = []
         for repository_id, raw_repository in raw_repositories.items():
             if not isinstance(repository_id, str) or not isinstance(raw_repository, dict):
-                raise ValueError('代码源配置必须是 ID 到对象的映射')
+                raise ValueError('Code source config must be a mapping of ID to object')
             label = raw_repository.get('label', '')
             url = raw_repository.get('url', '')
             use_proxy = raw_repository.get('use_proxy', False)
             if not repository_id or not isinstance(label, str) or not label or not isinstance(url, str) or not url:
-                raise ValueError(f'代码源 {repository_id} 必须配置 label 和 url')
+                raise ValueError(f'Code source {repository_id} must configure label and url')
             if not isinstance(use_proxy, bool):
-                raise ValueError(f'代码源 {repository_id} 的 use_proxy 必须是布尔值')
+                raise ValueError(f'use_proxy of code source {repository_id} must be a boolean')
             parsed_url = urlparse(url)
             if parsed_url.scheme != 'https' or not parsed_url.netloc:
-                raise ValueError(f'代码源 {repository_id} 必须使用 HTTPS 链接')
+                raise ValueError(f'Code source {repository_id} must use an HTTPS URL')
             repositories.append(
                 RepositoryItem(
                     repository_id=repository_id,
@@ -245,22 +245,22 @@ class RepoConfig(YamlConfig):
     def _load_regions(self) -> tuple[RegionPreset, ...]:
         raw_regions = self.get('regions', {})
         if not isinstance(raw_regions, dict) or not raw_regions:
-            raise ValueError('config/repository.yml 必须配置 regions')
+            raise ValueError('config/repository.yml must configure regions')
 
         regions: list[RegionPreset] = []
         for region_id, raw_region in raw_regions.items():
             if not isinstance(region_id, str) or not isinstance(raw_region, dict):
-                raise ValueError('地区预设配置必须是 ID 到对象的映射')
+                raise ValueError('Region preset config must be a mapping of ID to object')
             label = raw_region.get('label', '')
             repository_id = raw_region.get('repository', '')
             values = raw_region.get('values', {})
             if not isinstance(label, str) or not label or not isinstance(repository_id, str) or not repository_id:
-                raise ValueError(f'地区预设 {region_id} 必须配置 label 和 repository')
+                raise ValueError(f'Region preset {region_id} must configure label and repository')
             if not isinstance(values, dict) or any(
                 not isinstance(key, str) or not isinstance(value, str)
                 for key, value in values.items()
             ):
-                raise ValueError(f'地区预设 {region_id} 的 values 必须是字符串映射')
+                raise ValueError(f'values of region preset {region_id} must be a string mapping')
             self._get_repository(repository_id, f'地区 {region_id}')
             regions.append(
                 RegionPreset(
@@ -288,12 +288,12 @@ class RepoConfig(YamlConfig):
             if option.source_id == value:
                 return option.value
         raise ValueError(
-            f'地区预设值 {key}={value} 不是下载源 {key} 的选项'
+            f'Region preset value {key}={value} is not an option of download source {key}'
         )
 
     def _load_sources(self) -> dict[str, tuple[SourceOption, ...]]:
         if 'sources' in self.data:
-            raise ValueError('config/repository.yml 不再支持顶层 sources，请将下载源配置放到顶层')
+            raise ValueError('config/repository.yml no longer supports top-level sources, please put download source config at the top level')
         if not isinstance(self.data, dict):
             return {}
 
@@ -302,18 +302,18 @@ class RepoConfig(YamlConfig):
             if source_name in self._SOURCE_EXCLUDED_KEYS:
                 continue
             if not isinstance(source_name, str) or not isinstance(raw_source_group, dict):
-                raise ValueError('下载源配置必须是名称到对象的映射')
+                raise ValueError('Download source config must be a mapping of name to object')
             raw_options = raw_source_group.get('options', {})
             if not isinstance(raw_options, dict):
-                raise ValueError(f'下载源 {source_name} 的 options 必须是映射')
+                raise ValueError(f'options of download source {source_name} must be a mapping')
             options: list[SourceOption] = []
             for source_id, raw_option in raw_options.items():
                 if not isinstance(source_id, str) or not isinstance(raw_option, dict):
-                    raise ValueError(f'下载源 {source_name} 的选项配置无效')
+                    raise ValueError(f'Invalid option config for download source {source_name}')
                 label = raw_option.get('label', '')
                 value = raw_option.get('value', '')
                 if not isinstance(label, str) or not label or not isinstance(value, str) or not value:
-                    raise ValueError(f'下载源 {source_name} 的选项必须配置 label 和 value')
+                    raise ValueError(f'Options of download source {source_name} must configure label and value')
                 options.append(SourceOption(source_id, label, value))
             sources[source_name] = tuple(options)
         return sources
@@ -330,9 +330,9 @@ class RepoConfig(YamlConfig):
                 None,
             )
             if not isinstance(default_id, str) or not default_id:
-                raise ValueError(f'下载源 {source_name} 必须配置 default')
+                raise ValueError(f'Download source {source_name} must configure default')
             if default_option is None:
-                raise ValueError(f'下载源 {source_name} 的默认值 {default_id} 不在 options 中')
+                raise ValueError(f'Default value {default_id} of download source {source_name} is not in options')
             defaults[source_name] = default_option.value
         return defaults
 
@@ -341,50 +341,50 @@ class RepoConfig(YamlConfig):
         if raw is None:
             return {}
         if not isinstance(raw, dict):
-            raise ValueError('resource_download 必须是映射')
+            raise ValueError('resource_download must be a mapping')
         return raw
 
     def _load_resource_sources(self) -> tuple[ResourceSource, ...]:
         raw_sources = self._get_resource_download_config().get('sources', {})
         if not isinstance(raw_sources, dict):
-            raise ValueError('resource_download.sources 必须是映射')
+            raise ValueError('resource_download.sources must be a mapping')
 
         sources: list[ResourceSource] = []
         for source_id, raw_source in raw_sources.items():
             if not isinstance(source_id, str) or not source_id or not isinstance(raw_source, dict):
-                raise ValueError('resource_download.sources 必须是 ID 到对象的映射')
+                raise ValueError('resource_download.sources must be a mapping of ID to object')
             label = raw_source.get('label', '')
             use_proxy = raw_source.get('use_proxy', False)
             if not isinstance(label, str) or not label:
-                raise ValueError(f'资源下载源 {source_id} 必须配置 label')
+                raise ValueError(f'Resource download source {source_id} must configure label')
             if not isinstance(use_proxy, bool):
-                raise ValueError(f'资源下载源 {source_id} 的 use_proxy 必须是布尔值')
+                raise ValueError(f'use_proxy of resource download source {source_id} must be a boolean')
             sources.append(ResourceSource(source_id=source_id, label=label, use_proxy=use_proxy))
         return tuple(sources)
 
     def _load_resource_recommend(self) -> dict[str, str]:
         raw_recommend = self._get_resource_download_config().get('recommend', {})
         if not isinstance(raw_recommend, dict):
-            raise ValueError('resource_download.recommend 必须是映射')
+            raise ValueError('resource_download.recommend must be a mapping')
 
         recommend: dict[str, str] = {}
         for language, source_id in raw_recommend.items():
             if not isinstance(language, str) or not isinstance(source_id, str):
-                raise ValueError('resource_download.recommend 必须是语言到源 ID 的映射')
+                raise ValueError('resource_download.recommend must be a mapping of language to source ID')
             if source_id not in self._resource_sources_by_id:
-                raise ValueError(f'resource_download.recommend 的 {source_id} 不在 sources 中')
+                raise ValueError(f'{source_id} in resource_download.recommend is not in sources')
             recommend[language] = source_id
         return recommend
 
     def _load_resource_repos(self) -> dict[str, dict[str, str]]:
         raw_repos = self._get_resource_download_config().get('repos', {})
         if not isinstance(raw_repos, dict):
-            raise ValueError('resource_download.repos 必须是映射')
+            raise ValueError('resource_download.repos must be a mapping')
 
         repos: dict[str, dict[str, str]] = {}
         for repo_key, raw_urls in raw_repos.items():
             if not isinstance(repo_key, str) or not repo_key or not isinstance(raw_urls, dict):
-                raise ValueError('resource_download.repos 必须是仓库到源 URL 的映射')
+                raise ValueError('resource_download.repos must be a mapping of repository to source URL')
             repos[repo_key] = self._load_source_urls(raw_urls, f'资源仓库 {repo_key}')
         return repos
 
@@ -393,10 +393,10 @@ class RepoConfig(YamlConfig):
         raw_urls = self._get_resource_download_config().get('plugin_market', {})
         try:
             if not isinstance(raw_urls, dict):
-                raise ValueError('resource_download.plugin_market 必须是映射')
+                raise ValueError('resource_download.plugin_market must be a mapping')
             return self._load_source_urls(raw_urls, '插件市场索引')
         except ValueError as exc:
-            log.error(f'插件市场索引配置无效，已忽略: {exc}')
+            log.error(f'Invalid plugin market index config, ignored: {exc}')
             return {}
 
     def _load_source_urls(self, raw_urls: dict[str, object], field_name: str) -> dict[str, str]:
@@ -404,19 +404,19 @@ class RepoConfig(YamlConfig):
         urls: dict[str, str] = {}
         for source_id, url in raw_urls.items():
             if source_id not in self._resource_sources_by_id:
-                raise ValueError(f'{field_name} 的 {source_id} 不在 sources 中')
+                raise ValueError(f'{source_id} in {field_name} is not in sources')
             if not isinstance(url, str) or not url:
-                raise ValueError(f'{field_name} 的 {source_id} 必须配置 URL')
+                raise ValueError(f'{source_id} in {field_name} must configure URL')
             parsed_url = urlparse(url)
             if parsed_url.scheme != 'https' or not parsed_url.netloc:
-                raise ValueError(f'{field_name} 的 {source_id} 必须使用 HTTPS 链接')
+                raise ValueError(f'{source_id} in {field_name} must use an HTTPS URL')
             urls[source_id] = url
         return urls
 
     def _load_model_resources(self) -> tuple[ModelResourceDefinition, ...]:
         raw_models = self._get_resource_download_config().get('models', {})
         if not isinstance(raw_models, dict):
-            raise ValueError('resource_download.models 必须是映射')
+            raise ValueError('resource_download.models must be a mapping')
 
         models: list[ModelResourceDefinition] = []
         for config_key, raw_model in raw_models.items():
@@ -425,7 +425,7 @@ class RepoConfig(YamlConfig):
                 or not config_key
                 or not isinstance(raw_model, dict)
             ):
-                raise ValueError('resource_download.models 必须是配置键到对象的映射')
+                raise ValueError('resource_download.models must be a mapping of config key to object')
             display_name = raw_model.get('label', '')
             default_model = raw_model.get('default', '')
             repo_key = raw_model.get('repo', '')
@@ -436,21 +436,21 @@ class RepoConfig(YamlConfig):
                 ['model.onnx', 'labels.csv'],
             )
             if not isinstance(display_name, str) or not display_name:
-                raise ValueError(f'模型资源 {config_key} 必须配置 label')
+                raise ValueError(f'Model resource {config_key} must configure label')
             if not isinstance(default_model, str) or not default_model:
-                raise ValueError(f'模型资源 {config_key} 必须配置 default')
+                raise ValueError(f'Model resource {config_key} must configure default')
             if (
                 not isinstance(repo_key, str)
                 or not repo_key
                 or repo_key not in self.resource_repos
             ):
                 raise ValueError(
-                    f'模型资源 {config_key} 的 repo 必须存在于 resource_download.repos'
+                    f'repo of model resource {config_key} must exist in resource_download.repos'
                 )
             if not isinstance(release_tag, str):
-                raise ValueError(f'模型资源 {config_key} 的 tag 必须是字符串')
+                raise ValueError(f'tag of model resource {config_key} must be a string')
             if gpu_config_key is not None and not isinstance(gpu_config_key, str):
-                raise ValueError(f'模型资源 {config_key} 的 gpu_config 必须是字符串')
+                raise ValueError(f'gpu_config of model resource {config_key} must be a string')
             if (
                 not isinstance(required_files, list)
                 or not required_files
@@ -460,7 +460,7 @@ class RepoConfig(YamlConfig):
                 )
             ):
                 raise ValueError(
-                    f'模型资源 {config_key} 的 required_files 必须是非空字符串列表'
+                    f'required_files of model resource {config_key} must be a non-empty list of strings'
                 )
             models.append(
                 ModelResourceDefinition(
@@ -478,7 +478,7 @@ class RepoConfig(YamlConfig):
     def _get_repository(self, repository_id: str, field_name: str) -> RepositoryItem:
         repository = self._repositories_by_id.get(repository_id)
         if repository is None:
-            raise ValueError(f'{field_name} {repository_id} 不在 repositories.options 中')
+            raise ValueError(f'{field_name} {repository_id} is not in repositories.options')
         return repository
 
     @property

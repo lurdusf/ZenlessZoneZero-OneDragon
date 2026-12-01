@@ -174,15 +174,15 @@ def construct_state_cal_tree(
         elif c == '(':  # 左括号
             if len(node_stack) > 0 and len(op_stack) == 0:
                 # 只有在表达式开头(前方还没有任何状态判断)的左括号，前方可以没有运算符
-                raise ValueError('位置 %d 的左括号 前方缺少运算符' % display_idx)
+                raise ValueError('Position %d: opening parenthesis is missing a preceding operator' % display_idx)
 
             op_stack.append(c)  # 压入左括号
             op_idx_stack.append(c)
         elif c == ')':  # 右括号
             if len(op_stack) == 0 or op_stack[len(op_stack) - 1] != '(':  # 找不到对应左括号
-                raise ValueError('位置 %d 的右括号 找不到对应的左括号' % display_idx)
+                raise ValueError('Position %d: closing parenthesis has no matching opening parenthesis' % display_idx)
             elif len(node_stack) == 0:  # 括号中间没有任何状态判断节点
-                raise ValueError('位置 %d 的右括号 前方没有任何状态判断' % display_idx)
+                raise ValueError('Position %d: closing parenthesis has no state check before it' % display_idx)
 
             op_stack.pop(-1)  # 弹出左括号
             op_idx_stack.pop(-1)
@@ -190,7 +190,7 @@ def construct_state_cal_tree(
         elif c == '[':   # 状态判断的开始
             right_idx = expr_str.find(']', idx + 1)  # 状态判断的结束
             if right_idx == -1:
-                raise ValueError('位置 %d 的左中括号 找不到对应的右中括号' % display_idx)
+                raise ValueError('Position %d: opening bracket has no matching closing bracket' % display_idx)
             state_str = expr_str[idx + 1:right_idx]
             state_split_arr = state_str.split(',')
 
@@ -204,7 +204,7 @@ def construct_state_cal_tree(
                     time_min = float(state_split_arr[1].strip())
                     time_max = float(state_split_arr[2].strip())
                 except Exception as e:
-                    raise ValueError('位置 %d 的左中括号 后方状态无法解析 %s' % (display_idx, e))
+                    raise ValueError('Position %d: cannot parse state after opening bracket %s' % (display_idx, e))
 
             value_min: Optional[int] = None
             value_max: Optional[int] = None
@@ -212,7 +212,7 @@ def construct_state_cal_tree(
             if brace_left_idx < expr_len and expr_str[brace_left_idx] == '{':  # 有大括号
                 brace_right_idx = expr_str.find('}', brace_left_idx + 1)
                 if brace_right_idx == -1:
-                    raise ValueError('位置 %d 的左大括号 找不到对应的大中括号' % (brace_left_idx + 1))
+                    raise ValueError('Position %d: opening brace has no matching closing brace' % (brace_left_idx + 1))
                 value_range_str = expr_str[brace_left_idx + 1:brace_right_idx]
                 value_split_arr = value_range_str.split(',')
                 try:
@@ -222,13 +222,13 @@ def construct_state_cal_tree(
                     else:
                         value_max = value_min
                 except Exception as e:
-                    raise ValueError('位置 %d 的左大括号 后方状态无法解析 %s' % (brace_left_idx + 1, e))
+                    raise ValueError('Position %d: cannot parse state after opening brace %s' % (brace_left_idx + 1, e))
 
                 right_idx = brace_right_idx
 
             state_recorder: StateRecorder = state_getter(state_name)
             if state_recorder is None:
-                raise ValueError('位置 %d 的左中括号 后方状态不合法 %s' % (display_idx, state_name))
+                raise ValueError('Position %d: invalid state after opening bracket %s' % (display_idx, state_name))
 
             node = StateCalNode(
                 node_type=StateCalNodeType.STATE,
@@ -245,7 +245,7 @@ def construct_state_cal_tree(
             op_stack.append(c)  # 运算符直接压入
             op_idx_stack.append(idx)
         else:
-            raise ValueError('位置 %d 的出现非法字符 %s' % (display_idx, c))
+            raise ValueError('Position %d: illegal character %s' % (display_idx, c))
 
         idx = next_idx
 
@@ -257,7 +257,7 @@ def construct_state_cal_tree(
 
             if last_op == '!':
                 if len(node_stack) == 0:
-                    raise ValueError('位置 %d 的 ! 后方缺少状态' % last_op_display_dix)
+                    raise ValueError('Position %d: missing state after !' % last_op_display_dix)
 
                 left_child = node_stack.pop(-1)
                 op_node = StateCalNode(
@@ -270,9 +270,9 @@ def construct_state_cal_tree(
                 node_stack.append(op_node)
             elif last_op in ['&', '|']:
                 if len(node_stack) == 0:
-                    raise ValueError('位置 %d 的 %s 前方缺少状态' % (last_op_display_dix, last_op))
+                    raise ValueError('Position %d: missing state before %s' % (last_op_display_dix, last_op))
                 elif len(node_stack) == 1:
-                    raise ValueError('位置 %d 的 %s 后方缺少状态' % (last_op_display_dix, last_op))
+                    raise ValueError('Position %d: missing state after %s' % (last_op_display_dix, last_op))
 
                 right_child = node_stack.pop(-1)
                 left_child = node_stack.pop(-1)
@@ -289,6 +289,6 @@ def construct_state_cal_tree(
                 break
 
     if len(node_stack) > 1:
-        raise ValueError('有多段表达式 未使用运算符连接')
+        raise ValueError('Multiple expression segments are not joined by an operator')
     else:
         return node_stack[0]

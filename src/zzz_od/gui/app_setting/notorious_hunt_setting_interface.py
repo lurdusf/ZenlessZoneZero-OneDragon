@@ -230,15 +230,15 @@ class NotoriousHuntSettingInterface(VerticalScrollInterface, GroupIdMixin):
 
         self.weekly_challenge_start_weekday_opt = ComboBoxSettingCard(
             icon=FluentIcon.CALENDAR,
-            title='恶名狩猎（周期挑战）开始日',
-            content='从开始日起才会自动运行。当日未完成会顺延到次日，直到当周完成/结束',
+            title='Notorious Hunt (Periodic Challenge) Start Day',
+            content='Runs automatically only from the start day. If not finished that day, it carries over to the next day until completed or the week ends',
             options_enum=NotoriousHuntWeekdayEnum,
         )
 
         self.loop_opt = SwitchSettingCard(
             icon=FluentIcon.SYNC,
-            title='循环执行',
-            content='开启后，除本次已跳过的特训目标外，其余计划均已完成时会重置全部计划',
+            title='Loop',
+            content='Restart all plans when done (except skipped training targets)',
         )
 
         self.content_widget.add_widget(

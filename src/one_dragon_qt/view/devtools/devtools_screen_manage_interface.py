@@ -77,7 +77,7 @@ def _parse_rect(text: str) -> Rect:
     stripped = text.strip().strip('()[]')
     parts = [p.strip() for p in stripped.split(',')]
     if len(parts) != 4:
-        raise ValueError(f'需要 4 个坐标值，实际: {len(parts)} 个')
+        raise ValueError(f'4 coordinate values required, got: {len(parts)}')
     return Rect(*(int(p) for p in parts))
 
 
@@ -89,7 +89,7 @@ def _parse_color_range(text: str) -> list[list[int]] | None:
     if (isinstance(val, list) and len(val) == 2
             and all(isinstance(v, list) and len(v) == 3 for v in val)):
         return val
-    raise ValueError(f'需要 [[r,g,b],[r,g,b]]，实际: {val}')
+    raise ValueError(f'Expected [[r,g,b],[r,g,b]], got: {val}')
 
 
 AREA_TYPE_LABEL_MAP: dict[ScreenAreaType, str] = {
@@ -109,7 +109,7 @@ def _parse_area_type(text: str) -> ScreenAreaType:
     for area_type, label in AREA_TYPE_LABEL_MAP.items():
         if stripped in (area_type.value, label):
             return area_type
-    raise ValueError(f'未知区域类型: {text}')
+    raise ValueError(f'Unknown area type: {text}')
 
 
 def _format_area_type(area_type: ScreenAreaType | str) -> str:
@@ -128,14 +128,14 @@ def _format_color_range(color_range: list[list[int]] | None) -> str:
 class DevtoolsScreenManageInterface(VerticalScrollInterface, HistoryMixin):
 
     AREA_COLUMNS: ClassVar[list[ColumnMeta]] = [
-        ColumnMeta('操作', width=40),
-        ColumnMeta('标识', width=40),
-        ColumnMeta('类型', 'area_type', _parse_area_type, 110, _format_area_type),
-        ColumnMeta('区域名称', 'area_name', lambda x: x),
-        ColumnMeta('位置', 'pc_rect', _parse_rect, 170),
-        ColumnMeta('前往画面', 'goto_list', lambda x: [i.strip() for i in x.split(',') if i.strip()],
+        ColumnMeta('Actions', width=40),
+        ColumnMeta('ID', width=40),
+        ColumnMeta('Type', 'area_type', _parse_area_type, 110, _format_area_type),
+        ColumnMeta('Area Name', 'area_name', lambda x: x),
+        ColumnMeta('Position', 'pc_rect', _parse_rect, 170),
+        ColumnMeta('Go To Screen', 'goto_list', lambda x: [i.strip() for i in x.split(',') if i.strip()],
                    formatter=lambda v: ','.join(v) if v else ''),
-        ColumnMeta('手柄键', 'gamepad_key', lambda x: x.strip() or None, 120,
+        ColumnMeta('Gamepad Key', 'gamepad_key', lambda x: x.strip() or None, 120,
                    formatter=lambda v: '' if v is None else str(v)),
     ]
 
@@ -212,9 +212,9 @@ class DevtoolsScreenManageInterface(VerticalScrollInterface, HistoryMixin):
 
         self.merge_opt = PushSettingCard(
             icon=FluentIcon.SETTING,
-            title='更新合并配置文件',
-            content='手动更改yml文件后 需要触发更新生效',
-            text='更新',
+            title='Update Merged Config File',
+            content='After editing yml files manually, trigger an update to apply changes',
+            text='Update',
         )
         self.merge_opt.clicked.connect(self._on_merge_clicked)
         control_layout.addWidget(self.merge_opt)
@@ -349,14 +349,14 @@ class DevtoolsScreenManageInterface(VerticalScrollInterface, HistoryMixin):
         layout.setSpacing(6)
 
         param_meta_list = [
-            ('text', '目标文本'),
-            ('lcs_percent', '文本阈值'),
-            ('color_range', 'OCR颜色范围'),
-            ('template_match_threshold', '模板阈值'),
+            ('text', 'Target Text'),
+            ('lcs_percent', 'Text Threshold'),
+            ('color_range', 'OCR Color Range'),
+            ('template_match_threshold', 'Template Threshold'),
         ]
         template_meta_list = [
-            ('template_sub_dir', '模板目录'),
-            ('template_id', '模板ID'),
+            ('template_sub_dir', 'Template Directory'),
+            ('template_id', 'Template ID'),
         ]
 
         for attr_name, label_text in param_meta_list:
@@ -491,8 +491,8 @@ class DevtoolsScreenManageInterface(VerticalScrollInterface, HistoryMixin):
         self.y_pos_label.setReadOnly(True)
         self.y_pos_label.setPlaceholderText(gt('纵'))
 
-        self.image_click_pos_opt = MultiPushSettingCard(icon=FluentIcon.MOVE, title='鼠标点击坐标',
-                                                        content='图片左上角为(0, 0)',
+        self.image_click_pos_opt = MultiPushSettingCard(icon=FluentIcon.MOVE, title='Mouse Click Position',
+                                                        content='Top-left corner of the image is (0, 0)',
                                                         btn_list=[self.x_pos_label, self.y_pos_label])
         layout.addWidget(self.image_click_pos_opt)
 
@@ -676,7 +676,7 @@ class DevtoolsScreenManageInterface(VerticalScrollInterface, HistoryMixin):
         )
         if file_path is not None and file_path.endswith('.png'):
             fix_file_path = os.path.normpath(file_path)
-            log.info('选择路径 %s', fix_file_path)
+            log.info('Selected path %s', fix_file_path)
             self.last_screen_dir = os.path.dirname(fix_file_path)
             self._on_image_chosen(fix_file_path)
 
@@ -744,7 +744,7 @@ class DevtoolsScreenManageInterface(VerticalScrollInterface, HistoryMixin):
         )
         if file_path is not None and file_path.endswith('.yml'):
             fix_file_path = os.path.normpath(file_path)
-            log.info('选择路径 %s', fix_file_path)
+            log.info('Selected path %s', fix_file_path)
             self._on_template_chosen(fix_file_path)
 
     def _on_template_chosen(self, template_file_path: str) -> None:
@@ -958,9 +958,9 @@ class DevtoolsScreenManageInterface(VerticalScrollInterface, HistoryMixin):
         try:
             new_value = parser(text) if parser is not None else text
         except Exception as e:
-            log.error('解析失败', exc_info=True)
+            log.error('Parse failed', exc_info=True)
             self.show_info_bar(
-                '解析失败',
+                'Parse failed',
                 f'{attr_name}: {e}',
                 icon=InfoBarIcon.ERROR,
                 duration=5000,
@@ -1029,9 +1029,9 @@ class DevtoolsScreenManageInterface(VerticalScrollInterface, HistoryMixin):
                 self._image_update.signal.emit()
         except Exception as e:
             # 如果解析失败，不进行修改
-            log.error('解析失败', exc_info=True)
+            log.error('Parse failed', exc_info=True)
             self.show_info_bar(
-                '解析失败',
+                'Parse failed',
                 f'{col_meta.display_name}: {e}',
                 icon=InfoBarIcon.ERROR,
                 duration=5000,
@@ -1081,7 +1081,7 @@ class DevtoolsScreenManageInterface(VerticalScrollInterface, HistoryMixin):
         self._add_history_record(rect_change)
 
         self.area_table.blockSignals(True)
-        self.area_table.item(self.area_table_row_selected, self.AREA_FIELD_2_COLUMN['位置']).setText(f'({x1}, {y1}, {x2}, {y2})')
+        self.area_table.item(self.area_table_row_selected, self.AREA_FIELD_2_COLUMN['Position']).setText(f'({x1}, {y1}, {x2}, {y2})')
         self.area_table.blockSignals(False)
 
         area_item.pc_rect = Rect(x1, y1, x2, y2)
@@ -1176,7 +1176,7 @@ class DevtoolsScreenManageInterface(VerticalScrollInterface, HistoryMixin):
 
             # 更新表格显示
             self.area_table.blockSignals(True)
-            self.area_table.item(row_index, self.AREA_FIELD_2_COLUMN['位置']).setText(f'({old_rect.x1}, {old_rect.y1}, {old_rect.x2}, {old_rect.y2})')
+            self.area_table.item(row_index, self.AREA_FIELD_2_COLUMN['Position']).setText(f'({old_rect.x1}, {old_rect.y1}, {old_rect.x2}, {old_rect.y2})')
             self.area_table.blockSignals(False)
 
             # 更新图像显示
@@ -1229,7 +1229,7 @@ class DevtoolsScreenManageInterface(VerticalScrollInterface, HistoryMixin):
 
             # 更新表格显示
             self.area_table.blockSignals(True)
-            self.area_table.item(row_index, self.AREA_FIELD_2_COLUMN['位置']).setText(f'({new_rect.x1}, {new_rect.y1}, {new_rect.x2}, {new_rect.y2})')
+            self.area_table.item(row_index, self.AREA_FIELD_2_COLUMN['Position']).setText(f'({new_rect.x1}, {new_rect.y1}, {new_rect.x2}, {new_rect.y2})')
             self.area_table.blockSignals(False)
 
             # 更新图像显示

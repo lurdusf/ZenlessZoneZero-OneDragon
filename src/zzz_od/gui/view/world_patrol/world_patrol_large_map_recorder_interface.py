@@ -114,26 +114,26 @@ class LargeMapRecorderInterface(VerticalScrollInterface):
         )
         control_layout.addWidget(self.area_opt)
 
-        self.load_btn = PushButton(text='加载')
+        self.load_btn = PushButton(text='Load')
         self.load_btn.clicked.connect(self.on_load_btn_clicked)
-        self.save_btn = PushButton(text='保存')
+        self.save_btn = PushButton(text='Save')
         self.save_btn.clicked.connect(self.on_save_btn_clicked)
-        self.delete_btn = PushButton(text='删除')
+        self.delete_btn = PushButton(text='Delete')
         self.delete_btn.clicked.connect(self.on_delete_btn_clicked)
-        self.cancel_btn = PushButton(text='取消')
+        self.cancel_btn = PushButton(text='Cancel')
         self.cancel_btn.clicked.connect(self.on_cancel_btn_clicked)
 
-        self.screenshot_btn = PushButton(text='截图(1)')
+        self.screenshot_btn = PushButton(text='Screenshot (1)')
         self.screenshot_btn.clicked.connect(self.on_screenshot_btn_clicked)
-        self.cal_pos_btn = PushButton(text='定位(2)')
+        self.cal_pos_btn = PushButton(text='Locate (2)')
         self.cal_pos_btn.clicked.connect(self.on_cal_pos_btn_clicked)
-        self.overlap_btn = PushButton(text='重叠(3)')
+        self.overlap_btn = PushButton(text='Overlap (3)')
         self.overlap_btn.clicked.connect(self.on_overlap_btn_clicked)
-        self.merge_btn = PushButton(text='合并(4)')
+        self.merge_btn = PushButton(text='Merge (4)')
         self.merge_btn.clicked.connect(self.on_merge_btn_clicked)
-        self.back_btn = PushButton(text='回退')
+        self.back_btn = PushButton(text='Undo')
         self.back_btn.clicked.connect(self.on_back_btn_clicked)
-        self.edit_icons_btn = PushButton(text='编辑图标')
+        self.edit_icons_btn = PushButton(text='Edit Icons')
         self.edit_icons_btn.clicked.connect(self.on_edit_icons_btn_clicked)
         self.save_row = MultiLineSettingCard(
             icon=FluentIcon.SAVE, title='',
@@ -160,7 +160,7 @@ class LargeMapRecorderInterface(VerticalScrollInterface):
 
         self.icon_opt = SwitchSettingCard(
             icon=FluentIcon.INFO,
-            title='使用图标计算坐标',
+            title='Use Icons to Calculate Coords',
         )
         control_layout.addWidget(self.icon_opt)
 
@@ -175,8 +175,8 @@ class LargeMapRecorderInterface(VerticalScrollInterface):
         self.icon_threshold_save_btn.clicked.connect(self._on_icon_threshold_save_clicked)
         self.icon_threshold_opt = MultiPushSettingCard(
             icon=FluentIcon.SEARCH,
-            title='图标匹配阈值',
-            content='调整图标识别的匹配阈值，默认0.7',
+            title='Icon Match Threshold',
+            content='Adjust the match threshold for icon recognition, default 0.7',
             btn_list=[self.icon_threshold_input, self.icon_threshold_save_btn]
         )
         control_layout.addWidget(self.icon_threshold_opt)
@@ -186,7 +186,7 @@ class LargeMapRecorderInterface(VerticalScrollInterface):
         self.scale_input.setMinimumWidth(140)
         self.scale_save_btn = PushButton(text=gt('应用'))
         self.scale_save_btn.clicked.connect(self._on_scale_save_clicked)
-        self.scale_opt = MultiPushSettingCard(icon=FluentIcon.MOVE, title='缩放', content='调整大地图的，只有第一次需要',
+        self.scale_opt = MultiPushSettingCard(icon=FluentIcon.MOVE, title='Scale', content='Adjusts the large map; only needed the first time',
                                               btn_list=[self.scale_input, self.scale_save_btn])
         control_layout.addWidget(self.scale_opt)
 
@@ -208,8 +208,8 @@ class LargeMapRecorderInterface(VerticalScrollInterface):
 
         self.pos_display_opt = MultiPushSettingCard(
             icon=FluentIcon.GLOBE,
-            title='角色坐标',
-            content='点击大地图可更新坐标',
+            title='Character Coords',
+            content='Click the large map to update the coordinates',
             btn_list=[
                 self.pos_label,
                 self.h_move_input,
@@ -305,13 +305,13 @@ class LargeMapRecorderInterface(VerticalScrollInterface):
 
         if self.chosen_large_map.road_mask is None:
             self.large_map = None
-            log.info('未有地图数据 新建')
+            log.info('No map data, creating new')
         else:
             self.large_map = LargeMapSnapshot(
                 world_patrol_large_map=self.chosen_large_map,
                 pos_after_merge=Point(self.chosen_large_map.road_mask.shape[1] // 2, self.chosen_large_map.road_mask.shape[0] // 2)
             )
-            log.info('加载成功')
+            log.info('Loaded successfully')
             self.current_pos = self.large_map.pos_after_merge
 
         self._update_large_map_display()
@@ -381,7 +381,7 @@ class LargeMapRecorderInterface(VerticalScrollInterface):
         if self.chosen_large_map is None:
             return
 
-        log.info('[截图] 计算小地图道路 开始')
+        log.info('[Screenshot] Calculating minimap roads - started')
         _, screen = self.ctx.controller.screenshot()
         self.mini_map_1 = self.ctx.world_patrol_service.cut_mini_map(screen)
         snapshot_1 = large_map_recorder_utils.create_mini_map_snapshot(self.ctx, self.mini_map_1, self.current_icon_threshold)
@@ -395,7 +395,7 @@ class LargeMapRecorderInterface(VerticalScrollInterface):
         self.mini_map = large_map_recorder_utils.merge_mini_map(snapshot_1, snapshot_2)
 
         self._update_mini_map_display()
-        log.info('[截图] 计算小地图道路 完成')
+        log.info('[Screenshot] Calculating minimap roads - done')
 
     def _update_mini_map_display(self) -> None:
         self.mm_viewer_1.set_image(self.mini_map_1.rgb)
@@ -407,13 +407,13 @@ class LargeMapRecorderInterface(VerticalScrollInterface):
             return
 
         if self.large_map is None or self.mini_map is None:
-            log.info('[计算坐标] 当前未有地图 跳过')
+            log.info('[Calc Coords] No map yet, skipping')
             return
 
-        log.info('[计算坐标] 开始')
+        log.info('[Calc Coords] Started')
 
         if self.current_pos is None:
-            log.error('[计算坐标] 未有上次坐标 请选点击选择一个坐标')
+            log.error('[Calc Coords] No previous coordinates, please click to choose one first')
             return
 
         self.mini_map_pos_mr = large_map_recorder_utils.cal_pos(
@@ -425,13 +425,13 @@ class LargeMapRecorderInterface(VerticalScrollInterface):
         )
         self._update_large_map_display()
 
-        log.info(f'[计算坐标] 完成 当前坐标: {self.mini_map_pos_mr.center}')
+        log.info(f'[Calc Coords] Done, current coords: {self.mini_map_pos_mr.center}')
 
     def on_overlap_btn_clicked(self) -> None:
         if self.chosen_large_map is None:
             return
 
-        log.info('[重叠] 更改重叠显示方式')
+        log.info('[Overlap] Changed overlap display mode')
         self.overlap_mode = (self.overlap_mode + 1) % 2
         self._update_large_map_display()
 
@@ -442,7 +442,7 @@ class LargeMapRecorderInterface(VerticalScrollInterface):
         if self.mini_map is None:
             return
 
-        log.info('[合并到大地图] 开始')
+        log.info('[Merge to Large Map] Started')
 
         self.last_large_map = self.large_map
         self.large_map = large_map_recorder_utils.merge_large_map(
@@ -456,13 +456,13 @@ class LargeMapRecorderInterface(VerticalScrollInterface):
         self.mini_map_pos_mr = None
         self._update_large_map_display()
         self._update_pos_display()
-        log.info('[合并到大地图] 完成')
+        log.info('[Merge to Large Map] Done')
 
     def on_back_btn_clicked(self) -> None:
         if self.chosen_large_map is None:
             return
 
-        log.info('[回退] 恢复上一步大地图 只能恢复一次')
+        log.info('[Undo] Restored the previous large map, can only be restored once')
         self.large_map = self.last_large_map
         self.current_pos = self.last_pos
         self._update_large_map_display()
@@ -471,7 +471,7 @@ class LargeMapRecorderInterface(VerticalScrollInterface):
     def on_edit_icons_btn_clicked(self) -> None:
         """打开图标编辑器"""
         if self.large_map is None or not self.large_map.icon_list:
-            log.info('没有可编辑的图标')
+            log.info('No icons to edit')
             return
 
         # 如果对话框已存在，则显示并激活
@@ -498,7 +498,7 @@ class LargeMapRecorderInterface(VerticalScrollInterface):
         if self.large_map is not None:
             self.large_map.icon_list = icon_list
             self._update_large_map_display()
-            log.info('图标列表已更新')
+            log.info('Icon list updated')
 
     def _on_icon_editor_closed(self):
         """处理图标编辑器关闭事件"""
@@ -558,14 +558,14 @@ class LargeMapRecorderInterface(VerticalScrollInterface):
                     if self.icon_editor_dialog is not None:
                         self.icon_editor_dialog.highlight_icon(i)
                     self._update_large_map_display()
-                    log.info(f'[图标] 选中图标 {icon.template_id} 位置 ({icon.lm_pos.x}, {icon.lm_pos.y})')
+                    log.info(f'[Icon] Selected icon {icon.template_id} at ({icon.lm_pos.x}, {icon.lm_pos.y})')
                     return
 
         # 如果没有点击图标，则更新角色位置
         self.current_pos = clicked_point
         self.mini_map_pos_mr = None
         self.highlighted_icon_index = -1  # 清除图标高亮
-        log.info('[位置] 更新为点击位置')
+        log.info('[Position] Updated to the clicked position')
         self._update_large_map_display()
         self._update_pos_display()
 
@@ -637,4 +637,4 @@ class LargeMapRecorderInterface(VerticalScrollInterface):
     def _on_icon_threshold_save_clicked(self):
         """保存图标匹配阈值"""
         self.current_icon_threshold = self.icon_threshold_input.value()
-        log.info(f'图标匹配阈值已更新为: {self.current_icon_threshold}')
+        log.info(f'Icon match threshold updated to: {self.current_icon_threshold}')

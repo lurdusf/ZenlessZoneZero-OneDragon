@@ -12,22 +12,22 @@ class Bark(PushChannel):
         config_schema = [
             PushChannelConfigField(
                 var_suffix="PUSH",
-                title="推送地址或 Key",
+                title="Push URL or Key",
                 icon="SEND",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="请输入 Bark 推送地址或 Key",
+                placeholder="Enter Bark push URL or Key",
                 required=True
             ),
             PushChannelConfigField(
                 var_suffix="DEVICE_KEY",
-                title="设备码",
+                title="Device Code",
                 icon="PHONE",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="请填写设备码"
+                placeholder="Enter device code"
             ),
             PushChannelConfigField(
                 var_suffix="ARCHIVE",
-                title="推送是否存档",
+                title="Archive Notifications",
                 icon="FOLDER",
                 field_type=FieldTypeEnum.COMBO,
                 options=["", "1", "0"],
@@ -35,28 +35,28 @@ class Bark(PushChannel):
             ),
             PushChannelConfigField(
                 var_suffix="GROUP",
-                title="推送分组",
+                title="Notification Group",
                 icon="PEOPLE",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="请填写推送分组"
+                placeholder="Enter notification group"
             ),
             PushChannelConfigField(
                 var_suffix="SOUND",
-                title="推送铃声",
+                title="Notification Sound",
                 icon="HEADPHONE",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="请填写铃声名称"
+                placeholder="Enter sound name"
             ),
             PushChannelConfigField(
                 var_suffix="ICON",
-                title="推送图标",
+                title="Notification Icon",
                 icon="PHOTO",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="请填写图标的URL"
+                placeholder="Enter icon URL"
             ),
             PushChannelConfigField(
                 var_suffix="LEVEL",
-                title="推送中断级别",
+                title="Interruption Level",
                 icon="DATE_TIME",
                 field_type=FieldTypeEnum.COMBO,
                 options=["", "critical", "active", "timeSensitive", "passive"],
@@ -64,10 +64,10 @@ class Bark(PushChannel):
             ),
             PushChannelConfigField(
                 var_suffix="URL",
-                title="推送跳转URL",
+                title="Notification Jump URL",
                 icon="LINK",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="请填写推送跳转URL"
+                placeholder="Enter notification jump URL"
             )
         ]
 
@@ -103,7 +103,7 @@ class Bark(PushChannel):
             bark_push = config.get('PUSH', '')
 
             if len(bark_push) == 0:
-                return False, "PUSH 不能为空"
+                return False, "PUSH cannot be empty"
 
             # 根据输入判断是完整URL还是Key
             if bark_push.startswith("http"):
@@ -154,10 +154,10 @@ class Bark(PushChannel):
             if response.get("code") == 200:
                 return True, "推送成功"
             else:
-                return False, f"Bark推送失败: {response.get('message', '未知错误')}"
+                return False, f"Bark notification failed: {response.get('message', '未知错误')}"
 
         except Exception as e:
-            return False, f"Bark推送异常: {str(e)}"
+            return False, f"Bark notification error: {str(e)}"
 
     def validate_config(self, config: dict[str, str]) -> tuple[bool, str]:
         """
@@ -172,6 +172,6 @@ class Bark(PushChannel):
         bark_push = config.get('PUSH', '')
 
         if len(bark_push) == 0:
-            return False, "PUSH 不能为空"
+            return False, "PUSH cannot be empty"
 
-        return True, "配置验证通过"
+        return True, "Config validation passed"

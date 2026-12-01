@@ -22,7 +22,7 @@ class Smtp(PushChannel):
         config_schema = [
             PushChannelConfigField(
                 var_suffix="SERVER",
-                title="邮件服务器",
+                title="Mail Server",
                 icon="MESSAGE",
                 field_type=FieldTypeEnum.TEXT,
                 placeholder="smtp.exmail.qq.com:465",
@@ -30,7 +30,7 @@ class Smtp(PushChannel):
             ),
             PushChannelConfigField(
                 var_suffix="SSL",
-                title="使用 SSL",
+                title="Use SSL",
                 icon="PEOPLE",
                 field_type=FieldTypeEnum.COMBO,
                 options=["true", "false"],
@@ -39,7 +39,7 @@ class Smtp(PushChannel):
             ),
             PushChannelConfigField(
                 var_suffix="STARTTLS",
-                title="使用 STARTTLS",
+                title="Use STARTTLS",
                 icon="PEOPLE",
                 field_type=FieldTypeEnum.COMBO,
                 options=["true", "false"],
@@ -48,26 +48,26 @@ class Smtp(PushChannel):
             ),
             PushChannelConfigField(
                 var_suffix="EMAIL",
-                title="收发件邮箱",
+                title="Sender/Recipient Email",
                 icon="CLOUD",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="将由自己发给自己",
+                placeholder="Mail will be sent to yourself",
                 required=True
             ),
             PushChannelConfigField(
                 var_suffix="PASSWORD",
-                title="登录密码",
+                title="Login Password",
                 icon="CLOUD",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="SMTP 登录密码，也可能为特殊口令",
+                placeholder="SMTP login password, may also be a special authorization code",
                 required=True
             ),
             PushChannelConfigField(
                 var_suffix="NAME",
-                title="收发件人名称",
+                title="Sender/Recipient Name",
                 icon="CLOUD",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="可随意填写",
+                placeholder="Anything you like",
                 required=False
             )
         ]
@@ -168,18 +168,18 @@ class Smtp(PushChannel):
                     message.as_bytes()
                 )
 
-                return True, "SMTP邮件推送成功"
+                return True, "SMTP email notification sent"
 
             except Exception as e:
-                log.error('SMTP邮件推送异常', exc_info=True)
-                return False, f"SMTP邮件推送异常: {str(e)}"
+                log.error('SMTP email notification error', exc_info=True)
+                return False, f"SMTP email notification error: {str(e)}"
 
             finally:
                 smtp_server.close()
 
         except Exception as e:
-            log.error('SMTP邮件推送异常', exc_info=True)
-            return False, f"SMTP邮件推送异常: {str(e)}"
+            log.error('SMTP email notification error', exc_info=True)
+            return False, f"SMTP email notification error: {str(e)}"
 
     def validate_config(self, config: dict[str, str]) -> tuple[bool, str]:
         """
@@ -198,37 +198,37 @@ class Smtp(PushChannel):
         password = config.get('PASSWORD', '')
 
         if not server.strip():
-            return False, "邮件服务器不能为空"
+            return False, "Mail server cannot be empty"
 
         if use_ssl not in ["true", "false"]:
-            return False, "SSL配置必须为 true 或 false"
+            return False, "SSL setting must be true or false"
 
         if use_starttls not in ["true", "false"]:
-            return False, "STARTTLS配置必须为 true 或 false"
+            return False, "STARTTLS setting must be true or false"
 
         if not email.strip():
-            return False, "收发件邮箱不能为空"
+            return False, "Sender/recipient email cannot be empty"
 
         # 简单的邮箱格式验证
         if "@" not in email or "." not in email.split("@")[-1]:
-            return False, "邮箱格式不正确"
+            return False, "Invalid email format"
 
         if not password.strip():
-            return False, "登录密码不能为空"
+            return False, "Login password cannot be empty"
 
         # 检查服务器格式
         if ":" not in server:
-            return False, "邮件服务器格式不正确，应包含端口号（如：smtp.exmail.qq.com:465）"
+            return False, "Invalid mail server format, it must include a port (e.g. smtp.exmail.qq.com:465)"
 
         try:
             host, port = server.split(":")
             port_int = int(port)
             if port_int < 1 or port_int > 65535:
-                return False, "端口号必须在1-65535之间"
+                return False, "Port must be between 1 and 65535"
         except ValueError:
-            return False, "端口号必须为数字"
+            return False, "Port must be a number"
 
-        return True, "配置验证通过"
+        return True, "Config validation passed"
 
     def push_merged(
         self,
@@ -307,13 +307,13 @@ class Smtp(PushChannel):
                     smtp_server.starttls()
                 smtp_server.login(email_addr, password)
                 smtp_server.sendmail(email_addr, email_addr, message.as_bytes())
-                return True, 'SMTP邮件合并推送成功'
+                return True, 'SMTP combined email notification sent'
             except Exception as e:
-                log.error('SMTP邮件合并推送异常', exc_info=True)
-                return False, f'SMTP邮件合并推送异常: {str(e)}'
+                log.error('SMTP combined email notification error', exc_info=True)
+                return False, f'SMTP combined email notification error: {str(e)}'
             finally:
                 smtp_server.close()
 
         except Exception as e:
-            log.error('SMTP邮件合并推送异常', exc_info=True)
-            return False, f'SMTP邮件合并推送异常: {str(e)}'
+            log.error('SMTP combined email notification error', exc_info=True)
+            return False, f'SMTP combined email notification error: {str(e)}'

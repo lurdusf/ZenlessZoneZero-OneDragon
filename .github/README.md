@@ -8,7 +8,7 @@
 
 </div>
 
-__ZenlessZoneZero-OneDragon__
+__ZenlessZoneZero-OneDragon (English fork)__
 
 
 <div>
@@ -22,113 +22,133 @@ __ZenlessZoneZero-OneDragon__
 
 [![Ask DeepWiki](https://deepwiki.com/badge.svg)](https://deepwiki.com/OneDragon-Anything/ZenlessZoneZero-OneDragon)
 
-学习实践 __图像识别 & 自动化__ 的智能解决方案
+A smart solution for learning and practising __image recognition & automation__
 
-✨ 如果喜欢本项目，欢迎右上角点亮`Star`支持 ✨
+✨ If you like the project, please give the original repository a `Star` ✨
 
 </div>
 
-## 🚀 功能介绍
+## 🌐 About this fork
+
+This is an unofficial fork of [OneDragon-Anything/ZenlessZoneZero-OneDragon](https://github.com/OneDragon-Anything/ZenlessZoneZero-OneDragon)
+with the application interface translated into English:
+
+- The app's interface (menus, settings, buttons, dialogs, notifications) is in English, and English is the default interface language.
+- Run-time log messages, installer messages and error messages are in English.
+- Game names the tool still needs in Chinese (Agents, Compendium entries, auto-battle config names) are shown
+  with the Chinese next to the English name, for example `Anby (安比)`.
+- The in-app code updater pulls from this fork, so updating does not bring back the Chinese-only version.
+
+What is **not** changed:
+
+- **The game client must still be set to Simplified Chinese (简体中文).** The tool reads the game screen by
+  recognising Chinese text and Chinese UI images, so it does not work yet with an English game client.
+  Support for English game clients is planned.
+- Developer documentation under `docs/`, code comments and internal names (screen names, auto-battle
+  config names and similar) stay in Chinese, because the code and config files refer to them by name.
+
+All credit for the tool goes to the original authors. Please report bugs that are not about the translation
+to the [original repository](https://github.com/OneDragon-Anything/ZenlessZoneZero-OneDragon/issues).
+
+## 🚀 Features
 
 <div align="left">
 
-🤖 __自动战斗__：支持自定义逻辑、技能标记、条件、变量等进阶用法
+🤖 __Auto Battle__: custom logic, skill markers, conditions, variables and other advanced options
 
-🛡️ __闪避助手__：基于声音、图像一体化模型识别，轻占用，高准确
+🛡️ __Dodge Assistant__: combined sound and image recognition model; light on resources, highly accurate
 
-🧹 __日常清理__：影像店、刮刮乐、咖啡店、材料、奖励等全日常清理
+🧹 __Daily Chores__: Random Play (video store), scratch cards, coffee shop, materials, rewards and every other daily task
 
-☕ __空洞作战__：基于大模型训练的识别、事件、寻路的功能模块
+☕ __Hollow Operations__: recognition, events and path-finding modules trained with large models
 
-⏲️ __更多功能__： 定时启动、多账号切换、定时任务、自动对话……
+⏲️ __More__: scheduled start, multi-account switching, scheduled tasks, auto dialogue…
 
 </div>
 
-## 📸 页面预览
+## 📸 Preview
 
 <div align="center">
 
-![App Interface](./image/app.webp#gh-light-mode-only "操作界面")
-*✨ 简洁直观的操作界面 ✨*
+![App Interface](./image/app.webp#gh-light-mode-only "App interface")
+*✨ A clean, intuitive interface ✨*
 
 </div>
 
-## ⚠️ 免责声明
+## ⚠️ Disclaimer
 
-📌 本项目仅供学习交流，开发者团队保留最终解释权
+📌 This project is for learning and exchange only. The development team reserves the right of final interpretation.
 
-🎨 项目LOGO版权归[巡夜子](https://github.com/yokuminto)及全体开发者所有
+🎨 The project logo is copyright of [巡夜子](https://github.com/yokuminto) and all developers.
 
-⚖️ 使用本工具产生的一切风险需自行承担
+⚖️ You bear all risks arising from using this tool.
 
-🚫 本项目未授权任何个人、商家、自媒体账号等进行售卖
+🚫 No individual, merchant or media account is authorised to sell this project.
 
-🚫 若您遇到商家使用本软件进行代练并收费，产生的任何问题及后果与本软件无关
+🚫 If a merchant uses this software to offer paid boosting services, any resulting problems and consequences have nothing to do with this software.
 
-🚫 开发者团队不会为您提供任何"售后"服务
+🚫 The development team does not provide any "after-sales" service.
 
-## 🌟 贡献者们
+## 🌟 Contributors
 
 <div>
 
-感谢参与项目的所有贡献者 ([完整名单](https://github.com/DoctorReid/ZenlessZoneZero-OneDragon/graphs/contributors))：
+Thanks to everyone who has contributed to the original project ([full list](https://github.com/DoctorReid/ZenlessZoneZero-OneDragon/graphs/contributors)):
 
 ![Contributors](https://contrib.rocks/image?repo=DoctorReid/ZenlessZoneZero-OneDragon&columns=12)
 
-是你们的参与共同构建了这个项目，让这个项目越来越好♡
-如果想要参与开发，欢迎查看 [贡献者招募](../docs/develop/RECRUITING.md)（技术栈 / 参与方式 / 成长故事），并按 [快速开始](../docs/develop/setup/quickstart.md) 把项目跑起来，期待你的加入 ✨
+Your contributions built this project and keep making it better ♡
+If you'd like to help develop it, see [Contributor recruitment](../docs/develop/RECRUITING.md) (tech stack / how to join / stories,
+in Chinese) and follow the [Quick start](../docs/develop/setup/quickstart.md) to get the project running.
 
 </div>
 
-## 📢 官方渠道
+## 📢 Official channels (original project, in Chinese)
 
 <div>
 
-🔗 [官方网站](https://one-dragon.com/)
-> 项目简介 | 新手入门 | 功能说明 | 配置说明
+🔗 [Official website](https://one-dragon.com/)
+> Project overview | Getting started | Feature guide | Configuration guide
 
-💬 [官方频道](https://pd.qq.com/g/onedrag00n)
-> 公告要闻 | 软件科研 | 游戏攻略 | 趣闻分享
+💬 [Official channel](https://pd.qq.com/g/onedrag00n)
+> Announcements | Development | Game guides | Fun stuff
 
-❓ [官方文档](https://docs.qq.com/doc/p/7add96a4600d363b75d2df83bb2635a7c6a969b5)
-> 常见问题 | 故障速查 | 疑难诊断 | 更新指南
+❓ [Official docs](https://docs.qq.com/doc/p/7add96a4600d363b75d2df83bb2635a7c6a969b5)
+> FAQ | Troubleshooting | Diagnostics | Update guide
 
-👉 [官方议题](https://github.com/OneDragon-Anything/ZenlessZoneZero-OneDragon/issues)
-> 故障反馈 | 问题讨论 | 优化建议 | 建言收集
+👉 [Issues](https://github.com/OneDragon-Anything/ZenlessZoneZero-OneDragon/issues)
+> Bug reports | Discussion | Suggestions | Feedback
 
-👨‍👨‍👦‍👦 玩家社群
-> 闲聊吹水 | 趣闻互动 | 交流同好 | 晒卡吸欧
+👨‍👨‍👦‍👦 Player community
+> Chat | Fun | Meet other players | Show off your pulls
 >
-> 见频道关联群聊，入群前先对该项目点个 ⭐star，入群问题的项目仓库的答案为ZenlessZoneZero-OneDragon，入群后需校验你的 Github 账号的 username
+> See the group chats linked from the channel. Before joining, star ⭐ the project; the answer to the join question
+> about the repository is ZenlessZoneZero-OneDragon. After joining, your GitHub username will be verified.
 >
-> 提示：推荐 GitHub 用户加入，并注意 username 和 Name 的区别，请遵守群规，友善交流
+> Tip: GitHub users are recommended to join. Note the difference between username and Name. Please follow the group rules and be friendly.
 
 </div>
 
-## 📝 签名策略 (Code Signing Policy)
-
-免费代码签名由 [SignPath.io](https://signpath.io/) 提供，证书由 [SignPath Foundation](https://signpath.org/) 颁发
-
-审批人：[DoctorReid](https://github.com/DoctorReid) [ShadowLemoon](https://github.com/ShadowLemoon)
+## 📝 Code Signing Policy
 
 Free code signing provided by [SignPath.io](https://signpath.io/), certificate by [SignPath Foundation](https://signpath.org/)
 
 Approvers: [DoctorReid](https://github.com/DoctorReid) [ShadowLemoon](https://github.com/ShadowLemoon)
 
-## 🔒 隐私政策 (Privacy Policy)
+(Applies to the official releases of the original project, not to this fork.)
 
-本程序的隐私政策详见：[隐私政策](PRIVACY.md)。
+## 🔒 Privacy Policy
 
 See the [Privacy Policy](PRIVACY.md).
 
-## ☕ 支持我们
+## ☕ Support the original authors
 
 <div align="center">
 
-如果本项目为您带来便利，欢迎支持服务器维护：
+If this project makes your life easier, you are welcome to support the original authors' server costs:
 
-<img src="./image/sponsor.png" width = "480" alt="图片名称" align=center />
+<img src="./image/sponsor.png" width = "480" alt="Sponsor QR code" align=center />
 
-💖 查看[致谢名单](https://onedragon-anything.github.io/other/zh/like/thanks_2024.html)
+💖 See the [thank-you list](https://onedragon-anything.github.io/other/zh/like/thanks_2024.html)
 
 </div>

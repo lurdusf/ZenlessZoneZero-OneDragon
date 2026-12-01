@@ -19,32 +19,32 @@ class OneBot(PushChannel):
         config_schema = [
             PushChannelConfigField(
                 var_suffix="URL",
-                title="请求地址",
+                title="Request URL",
                 icon="SEND",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="请输入请求地址",
+                placeholder="Enter request URL",
                 required=True
             ),
             PushChannelConfigField(
                 var_suffix="USER",
-                title="QQ 号",
+                title="QQ Number",
                 icon="PEOPLE",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="请输入目标 QQ 号"
+                placeholder="Enter target QQ number"
             ),
             PushChannelConfigField(
                 var_suffix="GROUP",
-                title="群号",
+                title="Group Number",
                 icon="PEOPLE",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="请输入目标群号"
+                placeholder="Enter target group number"
             ),
             PushChannelConfigField(
                 var_suffix="TOKEN",
                 title="Token",
                 icon="VPN",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="请输入 OneBot 的 Token"
+                placeholder="Enter the OneBot Token"
             )
         ]
 
@@ -125,13 +125,13 @@ class OneBot(PushChannel):
 
                     if result_private.get("status") == "ok":
                         success_count += 1
-                        log.info("OneBot 私聊推送成功！")
+                        log.info("OneBot private message sent!")
                     else:
-                        error_msg = f"OneBot 私聊推送失败: {result_private}"
+                        error_msg = f"OneBot private message failed: {result_private}"
                         error_messages.append(error_msg)
                         log.error(error_msg)
                 except Exception as e:
-                    error_msg = f"OneBot 私聊推送异常: {str(e)}"
+                    error_msg = f"OneBot private message error: {str(e)}"
                     error_messages.append(error_msg)
                     log.error(error_msg)
 
@@ -152,26 +152,26 @@ class OneBot(PushChannel):
 
                     if result_group.get("status") == "ok":
                         success_count += 1
-                        log.info("OneBot 群聊推送成功！")
+                        log.info("OneBot group message sent!")
                     else:
-                        error_msg = f"OneBot 群聊推送失败: {result_group}"
+                        error_msg = f"OneBot group message failed: {result_group}"
                         error_messages.append(error_msg)
                         log.error(error_msg)
                 except Exception as e:
-                    error_msg = f"OneBot 群聊推送异常: {str(e)}"
+                    error_msg = f"OneBot group message error: {str(e)}"
                     error_messages.append(error_msg)
                     log.error(error_msg)
 
             if success_count > 0:
                 if len(error_messages) > 0:
-                    return True, f"部分推送成功: {'; '.join(error_messages)}"
+                    return True, f"Partially sent: {'; '.join(error_messages)}"
                 else:
                     return True, "推送成功"
             else:
-                return False, f"推送失败: {'; '.join(error_messages)}" if error_messages else "未配置有效的接收者"
+                return False, f"Notification failed: {'; '.join(error_messages)}" if error_messages else "No valid recipients configured"
 
         except Exception as e:
-            return False, f"OneBot 推送异常: {str(e)}"
+            return False, f"OneBot notification error: {str(e)}"
 
     def validate_config(self, config: dict[str, str]) -> tuple[bool, str]:
         """
@@ -188,12 +188,12 @@ class OneBot(PushChannel):
         group_id = config.get('GROUP', '')
 
         if len(url) == 0:
-            return False, "请求地址不能为空"
+            return False, "Request URL cannot be empty"
 
         if len(user_id) == 0 and len(group_id) == 0:
-            return False, "QQ 号和群号至少需要配置一个"
+            return False, "At least one of QQ number and group number must be configured"
 
-        return True, "配置验证通过"
+        return True, "Config validation passed"
 
     # QQ 合并转发 payload 上限约 18KB（节点数 × 开销 + 总文本字符数）
     _FORWARD_PAYLOAD_LIMIT: int = 16000  # 留 2KB 余量
@@ -240,13 +240,13 @@ class OneBot(PushChannel):
             resp.raise_for_status()
             result = resp.json()
             if result.get('status') == 'ok':
-                log.info(f'OneBot {label}成功！')
+                log.info(f'OneBot {label} succeeded!')
                 return True, ''
-            msg = f'OneBot {label}失败: {result}'
+            msg = f'OneBot {label} failed: {result}'
             log.error(msg)
             return False, msg
         except Exception as e:
-            msg = f'OneBot {label}异常: {str(e)}'
+            msg = f'OneBot {label} error: {str(e)}'
             log.error(msg)
             return False, msg
 
@@ -307,7 +307,7 @@ class OneBot(PushChannel):
             error_messages: list[str] = []
 
             for batch_idx, batch in enumerate(batches):
-                suffix = f'(批次 {batch_idx + 1}/{len(batches)})' if len(batches) > 1 else ''
+                suffix = f'(batch {batch_idx + 1}/{len(batches)})' if len(batches) > 1 else ''
 
                 if user_id and len(user_id) > 0:
                     ok, msg = self._send_forward(
@@ -315,7 +315,7 @@ class OneBot(PushChannel):
                         {'user_id': user_id, 'messages': batch},
                         headers,
                         proxies,
-                        f'私聊合并转发{suffix}',
+                        f'Private chat forwarded messages{suffix}',
                     )
                     if ok:
                         success_count += 1
@@ -328,7 +328,7 @@ class OneBot(PushChannel):
                         {'group_id': group_id, 'messages': batch},
                         headers,
                         proxies,
-                        f'群聊合并转发{suffix}',
+                        f'Group chat forwarded messages{suffix}',
                     )
                     if ok:
                         success_count += 1
@@ -337,9 +337,9 @@ class OneBot(PushChannel):
 
             if success_count > 0:
                 if len(error_messages) > 0:
-                    return True, f"部分推送成功: {'; '.join(error_messages)}"
-                return True, '合并转发成功'
-            return False, f"推送失败: {'; '.join(error_messages)}" if error_messages else '未配置有效的接收者'
+                    return True, f"Partially sent: {'; '.join(error_messages)}"
+                return True, 'Forwarded messages sent'
+            return False, f"Notification failed: {'; '.join(error_messages)}" if error_messages else 'No valid recipients configured'
 
         except Exception as e:
-            return False, f'OneBot 合并转发异常: {str(e)}'
+            return False, f'OneBot forwarded message error: {str(e)}'

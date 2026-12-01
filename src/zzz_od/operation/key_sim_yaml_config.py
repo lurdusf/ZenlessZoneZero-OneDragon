@@ -32,12 +32,12 @@ class KeySimYamlConfig(YamlConfig):
         if self._plugin_dir is not None and self._plugin_dir.is_dir():
             plugin_ymls = list(self._plugin_dir.rglob(f'{self.module_name}.yml'))
             if len(plugin_ymls) > 1:
-                raise ValueError(f'插件键鼠脚本重名: {self.module_name}.yml')
+                raise ValueError(f'Duplicate plugin key/mouse script name: {self.module_name}.yml')
             if plugin_ymls:
                 plugin_yml = plugin_ymls[0].resolve(strict=True)
                 plugin_root = self._plugin_dir.resolve(strict=True)
                 if not plugin_yml.is_relative_to(plugin_root):
-                    raise ValueError(f'插件键鼠脚本超出注册目录: {self.module_name}.yml')
+                    raise ValueError(f'Plugin key/mouse script is outside the registered directory: {self.module_name}.yml')
                 return str(plugin_yml), str(plugin_yml), None
         # 最后回退仓库自带 sample 文件
         return YamlConfig._get_yaml_file_paths(self)

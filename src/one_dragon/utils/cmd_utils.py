@@ -85,7 +85,7 @@ def run_command(
         else:
             return None
     except Exception:
-        log.error('执行命令失败', exc_info=True)
+        log.error('Failed to execute command', exc_info=True)
         return None
 
 
@@ -111,7 +111,7 @@ def run_command_with_code(
         )
         return result.returncode
     except Exception:
-        log.error("执行命令失败", exc_info=True)
+        log.error("Failed to execute command", exc_info=True)
         return None
 
 
@@ -146,7 +146,7 @@ def sleep_sys() -> None:
     elif system == 'Linux':
         subprocess.run(['systemctl', 'suspend'], check=False)
     else:
-        raise OSError(f'当前系统不支持睡眠: {system}')
+        raise OSError(f'Sleep is not supported on the current system: {system}')
 
 
 if __name__ == '__main__':

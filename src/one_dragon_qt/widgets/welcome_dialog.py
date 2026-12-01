@@ -5,7 +5,7 @@ from one_dragon.utils.i18_utils import gt, get_default_lang
 class WelcomeDialog(MessageBoxBase):
     """首次运行时显示的欢迎对话框"""
 
-    def __init__(self, parent=None, title="欢迎使用一条龙"):
+    def __init__(self, parent=None, title="Welcome to OneDragon"):
         super().__init__(parent)
 
         self.cancelButton.hide()
@@ -17,7 +17,7 @@ class WelcomeDialog(MessageBoxBase):
 
         if get_default_lang() == 'zh':
             content_label = DisplayLabel(self)
-            content_label.setText("本软件完全<font color='red'>开源 免费</font><br>\n不要在<font color='red'>第三方渠道</font>购买<br>\n谨防<font color='red'>诈骗 盗号</font>")
+            content_label.setText("This software is completely <font color='red'>open source and free</font><br>\nDo not buy it from <font color='red'>third-party sources</font><br>\nBeware of <font color='red'>scams and account theft</font>")
         else:
             content_label = LargeTitleLabel(self)
             content_label.setText("This software is completely <font color='red'>Open Source and Free</font><br>\nDo not purchase from <font color='red'>Third-party Channels</font><br>\nBeware of <font color='red'>Scams and Account Theft</font>")

@@ -12,22 +12,22 @@ class PushPlus(PushChannel):
         config_schema = [
             PushChannelConfigField(
                 var_suffix="TOKEN",
-                title="用户令牌",
+                title="User Token",
                 icon="VPN",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="请输入用户令牌",
+                placeholder="Enter user token",
                 required=True
             ),
             PushChannelConfigField(
                 var_suffix="USER",
-                title="群组编码",
+                title="Group Code",
                 icon="PEOPLE",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="请输入群组编码"
+                placeholder="Enter group code"
             ),
             PushChannelConfigField(
                 var_suffix="TEMPLATE",
-                title="发送模板",
+                title="Message Template",
                 icon="CLOUD",
                 field_type=FieldTypeEnum.COMBO,
                 options=["", "html", "txt", "json", "markdown", "cloudMonitor", "jenkins", "route"],
@@ -35,7 +35,7 @@ class PushPlus(PushChannel):
             ),
             PushChannelConfigField(
                 var_suffix="CHANNEL",
-                title="发送渠道",
+                title="Send Channel",
                 icon="CLOUD",
                 field_type=FieldTypeEnum.COMBO,
                 options=["", "wechat", "webhook", "cp", "mail", "sms"],
@@ -43,24 +43,24 @@ class PushPlus(PushChannel):
             ),
             PushChannelConfigField(
                 var_suffix="TO",
-                title="好友令牌或用户ID",
+                title="Friend Token or User ID",
                 icon="CLOUD",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="微信公众号：好友令牌；企业微信：用户ID"
+                placeholder="WeChat Official Account: friend token; WeCom: user ID"
             ),
             PushChannelConfigField(
                 var_suffix="WEBHOOK",
-                title="Webhook 编码",
+                title="Webhook Code",
                 icon="CLOUD",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="可在公众号上扩展配置出更多渠道"
+                placeholder="More channels can be configured via the Official Account"
             ),
             PushChannelConfigField(
                 var_suffix="CALLBACKURL",
-                title="发送结果回调地址",
+                title="Result Callback URL",
                 icon="SEND",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="会把推送最终结果通知到这个地址上"
+                placeholder="The final notification result will be sent to this URL"
             )
         ]
 
@@ -96,7 +96,7 @@ class PushPlus(PushChannel):
             token = config.get('TOKEN', '')
 
             if len(token) == 0:
-                return False, "TOKEN 不能为空"
+                return False, "TOKEN cannot be empty"
 
             url = "https://www.pushplus.plus/send"
 
@@ -119,7 +119,7 @@ class PushPlus(PushChannel):
 
             code = response.get("code")
             if code == 200:
-                return True, f"推送请求成功，流水号: {response.get('data', '')}"
+                return True, f"Notification request succeeded, serial number: {response.get('data', '')}"
             elif code in [900, 903, 905, 999]:
                 return True, response.get("msg", "推送成功")
             else:
@@ -129,12 +129,12 @@ class PushPlus(PushChannel):
                 response_old = requests.post(url=url_old, json=data, headers=headers, timeout=15).json()
 
                 if response_old.get("code") == 200:
-                    return True, "PushPlus(hxtrip) 推送成功！"
+                    return True, "PushPlus(hxtrip) notification sent!"
                 else:
-                    return False, f"PushPlus推送失败: {response_old.get('msg', '未知错误')}"
+                    return False, f"PushPlus notification failed: {response_old.get('msg', '未知错误')}"
 
         except Exception as e:
-            return False, f"PushPlus推送异常: {str(e)}"
+            return False, f"PushPlus notification error: {str(e)}"
 
     def validate_config(self, config: dict[str, str]) -> tuple[bool, str]:
         """
@@ -149,6 +149,6 @@ class PushPlus(PushChannel):
         token = config.get('TOKEN', '')
 
         if len(token) == 0:
-            return False, "TOKEN 不能为空"
+            return False, "TOKEN cannot be empty"
 
-        return True, "配置验证通过"
+        return True, "Config validation passed"

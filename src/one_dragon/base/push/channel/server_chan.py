@@ -19,7 +19,7 @@ class ServerChan(PushChannel):
                 title="PUSH_KEY",
                 icon="MESSAGE",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="请输入 Server酱 的 PUSH_KEY",
+                placeholder="Enter the ServerChan PUSH_KEY",
                 required=True
             )
         ]
@@ -66,7 +66,7 @@ class ServerChan(PushChannel):
                     num = match.group(1)
                     url = f'https://{num}.push.ft07.com/send/{sendkey}.send'
                 else:
-                    raise ValueError('无效的 sendkey 格式')
+                    raise ValueError('Invalid sendkey format')
             else:
                 url = f'https://sctapi.ftqq.com/{sendkey}.send'
 
@@ -85,12 +85,12 @@ class ServerChan(PushChannel):
                 if result.get('code') == 0:
                     return True, "推送成功"
                 else:
-                    return False, f"Server酱推送失败: {result.get('msg', '未知错误')}"
+                    return False, f"ServerChan notification failed: {result.get('msg', '未知错误')}"
             else:
-                return False, f"HTTP请求失败，状态码: {response.status_code}"
+                return False, f"HTTP request failed, status code: {response.status_code}"
 
         except Exception as e:
-            return False, f"Server酱推送异常: {str(e)}"
+            return False, f"ServerChan notification error: {str(e)}"
 
     def validate_config(self, config: dict[str, str]) -> tuple[bool, str]:
         """
@@ -105,6 +105,6 @@ class ServerChan(PushChannel):
         push_key = config.get('PUSH_KEY', '')
 
         if len(push_key) == 0:
-            return False, "PUSH_KEY 不能为空"
+            return False, "PUSH_KEY cannot be empty"
 
-        return True, "配置验证通过"
+        return True, "Config validation passed"

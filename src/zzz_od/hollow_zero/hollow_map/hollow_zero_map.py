@@ -73,7 +73,7 @@ class HollowZeroMap:
     def search_entry(self, entry_name: str) -> bool:
         for node in self.nodes:
             if node.entry.entry_name == entry_name:
-                log.info(f"发现节点 [{entry_name}]")
+                log.info(f"Found node [{entry_name}]")
                 return True
         return False
 

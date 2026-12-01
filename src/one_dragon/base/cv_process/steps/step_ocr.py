@@ -16,7 +16,7 @@ class CvStepOcr(CvStep):
 
     def get_params(self) -> dict[str, Any]:
         return {
-            'draw_text_box': {'type': 'bool', 'default': True, 'label': '绘制识别结果', 'tooltip': '是否在调试图像上绘制OCR识别出的文本框和内容。'},
+            'draw_text_box': {'type': 'bool', 'default': True, 'label': 'Draw Recognition Results', 'tooltip': 'Whether to draw the OCR text boxes and content on the debug image.'},
             # 'override_settings': {'type': 'bool', 'default': False, 'label': '覆盖全局配置', 'tooltip': '[核心] 是否启用此步骤的独立OCR配置。启用后，下方所有参数才会生效。'},
 
             # 从 OnnxOcrMatcher 的 ocr_options 同步过来的参数
@@ -33,7 +33,7 @@ class CvStepOcr(CvStep):
         }
 
     def get_description(self) -> str:
-        return "对当前图像进行OCR识别。可临时覆盖全局OCR设置。"
+        return "Run OCR on the current image. Can temporarily override the global OCR settings."
 
     def _execute(self, context: CvPipelineContext,
                  draw_text_box: bool = True,
@@ -51,7 +51,7 @@ class CvStepOcr(CvStep):
                  # cls_thresh: float = 0.9,
                  ) -> None:
         if context.ocr is None:
-            context.analysis_results.append("错误: OCR 功能未初始化")
+            context.analysis_results.append("Error: OCR not initialized")
             return
 
         # if override_settings:
@@ -96,13 +96,13 @@ class CvStepOcr(CvStep):
         context.ocr_result = ocr_results
         if not ocr_results:
             context.success = False
-        context.analysis_results.append(f"OCR 识别到 {len(ocr_results)} 个文本项:")
+        context.analysis_results.append(f"OCR found {len(ocr_results)} text items:")
 
         # 绘制结果
         display_with_ocr = context.display_image.copy()
         for _text, match_list in ocr_results.items():
             for match in match_list:
-                context.analysis_results.append(f"  - '{match.data}' (置信度: {match.confidence:.2f}) at {match.rect}")
+                context.analysis_results.append(f"  - '{match.data}' (confidence: {match.confidence:.2f}) at {match.rect}")
                 if context.debug_mode and draw_text_box:
                     cv2.rectangle(display_with_ocr, (match.rect.x1, match.rect.y1), (match.rect.x2, match.rect.y2), (255, 0, 255), 2)
         context.display_image = display_with_ocr

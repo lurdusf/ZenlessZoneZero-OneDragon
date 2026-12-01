@@ -16,18 +16,18 @@ class WorkWeixinBot(PushChannel):
         config_schema = [
             PushChannelConfigField(
                 var_suffix="ORIGIN",
-                title="企业微信代理地址",
+                title="WeCom Proxy Address",
                 icon="SEND",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="可选",
+                placeholder="Optional",
                 default='https://qyapi.weixin.qq.com',
             ),
             PushChannelConfigField(
                 var_suffix="KEY",
-                title="企业微信机器人 Key",
+                title="WeCom Bot Key",
                 icon="VPN",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="只填 Key"
+                placeholder="Key only"
             )
         ]
 
@@ -89,21 +89,21 @@ class WorkWeixinBot(PushChannel):
                 try:
                     resp = resp_obj.json()
                 except Exception as je:
-                    error_msg = f"企业微信机器人文字响应解析失败: {type(je).__name__}: {je}; status={status}; body_snip={body_snip}"
+                    error_msg = f"Failed to parse WeCom bot text response: {type(je).__name__}: {je}; status={status}; body_snip={body_snip}"
                     error_messages.append(error_msg)
                     log.error(error_msg)
 
                 if resp and resp.get("errcode") == 0:
                     text_success = True
-                    log.info("企业微信机器人文字推送成功！")
+                    log.info("WeCom bot text notification sent!")
                 else:
                     errcode = resp.get("errcode") if resp else None
                     errmsg = resp.get("errmsg") if resp else None
-                    error_msg = f"企业微信机器人文字推送失败! status={status}; errcode={errcode}; errmsg={errmsg}; body_snip={body_snip}"
+                    error_msg = f"WeCom bot text notification failed! status={status}; errcode={errcode}; errmsg={errmsg}; body_snip={body_snip}"
                     error_messages.append(error_msg)
                     log.error(error_msg)
             except Exception as e:
-                error_msg = f"企业微信机器人文字推送请求异常: {type(e).__name__}: {e}"
+                error_msg = f"WeCom bot text notification request error: {type(e).__name__}: {e}"
                 error_messages.append(error_msg)
                 log.error(error_msg)
 
@@ -117,12 +117,12 @@ class WorkWeixinBot(PushChannel):
             if text_success and image_success:
                 return True, "推送成功"
             elif text_success or image_success:
-                return True, f"部分推送成功: {'; '.join(error_messages)}" if error_messages else "部分推送成功"
+                return True, f"Partially sent: {'; '.join(error_messages)}" if error_messages else "Partially sent"
             else:
-                return False, f"推送失败: {'; '.join(error_messages)}" if error_messages else "推送失败"
+                return False, f"Notification failed: {'; '.join(error_messages)}" if error_messages else "Notification failed"
 
         except Exception as e:
-            return False, f"企业微信推送异常: {str(e)}"
+            return False, f"WeCom notification error: {str(e)}"
 
     def _send_image(self, url: str, headers: dict[str, str], image: MatLike, error_messages: list[str]) -> bool:
         """
@@ -141,7 +141,7 @@ class WorkWeixinBot(PushChannel):
         TARGET_SIZE = 2 * 1024 * 1024
         img_bytes = self.image_to_bytes(image, max_bytes=TARGET_SIZE)
         if img_bytes is None:
-            error_msg = "图片转换失败"
+            error_msg = "Image conversion failed"
             error_messages.append(error_msg)
             log.error(error_msg)
             return False
@@ -161,18 +161,18 @@ class WorkWeixinBot(PushChannel):
         try:
             resp = resp_obj.json()
         except Exception as je:
-            error_msg = f"企业微信机器人图片响应解析失败: {type(je).__name__}: {je}; status={status}; body_snip={body_snip}"
+            error_msg = f"Failed to parse WeCom bot image response: {type(je).__name__}: {je}; status={status}; body_snip={body_snip}"
             error_messages.append(error_msg)
             log.error(error_msg)
             return False
 
         if resp and resp.get("errcode") == 0:
-            log.info("企业微信机器人图片推送成功！")
+            log.info("WeCom bot image notification sent!")
             return True
         else:
             errcode = resp.get("errcode") if resp else None
             errmsg = resp.get("errmsg") if resp else None
-            error_msg = f"企业微信机器人图片推送失败! status={status}; errcode={errcode}; errmsg={errmsg}; size={img_size}B; body_snip={body_snip}"
+            error_msg = f"WeCom bot image notification failed! status={status}; errcode={errcode}; errmsg={errmsg}; size={img_size}B; body_snip={body_snip}"
             error_messages.append(error_msg)
             log.error(error_msg)
             return False
@@ -190,6 +190,6 @@ class WorkWeixinBot(PushChannel):
         key = config.get('KEY', '')
 
         if len(key) == 0:
-            return False, "企业微信机器人 Key 不能为空"
+            return False, "WeCom bot Key cannot be empty"
 
-        return True, "配置验证通过"
+        return True, "Config validation passed"

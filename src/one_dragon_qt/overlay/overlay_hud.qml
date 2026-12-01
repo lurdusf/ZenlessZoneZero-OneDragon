@@ -39,7 +39,7 @@ Window {
     property string decisionTitle: ""
 
     // 状态面板标题栏文本（由 Python 注入，显示当前前台角色）
-    property string stateTitle: "战斗状态"
+    property string stateTitle: "Battle State"
 
     // 模式切换提示文本（由 Python 注入，如 "HUD 已关闭"，5 秒后自动消失）
     property string toastText: ""
@@ -113,7 +113,7 @@ Window {
                     anchors.leftMargin: 12
                     anchors.verticalCenter: parent.verticalCenter
                     id: logTitle
-                    text: "日志"
+                    text: "Log"
                     color: "#0d0d0d"
                     font.pixelSize: Math.round(17 * root.fontScale)
                     font.bold: root.fontBold
@@ -261,7 +261,7 @@ Window {
                     anchors.right: parent.right
                     anchors.rightMargin: 12
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "前台角色"
+                    text: "On-field Agent"
                     color: "#0d0d0d"
                     font.pixelSize: Math.round(12 * root.fontScale)
                     font.bold: root.fontBold
@@ -388,7 +388,7 @@ Window {
                     anchors.right: parent.right
                     anchors.rightMargin: 70
                     anchors.verticalCenter: parent.verticalCenter
-                    text: root.decisionTitle.length > 0 ? root.decisionTitle : "决策"
+                    text: root.decisionTitle.length > 0 ? root.decisionTitle : "Decision"
                     color: "#0d0d0d"
                     font.pixelSize: Math.round(16 * root.fontScale)
                     font.bold: root.fontBold

@@ -66,11 +66,11 @@ class ConditionalOperatorLoader:
             if len(scene.triggers) > 0:
                 for trigger in scene.triggers:
                     if trigger in usage_states:
-                        raise ValueError(f'状态 {trigger} 在多个场景中重复使用')
+                        raise ValueError(f'State {trigger} is reused in multiple scenes')
                     usage_states.append(trigger)
             else:
                 if normal_scene:
-                    raise ValueError('多个场景都没有触发器')
+                    raise ValueError('Multiple scenes have no trigger')
                 normal_scene = True
 
     def load_other_info(self, data: dict[str, Any]) -> None:
@@ -120,7 +120,7 @@ class ConditionalOperatorLoader:
         """
         if handler.state_template is not None:  # 当前是一个模板
             if handler.state_template in usage_states_handler_templates:
-                raise ValueError('状态处理器模板循环引用 ' + handler.state_template)
+                raise ValueError('Circular reference in state handler template ' + handler.state_template)
             usage_states_handler_templates.add(handler.state_template)
 
             all_new_handlers: list[StateHandler] = []
@@ -177,7 +177,7 @@ class ConditionalOperatorLoader:
         """
         if operation.operation_template is not None:
             if operation.operation_template in usage_operation_templates:
-                raise ValueError('指令模板循环引用 ' + operation.operation_template)
+                raise ValueError('Circular reference in operation template ' + operation.operation_template)
             usage_operation_templates.add(operation.operation_template)
 
             all_new_operations: list[OperationDef] = []
@@ -259,15 +259,15 @@ class ConditionalOperatorLoader:
             read_from_merged=read_from_merged,
         )
         if not os.path.exists(file_path):
-            raise FileNotFoundError(f'未找到配置文件 {"/".join(sub_dir)}/{template_name}')
+            raise FileNotFoundError(f'Config file not found {"/".join(sub_dir)}/{template_name}')
 
         with open(file_path, 'r', encoding='utf-8') as file:
-            log.debug(f"加载yaml: {file_path}")
+            log.debug(f"Loading yaml: {file_path}")
             data = yaml_utils.safe_load(file)
             if data is None:
                 return {}
             if not isinstance(data, dict):
-                raise ValueError(f'配置文件格式错误 {"/".join(sub_dir)}/{template_name} YAML顶层必须是对象')
+                raise ValueError(f'Invalid config file format {"/".join(sub_dir)}/{template_name}: YAML top level must be an object')
             return data
 
 

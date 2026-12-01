@@ -68,14 +68,14 @@ class LostVoidSettingInterface(VerticalScrollInterface, GroupIdMixin):
 
         self.mission_opt = ComboBoxSettingCard(
             icon=FluentIcon.GAME,  # 选择与挑战相关的图标
-            title='挑战副本',
+            title='Challenge Stage',
             content='选择副本',
         )
         left_layout.addWidget(self.mission_opt)
 
         self.task_type_opt = ComboBoxSettingCard(
             icon=FluentIcon.CALENDAR,  # 选择与时间相关的图标
-            title='刷取目标',
+            title='Farming Target',
             options_enum=LostVoidTaskEnum
         )
         self.task_type_opt.value_changed.connect(self._update_run_record_display)
@@ -83,7 +83,7 @@ class LostVoidSettingInterface(VerticalScrollInterface, GroupIdMixin):
 
         self.weekly_plan_times_opt = SpinBoxSettingCard(
             icon=FluentIcon.CALENDAR,  # 选择与时间相关的图标
-            title='每周进入次数',
+            title='Weekly Entries',
         )
         self.weekly_plan_times_opt.setVisible(False)
         left_layout.addWidget(self.weekly_plan_times_opt)
@@ -100,22 +100,22 @@ class LostVoidSettingInterface(VerticalScrollInterface, GroupIdMixin):
 
         self.run_record_opt = PushSettingCard(
             icon=FluentIcon.SYNC,
-            title='运行记录',
-            text='重置记录'
+            title='Run Record',
+            text='Reset Record'
         )
         self.run_record_opt.clicked.connect(self._on_reset_record_clicked)
         right_layout.addWidget(self.run_record_opt)
 
         self.challenge_config_opt = ComboBoxSettingCard(
             icon=FluentIcon.SETTING,  # 选择与设置相关的图标
-            title='挑战配置', content='选择角色、鸣徽和事件',
+            title='Challenge Config', content='Choose characters, Resonium and events',
         )
         right_layout.addWidget(self.challenge_config_opt)
 
         self.daily_plan_times_opt = SpinBoxSettingCard(
             icon=FluentIcon.CALENDAR,
-            title='每天进入次数',
-            content='分摊到每天运行',
+            title='Daily Entries',
+            content='Spread runs across each day',
         )
         right_layout.addWidget(self.daily_plan_times_opt)
 
@@ -151,13 +151,13 @@ class LostVoidSettingInterface(VerticalScrollInterface, GroupIdMixin):
 
     def _update_run_record_display(self) -> None:
         if self.run_record.bounty_commission_complete:
-            content = '已完成悬赏委托 如错误可重置'
+            content = 'Bounty commissions completed. Reset if this is wrong'
         elif self.run_record.period_reward_complete:
-            content = '已完成刷取周期奖励 如错误可重置'
+            content = 'Periodic rewards farmed. Reset if this is wrong'
         elif self.run_record.eval_point_complete:
-            content = '已完成刷取业绩 如错误可重置'
+            content = 'Performance farming completed. Reset if this is wrong'
         else:
-            content = f'通关次数 本日: {self.run_record.daily_run_times}, 本周: {self.run_record.weekly_run_times}'
+            content = f'Clears today: {self.run_record.daily_run_times}, this week: {self.run_record.weekly_run_times}'
         self.run_record_opt.setContent(content)
         self.weekly_plan_times_opt.setVisible(self.config.extra_task == LostVoidTaskEnum.WEEKLY_PLAN_TIMES.value.value)
 
@@ -186,5 +186,5 @@ class LostVoidSettingInterface(VerticalScrollInterface, GroupIdMixin):
     def _on_reset_record_clicked(self) -> None:
         self.run_record.reset_record()
         self.run_record.reset_for_weekly()
-        log.info('重置成功')
+        log.info('Reset successful')
         self._update_run_record_display()

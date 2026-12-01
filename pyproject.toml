@@ -1,7 +1,7 @@
 [project]
 name = "ZenlessZoneZero-OneDragon"
 version = "2.0.0"
-description = "绝区零 一条龙 | 全自动 | 自动闪避 | 自动每日 | 自动空洞 | 支持手柄"
+description = "Zenless Zone Zero OneDragon (English fork) | Fully automatic | Auto dodge | Auto dailies | Auto Hollow | Gamepad support"
 requires-python = ">=3.11.9,<3.12"
 dependencies = [
     "pyside6==6.11.1",

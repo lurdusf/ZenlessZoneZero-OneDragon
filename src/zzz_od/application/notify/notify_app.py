@@ -63,7 +63,7 @@ class NotifyApp(ZApplication):
                 charge_power = run_record.get_estimated_charge_power()
                 if charge_power >= 0:
                     charge_power_text = (
-                        f'当前体力：{charge_power}/{ChargePlanRunRecord.MAX_CHARGE_POWER}'
+                        f'Current Battery Charge: {charge_power}/{ChargePlanRunRecord.MAX_CHARGE_POWER}'
                     )
             if run_record.run_status_under_now == AppRunRecord.STATUS_SUCCESS:
                 success.append(app_config.app_name)
@@ -71,21 +71,21 @@ class NotifyApp(ZApplication):
                 failure.append(app_config.app_name)
                 self.exist_failure = True
 
-        parts = ["一条龙运行完成："]
+        parts = ["OneDragon run complete:"]
         if charge_power_text is not None:
             parts.append(charge_power_text)
         has_failure = bool(failure)
         has_success = bool(success)
 
         if has_failure:
-            parts.append(f"❌ 失败指令：{', '.join(failure)}")
+            parts.append(f"❌ Failed operations: {', '.join(failure)}")
         elif has_success:
-            parts.append("全部成功✅")
+            parts.append("All succeeded✅")
 
         if has_success:
-            parts.append(f"✅ 成功指令：{', '.join(success)}")
+            parts.append(f"✅ Succeeded operations: {', '.join(success)}")
         elif not has_failure:
-            parts.append("全部失败❌")
+            parts.append("All failed❌")
 
         return "\n".join(parts)
 

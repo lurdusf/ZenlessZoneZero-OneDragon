@@ -5,7 +5,7 @@ import os
 from one_dragon.utils import os_utils
 
 _gt = {}
-_default_lang = 'zh'
+_default_lang = 'en'
 
 
 def detect_language():
@@ -17,7 +17,7 @@ def detect_language():
         else:
             return 'en'
     except Exception:
-        return 'zh'
+        return 'en'
 
 
 def detect_and_set_default_language():

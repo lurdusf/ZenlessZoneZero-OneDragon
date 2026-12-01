@@ -228,7 +228,7 @@ class OneDragonContext(ContextEventBus, OneDragonEnvContext):
             or app_id in ('.', '..')
             or any(c in app_id for c in '/\\:')
         ):
-            raise ValueError(f'APP_ID 不能用作数据目录名: {app_id!r}')
+            raise ValueError(f'APP_ID cannot be used as a data directory name: {app_id!r}')
         return Path(os_utils.get_path_under_work_dir('plugin_data', app_id))
 
     #------------------- 以下是 游戏/脚本级别的 -------------------#
@@ -346,7 +346,7 @@ class OneDragonContext(ContextEventBus, OneDragonEnvContext):
             self.refresh_application_registration()
             return True
 
-        log.info("有任务正在运行，应用注册刷新推迟到任务结束后")
+        log.info("A task is running, app registration refresh postponed until it finishes")
         # 加锁判断到设置待刷新之间任务可能刚好结束，这里补做一次，避免漏掉
         self._run_pending_registration_refresh()
         return False
@@ -369,7 +369,7 @@ class OneDragonContext(ContextEventBus, OneDragonEnvContext):
         重新扫描插件目录，刷新所有应用的注册。
         可在运行时调用以加载新的应用或更新已有应用。
         """
-        log.info("开始刷新应用注册...")
+        log.info("Refreshing app registration...")
 
         # 清空现有注册
         self.run_context.clear_applications()
@@ -406,7 +406,7 @@ class OneDragonContext(ContextEventBus, OneDragonEnvContext):
         # 通知插件页面重建卡片：推迟刷新结束时页面拿不到刷新完成的时机
         self.dispatch_event(ContextPluginRefreshEvent.EVENT_ID, ContextPluginRefreshEvent())
 
-        log.info("应用注册刷新完成")
+        log.info("App registration refresh complete")
 
     def _sync_current_application_after_refresh(self) -> None:
         """刷新后校验当前运行应用，避免继续引用已移除的注册。"""
@@ -473,7 +473,7 @@ class OneDragonContext(ContextEventBus, OneDragonEnvContext):
 
             self._start_btn_listener()
         except Exception:
-            log.error('初始化出错', exc_info=True)
+            log.error('Initialization error', exc_info=True)
         finally:
             self._init_lock.release()
 
@@ -582,7 +582,7 @@ class OneDragonContext(ContextEventBus, OneDragonEnvContext):
         注意如果有缓存需要清理缓存
         子类需要继承加载更多的配置
         """
-        log.info('开始加载实例配置 %d', self.current_instance_idx)
+        log.info('Loading instance config %d', self.current_instance_idx)
 
         to_clear_props = [
             'game_account_config',
@@ -619,12 +619,12 @@ class OneDragonContext(ContextEventBus, OneDragonEnvContext):
 
         need_download: bool = not self.ocr.is_file_existed()
         if need_download:
-            if not self._confirm_resource_download(title='OCR识别模型', note=self.model_config.ocr):
-                log.info('已取消下载OCR模型 使用OCR时将重新下载')
+            if not self._confirm_resource_download(title='OCR Recognition Model', note=self.model_config.ocr):
+                log.info('OCR model download canceled, it will be downloaded again when OCR is used')
                 return
             self.dispatch_event(
                 ContextNotifyEvent.EVENT_ID,
-                ContextNotifyEvent.info('资源下载', '开始下载OCR识别模型'),
+                ContextNotifyEvent.info('Resource Download', 'Downloading OCR recognition model'),
             )
 
         success: bool = self.ocr.init_model(
@@ -640,12 +640,12 @@ class OneDragonContext(ContextEventBus, OneDragonEnvContext):
             if success:
                 self.dispatch_event(
                     ContextNotifyEvent.EVENT_ID,
-                    ContextNotifyEvent.success('资源下载', 'OCR识别模型下载完成'),
+                    ContextNotifyEvent.success('Resource Download', 'OCR recognition model downloaded'),
                 )
             else:
                 self.dispatch_event(
                     ContextNotifyEvent.EVENT_ID,
-                    ContextNotifyEvent.error('资源下载', 'OCR识别模型下载失败 可到[设置-资源下载]更换下载源重试'),
+                    ContextNotifyEvent.error('Resource Download', 'Failed to download OCR recognition model. You can change the download source in [Settings - Resource Download] and retry'),
                 )
 
     def _confirm_resource_download(self, title: str, note: str) -> bool:
@@ -665,7 +665,7 @@ class OneDragonContext(ContextEventBus, OneDragonEnvContext):
         request = ContextDownloadRequestEvent(title=title, note=note)
         self.dispatch_event(ContextDownloadRequestEvent.EVENT_ID, request)
         if not request.wait(timeout=300):
-            log.warning('资源下载确认超时，已取消本次下载')
+            log.warning('Resource download confirmation timed out, download canceled')
             return False
         if request.confirmed and request.remember:
             self.env_config.resource_download_no_confirm = True

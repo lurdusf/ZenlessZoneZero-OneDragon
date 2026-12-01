@@ -122,7 +122,7 @@ class PluginImportService:
         cls_file = inspect.getfile(self.ctx.__class__)
         src_dir = find_src_dir(cls_file)
         if src_dir is None:
-            raise ValueError(f"无法从 {cls_file} 定位项目 src 目录，插件导入不可用")
+            raise ValueError(f"Cannot locate the project src directory from {cls_file}, plugin import unavailable")
         return src_dir.parent / "plugins"
 
     def import_plugins(self, zip_paths: list[str | Path], overwrite: bool = False) -> list[ImportResult]:
@@ -184,7 +184,7 @@ class PluginImportService:
                 ImportResult(
                     success=False,
                     plugin_name=source_name,
-                    message=f"文件不存在: {zip_path}",
+                    message=f"File does not exist: {zip_path}",
                 )
             ]
 
@@ -193,7 +193,7 @@ class PluginImportService:
                 ImportResult(
                     success=False,
                     plugin_name=source_name,
-                    message="只支持 .zip 格式的文件",
+                    message="Only .zip files are supported",
                 )
             ]
 
@@ -205,7 +205,7 @@ class PluginImportService:
                         ImportResult(
                             success=False,
                             plugin_name=source_name,
-                            message="无效的插件结构: ZIP 包含多个互不隶属的插件",
+                            message="Invalid plugin structure: ZIP contains multiple unrelated plugins",
                         )
                     ]
 
@@ -218,7 +218,7 @@ class PluginImportService:
                             ImportResult(
                                 success=False,
                                 plugin_name=source_name,
-                                message=f"ZIP 中不存在指定插件: {', '.join(missing_names)}",
+                                message=f"Specified plugins not found in ZIP: {', '.join(missing_names)}",
                             )
                         ]
                     layouts = [
@@ -239,8 +239,8 @@ class PluginImportService:
                             success=False,
                             plugin_name=source_name,
                             message=(
-                                f"插件解压后体积过大: 总计 {total_size} 字节"
-                                f"（上限 {_MAX_EXTRACT_SIZE} 字节）"
+                                f"Plugin too large after extraction: {total_size} bytes total"
+                                f" (limit {_MAX_EXTRACT_SIZE} bytes)"
                             ),
                         )
                     ]
@@ -262,16 +262,16 @@ class PluginImportService:
                 ImportResult(
                     success=False,
                     plugin_name=source_name,
-                    message="无效的 zip 文件",
+                    message="Invalid zip file",
                 )
             ]
         except Exception as e:
-            log.error(f"导入 ZIP 来源失败: {e}", exc_info=True)
+            log.error(f"Failed to import ZIP source: {e}", exc_info=True)
             return [
                 ImportResult(
                     success=False,
                     plugin_name=source_name,
-                    message=f"导入失败: {e}",
+                    message=f"Import failed: {e}",
                 )
             ]
 
@@ -294,7 +294,7 @@ class PluginImportService:
                 return ImportResult(
                     success=False,
                     plugin_name=plugin_name,
-                    message=f"插件目录已存在: {plugin_name}",
+                    message=f"Plugin directory already exists: {plugin_name}",
                     plugin_dir=target_dir,
                 )
 
@@ -303,26 +303,26 @@ class PluginImportService:
             self._find_primary_const_file(staging_dir)
             self._replace_plugin_dir(staging_dir, target_dir, overwrite)
 
-            log.info(f"插件导入成功: {plugin_name}")
+            log.info(f"Plugin imported: {plugin_name}")
             return ImportResult(
                 success=True,
                 plugin_name=plugin_name,
-                message="导入成功",
+                message="Imported successfully",
                 plugin_dir=target_dir,
             )
         except Exception as e:
-            log.error(f"导入插件失败: {plugin_name}, {e}", exc_info=True)
+            log.error(f"Failed to import plugin: {plugin_name}, {e}", exc_info=True)
             return ImportResult(
                 success=False,
                 plugin_name=plugin_name,
-                message=f"导入失败: {e}",
+                message=f"Import failed: {e}",
             )
         finally:
             if staging_dir is not None and self._path_exists(staging_dir):
                 try:
                     self._remove_path(staging_dir)
                 except Exception as e:
-                    log.warning(f"清理插件临时目录失败: {staging_dir}, {e}")
+                    log.warning(f"Failed to clean up plugin temp directory: {staging_dir}, {e}")
 
     def preview_plugin(self, zip_path: str | Path) -> PluginPreviewInfo | None:
         """按旧单插件语义预览一个 ZIP 文件。"""
@@ -373,7 +373,7 @@ class PluginImportService:
 
             path_key = path.as_posix().casefold()
             if path_key in path_types:
-                raise ValueError(f"ZIP 包含重复路径: {info.filename}")
+                raise ValueError(f"ZIP contains duplicate path: {info.filename}")
             path_types[path_key] = info.is_dir()
             archive_members.append((info, path))
             if not info.is_dir():
@@ -382,7 +382,7 @@ class PluginImportService:
         file_path_keys = {path_key for path_key, is_dir in path_types.items() if not is_dir}
         for file_path_key in file_path_keys:
             if any(path_key.startswith(f"{file_path_key}/") for path_key in path_types):
-                raise ValueError(f"ZIP 包含文件与目录路径冲突: {file_path_key}")
+                raise ValueError(f"ZIP contains a file/directory path conflict: {file_path_key}")
 
         plugin_roots = self._find_outermost_plugin_roots(file_paths)
         layouts: list[_ZipLayout] = []
@@ -395,7 +395,7 @@ class PluginImportService:
             if plugin_root.parts:
                 plugin_dir_name = plugin_root.name
             elif root_factory_path.name == FACTORY_FILE_NAME:
-                raise ValueError("无效的插件结构: factory.py 直接放在压缩包根目录时无法确定插件目录名，请放进子目录")
+                raise ValueError("Invalid plugin structure: when factory.py is at the archive root the plugin directory name cannot be determined, please put it in a subdirectory")
             else:
                 plugin_dir_name = root_factory_path.name.removesuffix("_factory.py")
             self._validate_plugin_dir_name(plugin_dir_name)
@@ -442,7 +442,7 @@ class PluginImportService:
             key=lambda path: (len(path.parts), path.as_posix()),
         )
         if not factory_paths:
-            raise ValueError("无效的插件结构: 缺少 factory.py（或旧写法 *_factory.py）文件")
+            raise ValueError("Invalid plugin structure: missing factory.py (or legacy *_factory.py) file")
 
         factory_paths_by_dir: dict[PurePosixPath, list[PurePosixPath]] = {}
         const_paths_by_dir: dict[PurePosixPath, list[PurePosixPath]] = {}
@@ -462,13 +462,13 @@ class PluginImportService:
 
             root_factory_paths = factory_paths_by_dir[factory_dir]
             if len(root_factory_paths) > 1:
-                raise ValueError("无效的插件结构: 插件根目录不能包含多个工厂文件（factory.py / *_factory.py）")
+                raise ValueError("Invalid plugin structure: plugin root cannot contain multiple factory files (factory.py / *_factory.py)")
 
             root_const_paths = const_paths_by_dir.get(factory_dir, [])
             if not root_const_paths:
-                raise ValueError("无效的插件结构: 插件根目录缺少 const.py（或旧写法 *_const.py）文件")
+                raise ValueError("Invalid plugin structure: plugin root is missing const.py (or legacy *_const.py) file")
             if len(root_const_paths) > 1:
-                raise ValueError("无效的插件结构: 插件根目录不能包含多个常量文件（const.py / *_const.py）")
+                raise ValueError("Invalid plugin structure: plugin root cannot contain multiple constant files (const.py / *_const.py)")
 
             plugin_roots.append(factory_dir)
 
@@ -482,7 +482,7 @@ class PluginImportService:
             existing_name = seen_names.get(name_key)
             if existing_name is not None:
                 raise ValueError(
-                    f"无效的插件结构: 来源包含重复插件目录名: "
+                    f"Invalid plugin structure: source contains duplicate plugin directory names: "
                     f"{existing_name}, {plugin_name}"
                 )
             seen_names[name_key] = plugin_name
@@ -490,17 +490,17 @@ class PluginImportService:
     def _normalize_zip_member_path(self, member_name: str) -> PurePosixPath:
         """把 ZIP 成员名转换为安全的相对 POSIX 路径。"""
         if not member_name or "\x00" in member_name:
-            raise ValueError("ZIP 包含无效路径")
+            raise ValueError("ZIP contains an invalid path")
 
         normalized_name = member_name.replace("\\", "/")
         windows_path = PureWindowsPath(normalized_name)
         path = PurePosixPath(normalized_name)
         if windows_path.drive or windows_path.is_absolute() or path.is_absolute():
-            raise ValueError(f"ZIP 包含不安全的绝对路径: {member_name}")
+            raise ValueError(f"ZIP contains an unsafe absolute path: {member_name}")
         if any(part == ".." for part in path.parts):
-            raise ValueError(f"ZIP 包含不安全的上级路径: {member_name}")
+            raise ValueError(f"ZIP contains an unsafe parent path: {member_name}")
         if any(":" in part or part.endswith((" ", ".")) for part in path.parts):
-            raise ValueError(f"ZIP 包含不安全的路径: {member_name}")
+            raise ValueError(f"ZIP contains an unsafe path: {member_name}")
         return path
 
     def _is_metadata_path(self, path: PurePosixPath) -> bool:
@@ -514,14 +514,14 @@ class PluginImportService:
         plugins_root = self._plugins_root()
         target_dir_resolved = target_dir.resolve(strict=False)
         if target_dir_resolved == plugins_root or not target_dir_resolved.is_relative_to(plugins_root):
-            raise ValueError("插件临时目录不在 plugins 目录内")
+            raise ValueError("Plugin temp directory is not inside the plugins directory")
 
         target_dir.mkdir(parents=True, exist_ok=False)
         for info, relative_path in layout.members:
             dest_path = target_dir.joinpath(*relative_path.parts)
             dest_path_resolved = dest_path.resolve(strict=False)
             if not dest_path_resolved.is_relative_to(target_dir_resolved):
-                raise ValueError(f"ZIP 成员路径超出插件目录: {info.filename}")
+                raise ValueError(f"ZIP member path is outside the plugin directory: {info.filename}")
 
             if info.is_dir():
                 dest_path.mkdir(parents=True, exist_ok=True)
@@ -579,7 +579,7 @@ class PluginImportService:
                         ImportResult(
                             success=False,
                             plugin_name=source_name,
-                            message=f"目录中不存在指定插件: {', '.join(missing_names)}",
+                            message=f"Specified plugins not found in directory: {', '.join(missing_names)}",
                         )
                     ]
                 layouts = [
@@ -602,19 +602,19 @@ class PluginImportService:
             return ImportResult(
                 success=False,
                 plugin_name=plugin_name,
-                message=f"目录不存在: {dir_path}",
+                message=f"Directory does not exist: {dir_path}",
             )
         if not dir_path.is_dir():
             return ImportResult(
                 success=False,
                 plugin_name=plugin_name,
-                message="路径不是目录",
+                message="Path is not a directory",
             )
         if dir_path.is_symlink():
             return ImportResult(
                 success=False,
                 plugin_name=plugin_name,
-                message="所选插件目录不能是符号链接",
+                message="The selected plugin directory cannot be a symbolic link",
             )
         return None
 
@@ -632,7 +632,7 @@ class PluginImportService:
                 return ImportResult(
                     success=False,
                     plugin_name=plugin_name,
-                    message=f"插件目录已存在: {plugin_name}",
+                    message=f"Plugin directory already exists: {plugin_name}",
                     plugin_dir=target_dir,
                 )
 
@@ -641,26 +641,26 @@ class PluginImportService:
             shutil.copytree(layout.source_dir, staging_dir)
             self._find_primary_const_file(staging_dir)
             self._replace_plugin_dir(staging_dir, target_dir, overwrite)
-            log.info(f"目录插件导入成功: {plugin_name}")
+            log.info(f"Directory plugin imported: {plugin_name}")
             return ImportResult(
                 success=True,
                 plugin_name=plugin_name,
-                message="导入成功",
+                message="Imported successfully",
                 plugin_dir=target_dir,
             )
         except Exception as e:
-            log.error(f"导入目录插件失败: {plugin_name}, {e}", exc_info=True)
+            log.error(f"Failed to import directory plugin: {plugin_name}, {e}", exc_info=True)
             return ImportResult(
                 success=False,
                 plugin_name=plugin_name,
-                message=f"导入失败: {e}",
+                message=f"Import failed: {e}",
             )
         finally:
             if staging_dir is not None and self._path_exists(staging_dir):
                 try:
                     self._remove_path(staging_dir)
                 except Exception as e:
-                    log.warning(f"清理插件临时目录失败: {staging_dir}, {e}")
+                    log.warning(f"Failed to clean up plugin temp directory: {staging_dir}, {e}")
 
     def preview_directory(self, dir_path: str | Path) -> PluginPreviewInfo | None:
         """按旧单插件语义预览所选目录本身。"""
@@ -771,7 +771,7 @@ class PluginImportService:
 
         def visit_directory(directory: Path) -> None:
             if directory in active_dirs:
-                raise ValueError(f"插件目录包含循环符号链接: {directory}")
+                raise ValueError(f"Plugin directory contains a circular symbolic link: {directory}")
             if directory in visited_dirs:
                 return
 
@@ -783,26 +783,26 @@ class PluginImportService:
                             target_path = entry_path.resolve(strict=True)
                         except (OSError, RuntimeError) as e:
                             raise ValueError(
-                                f"插件目录包含无效符号链接: {entry_path}"
+                                f"Plugin directory contains an invalid symbolic link: {entry_path}"
                             ) from e
 
                         if directory == plugin_root and entry_path.suffix.casefold() == ".py":
                             raise ValueError(
-                                f"插件根第一层 Python 文件不能是符号链接: {entry_path}"
+                                f"Top-level Python files in the plugin root cannot be symbolic links: {entry_path}"
                             )
                         if not target_path.is_relative_to(plugin_root):
-                            raise ValueError(f"插件目录包含越界符号链接: {entry_path}")
+                            raise ValueError(f"Plugin directory contains a symbolic link pointing outside it: {entry_path}")
                         if target_path.is_dir():
                             if target_path in active_dirs:
                                 raise ValueError(
-                                    f"插件目录包含循环符号链接: {entry_path}"
+                                    f"Plugin directory contains a circular symbolic link: {entry_path}"
                                 )
                             visit_directory(target_path)
                     elif entry_path.is_dir():
                         target_path = entry_path.resolve(strict=True)
                         if not target_path.is_relative_to(plugin_root):
                             raise ValueError(
-                                f"插件目录包含越界目录链接: {entry_path}"
+                                f"Plugin directory contains a directory link pointing outside it: {entry_path}"
                             )
                         visit_directory(target_path)
             finally:
@@ -815,15 +815,15 @@ class PluginImportService:
         """校验插件根第一层，并返回主 factory 对应的 const 文件。"""
         root_factory_files = sorted(p for p in plugin_dir.glob("*.py") if is_factory_file(p.name))
         if not root_factory_files:
-            raise ValueError("无效的插件结构: 插件根目录缺少 factory.py（或旧写法 *_factory.py）文件")
+            raise ValueError("Invalid plugin structure: plugin root is missing factory.py (or legacy *_factory.py) file")
         if len(root_factory_files) > 1:
-            raise ValueError("无效的插件结构: 插件根目录不能包含多个工厂文件（factory.py / *_factory.py）")
+            raise ValueError("Invalid plugin structure: plugin root cannot contain multiple factory files (factory.py / *_factory.py)")
 
         root_const_files = sorted(p for p in plugin_dir.glob("*.py") if is_const_file(p.name))
         if not root_const_files:
-            raise ValueError("无效的插件结构: 插件根目录缺少 const.py（或旧写法 *_const.py）文件")
+            raise ValueError("Invalid plugin structure: plugin root is missing const.py (or legacy *_const.py) file")
         if len(root_const_files) > 1:
-            raise ValueError("无效的插件结构: 插件根目录不能包含多个常量文件（const.py / *_const.py）")
+            raise ValueError("Invalid plugin structure: plugin root cannot contain multiple constant files (const.py / *_const.py)")
 
         return root_const_files[0]
 
@@ -842,16 +842,16 @@ class PluginImportService:
             or len(path.parts) != 1
             or ":" in plugin_dir_name
         ):
-            raise ValueError(f"无效的插件目录名: {plugin_dir_name}")
+            raise ValueError(f"Invalid plugin directory name: {plugin_dir_name}")
 
     def _get_target_dir(self, plugin_dir_name: str) -> Path:
         """返回安全的插件目标目录。"""
         self._validate_plugin_dir_name(plugin_dir_name)
         target_dir = self._plugins_root() / plugin_dir_name
         if target_dir.is_symlink():
-            raise ValueError("插件目标目录不能是符号链接")
+            raise ValueError("Plugin target directory cannot be a symbolic link")
         if target_dir.exists() and not target_dir.is_dir():
-            raise ValueError("插件目标路径不是目录")
+            raise ValueError("Plugin target path is not a directory")
         return target_dir
 
     def _get_in_place_target_dir(self, plugin_dir_name: str, target_dir: Path) -> Path:
@@ -871,15 +871,15 @@ class PluginImportService:
         plugins_root = self._plugins_root()
         resolved = target_dir.resolve(strict=False)
         if not resolved.is_relative_to(plugins_root):
-            raise ValueError("原地更新的目标不在 plugins 目录下")
+            raise ValueError("In-place update target is not inside the plugins directory")
         parts = resolved.relative_to(plugins_root).parts
         if len(parts) != 2 or parts[0].startswith('.'):
-            raise ValueError("原地更新只支持 plugins/<仓库>/<插件> 位置的目录")
+            raise ValueError("In-place update only supports directories at plugins/<repo>/<plugin>")
         repo_dir = plugins_root / parts[0]
         if repo_dir.is_symlink() or target_dir.is_symlink():
-            raise ValueError("插件目标目录不能是符号链接")
+            raise ValueError("Plugin target directory cannot be a symbolic link")
         if resolved.exists() and not resolved.is_dir():
-            raise ValueError("插件目标路径不是目录")
+            raise ValueError("Plugin target path is not a directory")
         return resolved
 
     def _new_staging_dir(self, plugin_dir_name: str) -> Path:
@@ -899,11 +899,11 @@ class PluginImportService:
         keep_backup: bool = False
         if self._path_exists(target_dir):
             if not overwrite:
-                raise FileExistsError(f"插件目录已存在: {target_dir.name}")
+                raise FileExistsError(f"Plugin directory already exists: {target_dir.name}")
             if target_dir.is_symlink():
-                raise ValueError("插件目标目录不能是符号链接")
+                raise ValueError("Plugin target directory cannot be a symbolic link")
             if not target_dir.is_dir():
-                raise ValueError("插件目标路径不是目录")
+                raise ValueError("Plugin target path is not a directory")
             # 仓库布局原地更新时目标在 plugins/<仓库>/<插件>，.git 在仓库根上，要看上一级
             git_top = (
                 target_dir
@@ -924,13 +924,13 @@ class PluginImportService:
             if backup_dir is not None and self._path_exists(backup_dir):
                 if keep_backup:
                     log.warning(
-                        f"插件目录含 git 仓库，旧版本未删除，已备份到 {backup_dir}，需要时手动恢复"
+                        f"Plugin directory contains a git repository, old version was not deleted and has been backed up to {backup_dir}, restore it manually if needed"
                     )
                     return
                 try:
                     self._remove_path(backup_dir)
                 except Exception as e:
-                    log.warning(f"清理插件备份目录失败: {backup_dir}, {e}")
+                    log.warning(f"Failed to clean up plugin backup directory: {backup_dir}, {e}")
 
     def delete_plugin(self, plugin_dir: str | Path, backup_git: bool = False) -> ImportResult:
         """删除 plugins 根目录下的一个插件目录。
@@ -948,7 +948,7 @@ class PluginImportService:
             return ImportResult(
                 success=False,
                 plugin_name=plugin_path.name,
-                message="不能删除符号链接形式的插件目录",
+                message="Cannot delete a plugin directory that is a symbolic link",
             )
 
         plugins_root = self._plugins_root()
@@ -959,28 +959,28 @@ class PluginImportService:
             return ImportResult(
                 success=False,
                 plugin_name=plugin_name,
-                message="只能删除 plugins 目录下的插件",
+                message="Only plugins inside the plugins directory can be deleted",
             )
 
         if plugin_dir_resolved.parent != plugins_root:
             return ImportResult(
                 success=False,
                 plugin_name=plugin_name,
-                message="只能删除 plugins 目录下的顶层插件目录",
+                message="Only top-level plugin directories inside the plugins directory can be deleted",
             )
 
         if not plugin_dir_resolved.exists():
             return ImportResult(
                 success=False,
                 plugin_name=plugin_name,
-                message=f"插件目录不存在: {plugin_name}",
+                message=f"Plugin directory does not exist: {plugin_name}",
             )
 
         if not plugin_dir_resolved.is_dir():
             return ImportResult(
                 success=False,
                 plugin_name=plugin_name,
-                message="只能删除插件目录",
+                message="Only plugin directories can be deleted",
             )
 
         git_dir = find_git_repo(plugin_dir_resolved)
@@ -989,40 +989,40 @@ class PluginImportService:
                 return ImportResult(
                     success=False,
                     plugin_name=plugin_name,
-                    message=f"插件目录含 git 仓库（{git_dir.name}），不能在这里删除，请手动处理",
+                    message=f"Plugin directory contains a git repository ({git_dir.name}), it cannot be deleted here, please handle it manually",
                 )
             # 不销毁可能未提交的内容：改名成隐藏备份留在原处
             backup_dir = plugin_dir_resolved.with_name(f".{plugin_name}.backup-{uuid4().hex}")
             try:
                 plugin_dir_resolved.replace(backup_dir)
             except Exception as e:
-                log.error(f"备份插件目录失败: {e}", exc_info=True)
+                log.error(f"Failed to back up plugin directory: {e}", exc_info=True)
                 return ImportResult(
                     success=False,
                     plugin_name=plugin_name,
-                    message=f"备份失败: {e}",
+                    message=f"Backup failed: {e}",
                 )
-            log.warning(f"插件目录含 git 仓库，未直接删除，已备份到 {backup_dir}，需要时手动恢复")
+            log.warning(f"Plugin directory contains a git repository, not deleted directly; backed up to {backup_dir}, restore manually if needed")
             return ImportResult(
                 success=True,
                 plugin_name=plugin_name,
-                message=f"已移除，含 git 仓库的旧目录备份在 {backup_dir.name}",
+                message=f"Removed; the old directory with the git repository is backed up at {backup_dir.name}",
             )
 
         try:
             self._remove_path(plugin_dir_resolved)
-            log.info(f"插件已删除: {plugin_name}")
+            log.info(f"Plugin deleted: {plugin_name}")
             return ImportResult(
                 success=True,
                 plugin_name=plugin_name,
-                message="删除成功",
+                message="Deleted successfully",
             )
         except Exception as e:
-            log.error(f"删除插件失败: {e}", exc_info=True)
+            log.error(f"Failed to delete plugin: {e}", exc_info=True)
             return ImportResult(
                 success=False,
                 plugin_name=plugin_name,
-                message=f"删除失败: {e}",
+                message=f"Delete failed: {e}",
             )
 
     def _path_exists(self, path: Path) -> bool:

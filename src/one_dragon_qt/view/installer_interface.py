@@ -258,11 +258,17 @@ class InstallStepWidget(QWidget):
                 continue
 
             message = card.contentLabel.text()
-            if any(keyword in message for keyword in ["已安装", "已同步", "已配置"]):
-                continue
-            elif any(keyword in message for keyword in ["未安装", "未同步", "未配置", "需更新"]):
+            lower_message = message.lower()
+            pending_keywords = ["未安装", "未同步", "未配置", "需更新",
+                                "not installed", "not synced", "not synchronized", "not configured",
+                                "needs update", "update required", "update available"]
+            done_keywords = ["已安装", "已同步", "已配置",
+                             "installed", "synced", "synchronized", "configured", "up to date", "up-to-date"]
+            if any(keyword in lower_message for keyword in pending_keywords):
                 all_completed = False
                 has_pending = True
+            elif any(keyword in lower_message for keyword in done_keywords):
+                continue
             else:
                 all_completed = False
 
@@ -319,8 +325,8 @@ class InstallStepWidget(QWidget):
             if ctx and hasattr(ctx, 'project_config'):
                 webbrowser.open(ctx.project_config.doc_link)
             else:
-                log.warning("未找到可用的 ctx，无法打开帮助文档")
-            log.info("步骤安装失败，已自动打开帮助文档")
+                log.warning("No usable ctx found, cannot open help docs")
+            log.info("Step installation failed, help docs opened automatically")
 
             self.step_completed.emit(False)
         else:
@@ -499,9 +505,9 @@ class InstallerInterface(VerticalScrollInterface):
         main_layout.addWidget(title_label, stretch=1)
 
         # 步骤指示器
-        step_names = ["代码同步", "环境配置", "安装启动器"]
+        step_names = ["Code Sync", "Environment Setup", "Install Launcher"]
         if self.extra_install_cards:
-            step_names.append("扩展安装")
+            step_names.append("Extensions")
         self.step_indicator = StepIndicator(step_names)
         self.step_indicator.step_clicked.connect(self.on_step_indicator_clicked)
         main_layout.addWidget(self.step_indicator, stretch=1)
@@ -510,15 +516,15 @@ class InstallerInterface(VerticalScrollInterface):
         # 创建安装步骤
         self.install_steps = [
             InstallStepWidget(
-            "从 GitHub 仓库同步最新项目代码，确保使用最新功能和修复。",
+            "Sync the latest project code from the GitHub repository to get the newest features and fixes.",
             [self.code_opt]
             ),
             InstallStepWidget(
-            "配置 Python 运行环境和依赖管理工具，为项目运行做好准备。",
+            "Set up the Python runtime environment and dependency manager to prepare the project to run.",
             [self.uv_opt, self.python_opt, self.venv_opt]
             ),
             InstallStepWidget(
-            "下载项目启动器，用于启动和管理一条龙应用。",
+            "Download the project launcher, used to start and manage the OneDragon app.",
             [self.launcher_opt]
             )
         ]
@@ -526,7 +532,7 @@ class InstallerInterface(VerticalScrollInterface):
         if self.extra_install_cards is not None:
             self.install_steps.append(
                 InstallStepWidget(
-                    "安装项目所需的扩展组件和特定功能模块，提供完整的功能体验。",
+                    "Install the extension components and feature modules the project needs for the full experience.",
                     self.extra_install_cards,
                     is_optional=True
                 )
@@ -649,7 +655,7 @@ class InstallerInterface(VerticalScrollInterface):
         else:
             # 安装失败时自动打开帮助文档
             webbrowser.open(self.ctx.project_config.doc_link)
-            log.info("安装失败，已自动打开帮助文档")
+            log.info("Installation failed, help docs opened automatically")
             # 更新进度标签显示文档已打开的信息
             self.progress_label.setText(gt('安装失败！已自动打开排障文档'))
             self.progress_label.setStyleSheet("color: #d13438;")

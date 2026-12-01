@@ -4,7 +4,7 @@ from collections.abc import Callable
 from PySide6.QtCore import QThread, Signal
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QAbstractButton
-from qfluentwidgets import FluentIconBase, PrimaryPushButton, SettingCard
+from qfluentwidgets import FluentIconBase, PrimaryPushButton
 
 from one_dragon.base.config.config_item import ConfigItem
 from one_dragon.base.operation.one_dragon_context import OneDragonContext
@@ -25,6 +25,7 @@ from one_dragon_qt.widgets.combo_box import ComboBox
 from one_dragon_qt.widgets.setting_card.multi_push_setting_card import (
     MultiPushSettingCard,
 )
+from one_dragon_qt.widgets.setting_card.setting_card_base import SettingCardBase
 
 
 class DownloadRunner(QThread):
@@ -61,12 +62,12 @@ class DownloadRunner(QThread):
             result = False
 
         if result:
-            message = '下载资源成功'
+            message = 'Resources downloaded successfully'
         else:
             if self.progress_signal.get('signal') == 'cancel':
-                message = '下载已取消'
+                message = 'Download cancelled'
             else:
-                message = '下载资源失败 请尝试更换代理'
+                message = 'Failed to download resources; try a different proxy'
 
         self.finished.emit(result, message)
 
@@ -267,7 +268,7 @@ class CommonDownloaderSettingCard(MultiPushSettingCard):
         :param content: 文本 中文
         :return:
         """
-        SettingCard.setContent(self, gt(content))
+        SettingCardBase.setContent(self, gt(content))
 
     def set_value_by_save_file_name(self, save_file_name: str) -> None:
         """
@@ -356,10 +357,10 @@ class CommonDownloaderSettingCard(MultiPushSettingCard):
             return
 
         if self.download_runner is None:
-            log.warning('未选择资源')
+            log.warning('No resource selected')
             return
         if self.download_runner.isRunning():
-            log.warning('我知道你很急 但你先别急 正在运行了')
+            log.warning("I know you're in a hurry, but hold on, it's already running")
             return
 
         # 重置取消信号
@@ -374,15 +375,15 @@ class CommonDownloaderSettingCard(MultiPushSettingCard):
         处理取消按钮点击事件
         """
         if self.download_runner is None:
-            log.warning('未选择资源')
+            log.warning('No resource selected')
             return
         if not self.download_runner.isRunning():
-            log.warning('当前没有下载任务在运行')
+            log.warning('No download task is currently running')
             return
 
         # 取消下载
         self.download_runner.cancel()
-        log.info('正在取消下载...')
+        log.info('Cancelling download...')
 
         # 更新UI状态：禁用取消按钮，显示取消中
         self.download_btn.setText(gt('取消中'))

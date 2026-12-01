@@ -316,7 +316,7 @@ class JsonEditorMixin:
             # 如果不是有效的 JSON，不做处理
             pass
         except Exception:
-            log.error('格式化 JSON 失败', exc_info=True)
+            log.error('Failed to format JSON', exc_info=True)
 
     def _compact_json(self, text: str) -> str:
         """将JSON内容紧凑化（去除空格和换行）"""
@@ -329,7 +329,7 @@ class JsonEditorMixin:
             # 如果不是有效的 JSON，返回原文
             return text
         except Exception:
-            log.error('紧凑化 JSON 失败', exc_info=True)
+            log.error('Failed to compact JSON', exc_info=True)
             return text
 
     def _is_compact_json(self, text: str) -> bool:
@@ -385,7 +385,7 @@ class JsonEditorMixin:
 class BaseCodeEditorDialog(MessageBoxBase):
     """代码编辑器弹窗基类，提供编辑器、标题和按钮的基础布局。"""
 
-    def __init__(self, parent=None, title: str = "代码编辑器",
+    def __init__(self, parent=None, title: str = "Code Editor",
                  placeholder: str = "", initial_code: str = ""):
         super().__init__(parent)
 
@@ -420,7 +420,7 @@ class BaseCodeEditorDialog(MessageBoxBase):
 class JsonCodeEditorDialog(BaseCodeEditorDialog, JsonEditorMixin):
     """JSON 代码编辑器弹窗对话框"""
 
-    def __init__(self, parent=None, title: str = "代码编辑器", adapter=None):
+    def __init__(self, parent=None, title: str = "Code Editor", adapter=None):
         self.adapter = adapter
         super().__init__(parent=parent, title=title,
                          placeholder=gt("请输入 JSON 格式的请求体"))
@@ -478,18 +478,18 @@ class JsonCodeEditorDialog(BaseCodeEditorDialog, JsonEditorMixin):
 class PythonCodeEditorDialog(BaseCodeEditorDialog):
     """Python 代码编辑器弹窗"""
 
-    def __init__(self, parent=None, title: str = "Python 脚本编辑器",
+    def __init__(self, parent=None, title: str = "Python Script Editor",
                  initial_code: str = "", script_path: str = ""):
         self._script_path = script_path
         super().__init__(parent=parent, title=title,
-                         placeholder="# 输入 Python 脚本",
+                         placeholder="# Enter Python script",
                          initial_code=initial_code)
         self.yesButton.setText(gt("保存"))
         self.cancelButton.setText(gt("取消"))
 
         if script_path:
             from qfluentwidgets import PushButton
-            self.external_edit_btn = PushButton(FluentIcon.EDIT, '外部编辑')
+            self.external_edit_btn = PushButton(FluentIcon.EDIT, 'External Edit')
             self.external_edit_btn.clicked.connect(self._on_external_edit)
             # 插入到最左侧，再加一个弹性空间把它推到左边
             self.buttonLayout.insertWidget(0, self.external_edit_btn)
@@ -508,7 +508,7 @@ class PythonCodeEditorDialog(BaseCodeEditorDialog):
         if QDesktopServices.openUrl(QUrl.fromLocalFile(self._script_path)):
             self.reject()
         else:
-            log.error('打开外部编辑器失败: %s', self._script_path)
+            log.error('Failed to open external editor: %s', self._script_path)
 
     def get_code(self) -> str:
         return self.editor.toPlainText()
@@ -696,7 +696,7 @@ class CodeEditorSettingCard(SettingCardBase, AdapterInitMixin, JsonEditorMixin):
 
         # 首先创建编辑器
         self.editor = PlainTextEdit(self)
-        self.editor.setPlaceholderText("请输入 JSON 格式的请求体")
+        self.editor.setPlaceholderText("Enter the request body in JSON format")
         self.highlighter = JsonHighlighter(self.editor.document())
 
         # 创建按钮布局
@@ -768,7 +768,7 @@ class CodeEditorSettingCard(SettingCardBase, AdapterInitMixin, JsonEditorMixin):
         # 传递适配器给对话框，让对话框直接操作适配器
         dialog = JsonCodeEditorDialog(
             parent=self.window(),
-            title="JSON 代码编辑器",
+            title="JSON Code Editor",
             adapter=self.adapter
         )
         dialog.exec()

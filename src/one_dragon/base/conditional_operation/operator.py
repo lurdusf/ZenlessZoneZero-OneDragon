@@ -117,7 +117,7 @@ class ConditionalOperator(ConditionalOperatorLoader):
         :return:
         """
         if not self._inited:
-            log.error('未完成初始化 无法运行')
+            log.error('Not initialized, cannot run')
             return False
         if self.is_running:
             return False
@@ -160,7 +160,7 @@ class ConditionalOperator(ConditionalOperatorLoader):
                 else:
                     new_execution_info = self.normal_scene.match_execution(trigger_time)
                     if new_execution_info is not None:
-                        log.debug(f'当前场景 主循环 当前条件 {new_execution_info.expr_display}')
+                        log.debug(f'Current scene: main loop, current condition: {new_execution_info.expr_display}')
                         new_execution_info.priority = self.normal_scene.priority
                         self._emit_debug_decision(
                             trigger="主循环",
@@ -230,7 +230,7 @@ class ConditionalOperator(ConditionalOperatorLoader):
             # 停止已有的操作
             self._stop_running_task()
 
-            log.debug(f'当前场景 {state_name} 当前条件 {new_execution_info.expr_display}')
+            log.debug(f'Current scene: {state_name}, current condition: {new_execution_info.expr_display}')
             self._emit_debug_decision(
                 trigger=state_name,
                 expression=new_execution_info.expr_display,
@@ -353,7 +353,7 @@ class ConditionalOperator(ConditionalOperatorLoader):
                     if self.current_execution_info.interrupt_cal_tree.in_time_range(now):
                         interrupt = True
                         snapshot = self._state_snapshot(self.current_execution_info.interrupt_cal_tree, now)
-                        log.debug('复合中断条件满足，执行中断\n%s', '\n'.join(snapshot))
+                        log.debug('Compound interrupt condition met, interrupting\n%s', '\n'.join(snapshot))
                 if interrupt:
                     self._stop_running_task()
                     bus = self._get_debug_trace_bus()
@@ -369,7 +369,7 @@ class ConditionalOperator(ConditionalOperatorLoader):
                         )
                     self._emit_debug_timeline(
                         category="decision",
-                        title="触发中断",
+                        title="Interrupt triggered",
                         detail=' ; '.join(snapshot),
                         level="WARNING",
                     )

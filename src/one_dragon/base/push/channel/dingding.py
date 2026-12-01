@@ -19,7 +19,7 @@ class DingDingBot(PushChannel):
                 title="Secret",
                 icon="CERTIFICATE",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="请输入钉钉机器人的Secret密钥",
+                placeholder="Enter the DingTalk bot Secret key",
                 required=True
             ),
             PushChannelConfigField(
@@ -27,7 +27,7 @@ class DingDingBot(PushChannel):
                 title="Token",
                 icon="VPN",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="请输入钉钉机器人的Token密钥",
+                placeholder="Enter the DingTalk bot Token",
                 required=True
             )
         ]
@@ -121,12 +121,12 @@ class DingDingBot(PushChannel):
                 if result.get('errcode') == 0:
                     return True, "推送成功"
                 else:
-                    return False, f"钉钉机器人推送失败: {result.get('errmsg', '未知错误')}"
+                    return False, f"DingTalk bot notification failed: {result.get('errmsg', '未知错误')}"
             else:
-                return False, f"HTTP请求失败，状态码: {response.status_code}"
+                return False, f"HTTP request failed, status code: {response.status_code}"
 
         except Exception as e:
-            return False, f"钉钉机器人推送异常: {str(e)}"
+            return False, f"DingTalk bot notification error: {str(e)}"
 
     def validate_config(self, config: dict[str, str]) -> tuple[bool, str]:
         """
@@ -142,9 +142,9 @@ class DingDingBot(PushChannel):
         token = config.get('TOKEN', '')
 
         if len(secret) == 0:
-            return False, "Secret不能为空"
+            return False, "Secret cannot be empty"
 
         if len(token) == 0:
-            return False, "Token不能为空"
+            return False, "Token cannot be empty"
 
-        return True, "配置验证通过"
+        return True, "Config validation passed"

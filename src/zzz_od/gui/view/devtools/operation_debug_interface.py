@@ -47,8 +47,8 @@ class OperationDebugInterface(AppRunInterface):
         top_widget = Column()
 
         self.config_opt = EditableComboBoxSettingCard(
-            icon=FluentIcon.GAME, title='指令配置',
-            content='在 config/auto_battle_operation 文件夹')
+            icon=FluentIcon.GAME, title='Operation Config',
+            content='In the config/auto_battle_operation folder')
         self.config_opt.value_changed.connect(self._on_config_changed)
         top_widget.add_widget(self.config_opt)
 
@@ -58,16 +58,16 @@ class OperationDebugInterface(AppRunInterface):
         self.del_btn.clicked.connect(self._on_del_clicked)
 
         self.repeat_opt = SwitchSettingCard(
-            icon=FluentIcon.GAME, title='循环指令',
-            content='不断重复指令 确保可以连贯执行'
+            icon=FluentIcon.GAME, title='Loop Operation',
+            content='Repeat the operation continuously to make sure it runs smoothly'
         )
         self.repeat_opt.value_changed.connect(self._on_repeat_changed)
         top_widget.add_widget(self.repeat_opt)
 
         self.background_mode_opt = SwitchSettingCard(
             icon=FluentIcon.ROBOT,
-            title='后台模式（专享版）',
-            content='仅决定当前功能是否启用后台模式，配置与全局的后台模式共享。配置更改请前往「设置 → 游戏设置」',
+            title='Background Mode (Exclusive)',
+            content='Background mode for this feature only; uses Settings → Game Settings',
         )
         self.background_mode_opt.value_changed.connect(self._on_background_mode_changed)
         top_widget.add_widget(self.background_mode_opt)
@@ -136,8 +136,8 @@ class OperationDebugInterface(AppRunInterface):
             else:
                 self.ctx.battle_assistant_config.background_mode = False
             InfoBar.warning(
-                title='后台模式不可用',
-                content='未检测到 vgamepad / ViGEmBus，请先安装虚拟手柄驱动',
+                title='Background mode unavailable',
+                content='vgamepad / ViGEmBus not detected, please install the virtual gamepad driver first',
                 parent=self,
                 duration=5000,
             )

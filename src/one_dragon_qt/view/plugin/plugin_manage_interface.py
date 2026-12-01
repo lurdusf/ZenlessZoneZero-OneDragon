@@ -293,7 +293,7 @@ class PluginManageInterface(PluginOperationMixin, VerticalScrollInterface):
         preview_lines: list[str] = []
         for file_path, preview in previews:
             if preview is None:
-                preview_lines.append(f"• {Path(file_path).stem} (无法读取信息)")
+                preview_lines.append(f"• {Path(file_path).stem} (unable to read info)")
                 continue
 
             line = f"• {preview.plugin_name}"

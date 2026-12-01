@@ -87,9 +87,9 @@ class SuibianTempleCraftDispatch(ZOperation):
             ocr_result_list = self.ctx.ocr_service.get_ocr_result_list(self.last_screenshot)
             for ocr_result in ocr_result_list:
                 if not (
-                    ocr_result.data == gt('制造中')
-                    or ocr_result.data == gt('游历中')
-                    or ocr_result.data == gt('售卖中')
+                    ocr_result.data == '制造中'
+                    or ocr_result.data == '游历中'
+                    or ocr_result.data == '售卖中'
                 ):
                     continue
                 if cal_utils.cal_overlap_percent(ocr_result.rect, area.rect, base=ocr_result.rect) > 0.7:
@@ -217,7 +217,7 @@ class SuibianTempleCraftDispatch(ZOperation):
             with_new_item = True
             break
         self.last_item_list = new_item_list
-        log.info('当前识别商品 %s', new_item_list)
+        log.info('Currently recognized items %s', new_item_list)
 
         if self.drag_times >= self.config.craft_drag_times:
             return self.round_success(status='已滑动次数达到上限', wait=1)

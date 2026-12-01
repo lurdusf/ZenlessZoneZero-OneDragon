@@ -145,7 +145,7 @@ class CompendiumService:
                 tab_list: list[dict] = yaml_utils.safe_load(file)
                 self.data = CompendiumData(tab_list)
         except Exception:
-            log.error(f'文件读取失败 {file_path}', exc_info=True)
+            log.error(f'Failed to read file {file_path}', exc_info=True)
 
     def get_tab_data(self, tab_name: str) -> CompendiumTab | None:
         for tab_item in self.data.tab_list:
@@ -306,7 +306,7 @@ class CompendiumService:
 
 
         except Exception:
-            log.error(f'文件读取失败 {file_path}', exc_info=True)
+            log.error(f'Failed to read file {file_path}', exc_info=True)
 
     def _construct_coffee(self, coffee_name: str,
                           tab_name: str | None = None,

@@ -20,18 +20,18 @@ class PushDeer(PushChannel):
         config_schema = [
             PushChannelConfigField(
                 var_suffix="KEY",
-                title="推送 Key",
+                title="Push Key",
                 icon="MESSAGE",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="请输入 PushDeer 的 KEY",
+                placeholder="Enter the PushDeer KEY",
                 required=True
             ),
             PushChannelConfigField(
                 var_suffix="URL",
-                title="推送 URL",
+                title="Push URL",
                 icon="SEND",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="请输入 PushDeer 的 推送URL",
+                placeholder="Enter the PushDeer push URL",
                 required=False
             )
         ]
@@ -93,11 +93,11 @@ class PushDeer(PushChannel):
             if len(content_result) > 0:
                 return True, "推送成功"
             else:
-                return False, f"推送失败：{response_json}"
+                return False, f"Notification failed: {response_json}"
 
         except Exception as e:
-            log.error("PushDeer 推送异常", exc_info=True)
-            return False, f"PushDeer 推送异常: {str(e)}"
+            log.error("PushDeer notification error", exc_info=True)
+            return False, f"PushDeer notification error: {str(e)}"
 
     def validate_config(self, config: dict[str, str]) -> tuple[bool, str]:
         """
@@ -112,6 +112,6 @@ class PushDeer(PushChannel):
         push_key = config.get('KEY', '')
 
         if len(push_key) == 0:
-            return False, "推送 Key 不能为空"
+            return False, "Push Key cannot be empty"
 
-        return True, "配置验证通过"
+        return True, "Config validation passed"

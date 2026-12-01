@@ -77,8 +77,8 @@ class SettingGameInterface(VerticalScrollInterface):
 
         self.help_opt = HelpCard(
             url='https://one-dragon.com/zzz/zh/setting/setting_game.html',
-            title='设置说明',
-            content='游戏路径、输入方式等基础设置，建议首次使用前检查一遍',
+            title='About These Settings',
+            content='Basic settings such as game path and input method; check them before first use',
         )
         content_widget.add_widget(self.help_opt)
 
@@ -91,7 +91,7 @@ class SettingGameInterface(VerticalScrollInterface):
     def _get_basic_group(self) -> QWidget:
         basic_group = SettingCardGroup(gt('游戏基础'))
 
-        self.input_way_opt = ComboBoxSettingCard(icon=FluentIcon.CLIPPING_TOOL, title='输入方式',
+        self.input_way_opt = ComboBoxSettingCard(icon=FluentIcon.CLIPPING_TOOL, title='Input Method',
                                                  options_enum=TypeInputWay)
         basic_group.addSettingCard(self.input_way_opt)
 
@@ -101,8 +101,8 @@ class SettingGameInterface(VerticalScrollInterface):
         self.hdr_btn_enable.clicked.connect(self._on_hdr_enable_clicked)
         self.hdr_btn_disable = PushButton(text=gt('禁用 HDR'), icon=FluentIcon.SETTING, parent=self)
         self.hdr_btn_disable.clicked.connect(self._on_hdr_disable_clicked)
-        self.hdr_btn = MultiPushSettingCard(icon=FluentIcon.SETTING, title='切换 HDR 状态',
-                                            content='仅影响手动启动游戏，一条龙启动游戏会自动禁用 HDR',
+        self.hdr_btn = MultiPushSettingCard(icon=FluentIcon.SETTING, title='Toggle HDR',
+                                            content='Manual launches only; OneDragon turns HDR off when it starts the game',
                                             btn_list=[self.hdr_btn_disable, self.hdr_btn_enable])
         basic_group.addSettingCard(self.hdr_btn)
 
@@ -115,31 +115,31 @@ class SettingGameInterface(VerticalScrollInterface):
         """Overlay 总开关作为头部，展开后是外观参数（不透明度 / 字号 / 粗体）。"""
         overlay_group = ExpandSettingCardGroup(
             icon=FluentIcon.DEVELOPER_TOOLS,
-            title='Overlay 调试面板',
-            content='按调试按钮（默认 F12）循环三档：关闭 / normal 显示常规面板 / debug 显示全部面板',
+            title='Overlay Debug Panel',
+            content='Press the debug key (default F12) to cycle three modes: off / normal shows the regular panels / debug shows all panels',
             content_wrap=True,
         )
 
         self.overlay_switch = SwitchSettingCard(
-            icon=FluentIcon.DEVELOPER_TOOLS, title='Overlay 调试面板',
+            icon=FluentIcon.DEVELOPER_TOOLS, title='Overlay Debug Panel',
         )
         self.overlay_switch.value_changed.connect(self._on_overlay_switch_changed)
         overlay_group.addHeaderWidget(self.overlay_switch.btn)
 
         self.overlay_opacity_opt = SpinBoxSettingCard(
-            icon=FluentIcon.BRIGHTNESS, title='面板不透明度',
-            content='100 为纯黑不透明，调低后游戏画面会从面板后透出来',
+            icon=FluentIcon.BRIGHTNESS, title='Panel Opacity',
+            content='100 is solid black; lower values let the game show through the panel',
             step=5, minimum=10, maximum=100,
         )
         self.overlay_opacity_opt.value_changed.connect(self._on_overlay_appearance_changed)
         overlay_group.addSettingCard(self.overlay_opacity_opt)
 
-        self.overlay_log_width_opt = LevelSlider(levels=5, title='宽')
+        self.overlay_log_width_opt = LevelSlider(levels=5, title='Width')
         self.overlay_log_width_opt.value_changed.connect(self._on_overlay_appearance_changed)
         self.overlay_log_height_opt = LevelSlider(levels=5, title='高')
         self.overlay_log_height_opt.value_changed.connect(self._on_overlay_appearance_changed)
         self.overlay_log_size_card = MultiLineSettingCard(
-            icon=FluentIcon.ZOOM, title='日志面板大小',
+            icon=FluentIcon.ZOOM, title='Log Panel Size',
             line_list=[
                 [self.overlay_log_width_opt],
                 [self.overlay_log_height_opt],
@@ -148,18 +148,18 @@ class SettingGameInterface(VerticalScrollInterface):
         overlay_group.addSettingCard(self.overlay_log_size_card)
 
         self.overlay_font_size_opt = ComboBoxSettingCard(
-            icon=FluentIcon.FONT, title='字体大小', options_enum=HudFontSizeEnum,
+            icon=FluentIcon.FONT, title='Font Size', options_enum=HudFontSizeEnum,
         )
         self.overlay_font_size_opt.value_changed.connect(self._on_overlay_appearance_changed)
         overlay_group.addSettingCard(self.overlay_font_size_opt)
 
-        self.overlay_font_bold_switch = SwitchSettingCard(icon=FluentIcon.FONT, title='粗体')
+        self.overlay_font_bold_switch = SwitchSettingCard(icon=FluentIcon.FONT, title='Bold')
         self.overlay_font_bold_switch.value_changed.connect(self._on_overlay_appearance_changed)
         overlay_group.addSettingCard(self.overlay_font_bold_switch)
 
         self.overlay_anti_capture_switch = SwitchSettingCard(
-            icon=FluentIcon.VIEW, title='防截图',
-            content='防止 BitBlt 等前台截图方式受到影响',
+            icon=FluentIcon.VIEW, title='Capture Protection',
+            content='Keep foreground screenshot methods such as BitBlt from being affected',
         )
         self.overlay_anti_capture_switch.setToolTip(
             gt(
@@ -174,15 +174,15 @@ class SettingGameInterface(VerticalScrollInterface):
         overlay_group.addSettingCard(self.overlay_anti_capture_switch)
 
         self.overlay_mask_uid_switch = SwitchSettingCard(
-            icon=FluentIcon.HIDE, title='遮挡 UID',
-            content='在 normal/debug 模式下遮挡右下角 UID',
+            icon=FluentIcon.HIDE, title='Hide UID',
+            content='Cover the UID in the bottom right in normal/debug mode',
         )
         self.overlay_mask_uid_switch.value_changed.connect(self._on_overlay_appearance_changed)
         overlay_group.addSettingCard(self.overlay_mask_uid_switch)
 
         self.overlay_theme_color_card = PushSettingCard(
-            icon=FluentIcon.PALETTE, title='主题色', text='选择颜色',
-            content='标题条与状态行流光使用的颜色',
+            icon=FluentIcon.PALETTE, title='Theme Color', text='Choose Color',
+            content='Color used for the title bar and status line glow',
         )
         self.overlay_theme_color_card.clicked.connect(self._on_overlay_theme_color_clicked)
         overlay_group.addSettingCard(self.overlay_theme_color_card)
@@ -193,26 +193,26 @@ class SettingGameInterface(VerticalScrollInterface):
         """后台模式开关 + 手柄动作键配置组（Xbox 和 DS4 各一套）。"""
         background_group = ExpandSettingCardGroup(
             icon=FluentIcon.ROBOT,
-            title='后台模式（测试版）',
-            content='需要虚拟手柄驱动和 PrintWindow 截图方式。运行时会短暂抢占鼠标进行点击操作，无需游戏窗口置顶。请勿在前台玩支持手柄的游戏。',
+            title='Background Mode (Beta)',
+            content="Needs the virtual gamepad driver and PrintWindow screenshots. Briefly uses the mouse to click; the game needn't be on top. Avoid playing gamepad games meanwhile.",
         )
 
         self.background_mode_switch = SwitchSettingCard(
-            icon=FluentIcon.ROBOT, title='后台模式（测试版）',
+            icon=FluentIcon.ROBOT, title='Background Mode (Beta)',
         )
         self.background_mode_switch.value_changed.connect(self._on_background_mode_changed)
         background_group.addHeaderWidget(self.background_mode_switch.btn)
 
         self.background_gamepad_type_opt = ComboBoxSettingCard(
-            icon=FluentIcon.GAME, title='后台手柄类型',
+            icon=FluentIcon.GAME, title='Background Gamepad Type',
             options_enum=GamepadTypeEnum,
         )
         self.background_gamepad_type_opt.value_changed.connect(self._toggle_action_cards)
         background_group.addHeaderWidget(self.background_gamepad_type_opt.combo_box)
 
         self.mouse_flash_duration_opt = DoubleSpinBoxSettingCard(
-            icon=FluentIcon.SPEED_HIGH, title='闪切时长（秒）',
-            content='后台模式切换键鼠输入时的前台停留时长，过小可能切换失败',
+            icon=FluentIcon.SPEED_HIGH, title='Quick Switch Duration (s)',
+            content='Foreground time when switching to keyboard/mouse; too short may fail',
             minimum=0.01, maximum=0.2, step=0.01,
         )
         background_group.addSettingCard(self.mouse_flash_duration_opt)
@@ -250,26 +250,26 @@ class SettingGameInterface(VerticalScrollInterface):
         return background_group
 
     def _get_launch_argument_group(self) -> QWidget:
-        launch_argument_group = ExpandSettingCardGroup(icon=FluentIcon.SETTING, title='启动参数')
+        launch_argument_group = ExpandSettingCardGroup(icon=FluentIcon.SETTING, title='Launch Arguments')
 
-        self.launch_argument_switch = SwitchSettingCard(icon=FluentIcon.SETTING, title='启动参数')
+        self.launch_argument_switch = SwitchSettingCard(icon=FluentIcon.SETTING, title='Launch Arguments')
         launch_argument_group.addHeaderWidget(self.launch_argument_switch.btn)
 
-        self.screen_size_opt = ComboBoxSettingCard(icon=FluentIcon.FIT_PAGE, title='窗口尺寸', options_enum=ScreenSizeEnum)
+        self.screen_size_opt = ComboBoxSettingCard(icon=FluentIcon.FIT_PAGE, title='Window Size', options_enum=ScreenSizeEnum)
         launch_argument_group.addSettingCard(self.screen_size_opt)
 
         self.full_screen_opt = ComboBoxSettingCard(icon=FluentIcon.FULL_SCREEN, title='全屏', options_enum=FullScreenEnum)
         launch_argument_group.addSettingCard(self.full_screen_opt)
 
-        self.popup_window_switch = SwitchSettingCard(icon=FluentIcon.LAYOUT, title='无边框窗口')
+        self.popup_window_switch = SwitchSettingCard(icon=FluentIcon.LAYOUT, title='Borderless Window')
         launch_argument_group.addSettingCard(self.popup_window_switch)
 
-        self.monitor_opt = ComboBoxSettingCard(icon=FluentIcon.COPY, title='显示器序号', options_enum=MonitorEnum)
+        self.monitor_opt = ComboBoxSettingCard(icon=FluentIcon.COPY, title='Monitor Number', options_enum=MonitorEnum)
         launch_argument_group.addSettingCard(self.monitor_opt)
 
         self.launch_argument_advance = TextSettingCard(
             icon=FluentIcon.COMMAND_PROMPT,
-            title='高级参数',
+            title='Advanced Arguments',
             input_placeholder='如果你不知道这是做什么的 请不要填写'
         )
         launch_argument_group.addSettingCard(self.launch_argument_advance)
@@ -287,7 +287,7 @@ class SettingGameInterface(VerticalScrollInterface):
         return key_settings_group
 
     def _get_keyboard_group(self) -> ExpandSettingCardGroup:
-        key_group = ExpandSettingCardGroup(icon=FluentIcon.GAME, title='键盘按键')
+        key_group = ExpandSettingCardGroup(icon=FluentIcon.GAME, title='Keyboard Keys')
 
         self._key_cards: dict[GameKeyAction, KeySettingCard] = {}
         for action in GameKeyAction:
@@ -298,7 +298,7 @@ class SettingGameInterface(VerticalScrollInterface):
         return key_group
 
     def _get_gamepad_group(self) -> ExpandSettingCardGroup:
-        gamepad_group = ExpandSettingCardGroup(icon=FluentIcon.GAME, title='手柄按键')
+        gamepad_group = ExpandSettingCardGroup(icon=FluentIcon.GAME, title='Gamepad Keys')
 
         gamepad_display_combo = ComboBox()
         gamepad_display_combo.set_items([GamepadTypeEnum.XBOX.value, GamepadTypeEnum.DS4.value])
@@ -306,8 +306,8 @@ class SettingGameInterface(VerticalScrollInterface):
         gamepad_group.addHeaderWidget(gamepad_display_combo)
 
         # xbox
-        self.xbox_key_press_time_opt = DoubleSpinBoxSettingCard(icon=FluentIcon.GAME, title='单次按键持续时间(秒)',
-                                                                content='自行调整，过小可能按键被吞，过大可能影响操作')
+        self.xbox_key_press_time_opt = DoubleSpinBoxSettingCard(icon=FluentIcon.GAME, title='Key Press Duration (s)',
+                                                                content='Adjust as needed: too small may drop key presses, too large may affect controls')
         gamepad_group.addSettingCard(self.xbox_key_press_time_opt)
 
         self._xbox_cards: dict[GameKeyAction, ComboBoxSettingCard] = {}
@@ -317,8 +317,8 @@ class SettingGameInterface(VerticalScrollInterface):
             self._xbox_cards[action] = card
 
         # ds4
-        self.ds4_key_press_time_opt = DoubleSpinBoxSettingCard(icon=FluentIcon.GAME, title='单次按键持续时间(秒)',
-                                                               content='自行调整，过小可能按键被吞，过大可能影响操作')
+        self.ds4_key_press_time_opt = DoubleSpinBoxSettingCard(icon=FluentIcon.GAME, title='Key Press Duration (s)',
+                                                               content='Adjust as needed: too small may drop key presses, too large may affect controls')
         gamepad_group.addSettingCard(self.ds4_key_press_time_opt)
 
         self._ds4_cards: dict[GameKeyAction, ComboBoxSettingCard] = {}
@@ -397,9 +397,9 @@ class SettingGameInterface(VerticalScrollInterface):
     def _on_overlay_theme_color_clicked(self) -> None:
         """弹调色盘选主题色，确认后写回配置并刷新 Overlay。"""
         config = OverlayConfig()
-        dialog = ColorDialog(QColor(config.hud_theme_color), '请选择 Overlay 主题色', self)
-        dialog.yesButton.setText('确定')
-        dialog.cancelButton.setText('取消')
+        dialog = ColorDialog(QColor(config.hud_theme_color), 'Choose Overlay theme color', self)
+        dialog.yesButton.setText('OK')
+        dialog.cancelButton.setText('Cancel')
         if dialog.exec():
             config.hud_theme_color = dialog.color.name()
             self.overlay_theme_color_card.button.setText(config.hud_theme_color)
@@ -433,8 +433,8 @@ class SettingGameInterface(VerticalScrollInterface):
             self.background_mode_switch.setValue(False, emit_signal=False)
             self.ctx.game_config.background_mode = False
             InfoBar.warning(
-                title='后台模式不可用',
-                content='未检测到 vgamepad / ViGEmBus，请先安装虚拟手柄驱动',
+                title='Background mode unavailable',
+                content='vgamepad / ViGEmBus not detected, please install the virtual gamepad driver first',
                 parent=self, duration=5000,
             )
 

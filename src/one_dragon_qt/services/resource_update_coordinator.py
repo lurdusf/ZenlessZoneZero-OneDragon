@@ -59,7 +59,7 @@ class _ResourceUpdateCheckRunner(QThread):
             need_update = self.resource_check.check_update()
         except Exception:
             log.error(
-                f'资源更新检查失败: {self.resource_check.check_id}',
+                f'Resource update check failed: {self.resource_check.check_id}',
                 exc_info=True,
             )
         self.checked.emit(self.resource_check.check_id, need_update)
@@ -121,7 +121,7 @@ class ResourceUpdateCoordinator(QObject):
     def _register_check(self, resource_check: _ResourceCheck) -> None:
         """注册框架内部资源检查项。"""
         if resource_check.check_id in self._resource_checks:
-            raise ValueError(f'资源更新检查重复注册: {resource_check.check_id}')
+            raise ValueError(f'Resource update check registered twice: {resource_check.check_id}')
         self._resource_checks[resource_check.check_id] = resource_check
         self._pending_updates[resource_check.check_id] = False
         self._checks_complete[resource_check.check_id] = False
@@ -222,7 +222,7 @@ class ResourceUpdateCoordinator(QObject):
                 self.ctx,
                 self.queue,
                 confirm_specs,
-                title='发现可下载资源',
+                title='Downloadable Resources Found',
                 show_remember=(
                     included_ocr_request is not None
                     and any(spec.resource_type == 'ocr' for spec in confirm_specs)
@@ -260,7 +260,7 @@ class ResourceUpdateCoordinator(QObject):
                     current_version='',
                     target_version=target_version,
                     downloader_factory=lambda: self.ctx.ocr,
-                    note='首次使用需要下载',
+                    note='Required for first use',
                 )
             )
 
@@ -271,7 +271,7 @@ class ResourceUpdateCoordinator(QObject):
                 resource_specs = resource_check.build_specs()
             except Exception:
                 log.error(
-                    f'构造资源下载项失败: {check_id}',
+                    f'Failed to build resource download item: {check_id}',
                     exc_info=True,
                 )
                 resource_specs = []
@@ -406,7 +406,7 @@ class ResourceUpdateCoordinator(QObject):
                 title='启动器',
                 current_version=current,
                 target_version=target,
-                note='启动器更新',
+                note='Launcher update',
                 downloader_factory=lambda: ZipDownloader(launcher_param),
                 after_download=lambda success: self._after_launcher_download(
                     launcher_type,
@@ -425,7 +425,7 @@ class ResourceUpdateCoordinator(QObject):
                 ResourceDownloadSpec(
                     resource_id=definition.config_key,
                     resource_type='model',
-                    title=f'{definition.display_name}模型',
+                    title=f'{gt(definition.display_name)} Model',
                     current_version=(
                         ''
                         if update.current_files_missing
@@ -433,9 +433,9 @@ class ResourceUpdateCoordinator(QObject):
                     ),
                     target_version=update.target_model,
                     note=(
-                        '模型文件缺失'
+                        'Model files missing'
                         if update.current_files_missing
-                        else '推荐版本更新'
+                        else 'Recommended version update'
                     ),
                     downloader_factory=(
                         lambda selected=update.download_param: ZipDownloader(

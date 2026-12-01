@@ -64,11 +64,11 @@ class AutoBattleTargetContext:
                 # 同时更新动态间隔配置，以确保非锁定时使用新频率
                 if 'interval_if_not_state' in task.dynamic_interval_config:
                     task.dynamic_interval_config['interval_if_not_state'] = target_lock_interval
-                log.info(f"已从配置加载 [目标锁定] 检测间隔: {target_lock_interval}s")
+                log.info(f"Loaded [Target Lock] detection interval from config: {target_lock_interval}s")
 
             elif task.task_id == 'abnormal_statuses' and abnormal_status_interval > 0:
                 task.interval = abnormal_status_interval
-                log.info(f"已从配置加载 [异常状态] 检测间隔: {abnormal_status_interval}s")
+                log.info(f"Loaded [Abnormal Status] detection interval from config: {abnormal_status_interval}s")
 
         # 更新当前的计时器间隔
         self._current_intervals: Dict[str, float] = {task.task_id: task.interval for task in self.tasks}
@@ -107,7 +107,7 @@ class AutoBattleTargetContext:
                     _cv_ctx, async_results = future.result(timeout=1)
                     self._handle_results(records_to_update, async_results, screenshot_time, task)
                 except Exception:
-                    log.error(f"异步检测任务失败 [task_id={task.task_id}]", exc_info=True)
+                    log.error(f"Async detection task failed [task_id={task.task_id}]", exc_info=True)
 
             # 批量提交状态更新
             if records_to_update:

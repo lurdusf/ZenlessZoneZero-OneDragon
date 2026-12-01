@@ -44,13 +44,13 @@ class Coupon(ZOperation):
         ocr_result = self.ctx.ocr.run_ocr_single_line(part)
         self.coupon_num = str_utils.get_positive_digits(ocr_result, None)
         if self.coupon_num is None:
-            log.error('未识别到家政券数量')
+            log.error('Housekeeping coupon count not recognized')
             return self.round_success(Coupon.STATUS_CONTINUE_RUN_WITH_CHARGE)
         if self.coupon_num == 0:
-            log.info('家政券数量为 0')
+            log.info('Housekeeping coupon count is 0')
             return self.round_success(Coupon.STATUS_CONTINUE_RUN_WITH_CHARGE)
 
-        log.info('家政券数量 %d', self.coupon_num)
+        log.info('Housekeeping coupon count %d', self.coupon_num)
 
         max_need_use_times = self.plan.plan_times - self.plan.run_times
 

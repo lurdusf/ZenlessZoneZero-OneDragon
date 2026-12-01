@@ -44,7 +44,7 @@ class MultiSelectionComboBoxDemo(FluentWindow):
     def __init__(self) -> None:
         """初始化演示窗口"""
         super().__init__()
-        self.setWindowTitle("MultiSelectionComboBox - Fluent Design 风格演示")
+        self.setWindowTitle("MultiSelectionComboBox - Fluent Design Style Demo")
         self.resize(600, 500)
 
         # 创建子界面
@@ -53,7 +53,7 @@ class MultiSelectionComboBoxDemo(FluentWindow):
         self.addSubInterface(
             self.demo_interface,
             FluentIcon.GAME,
-            "组件演示"
+            "Component Demo"
         )
 
         # 创建布局
@@ -62,7 +62,7 @@ class MultiSelectionComboBoxDemo(FluentWindow):
         layout.setContentsMargins(30, 30, 30, 30)
 
         # 创建主题切换按钮
-        self.theme_btn = PushButton("🌙 切换到暗色主题")
+        self.theme_btn = PushButton("🌙 Switch to Dark Theme")
         self.theme_btn.clicked.connect(self._toggle_theme)
         layout.addWidget(self.theme_btn)
 
@@ -77,29 +77,24 @@ class MultiSelectionComboBoxDemo(FluentWindow):
     def _create_demo_section(self, layout: QVBoxLayout) -> None:
         """创建组件演示区域"""
         # 标题
-        title_label = SubtitleLabel("MultiSelectionComboBox 组件演示")
+        title_label = SubtitleLabel("MultiSelectionComboBox Component Demo")
         layout.addWidget(title_label)
 
         # 说明
         info_label = BodyLabel(
-            "下方展示了两种使用方式：\n"
-            "1. 基础组件：MultiSelectionComboBox\n"
-            "2. 设置卡片：MultiSelectionComboBoxSettingCard（适用于设置界面）\n\n"
-            "选项文本长度不同（短/中/长），方便观察标签宽度计算和自动换行效果。\n"
-            "点击下拉框选择多个选项，选中的项会以标签形式显示。\n"
-            "点击标签的 ✕ 按钮可以删除该选项。"
+            'Two usages are shown below:\n1. Basic component: MultiSelectionComboBox\n2. Setting card: MultiSelectionComboBoxSettingCard (for settings pages)\n\nOption texts have different lengths (short/medium/long) to show tag width calculation and auto wrapping.\nClick the dropdown to select multiple options; selected items are shown as tags.\nClick the ✕ button on a tag to remove that option.'
         )
         info_label.setWordWrap(True)
         layout.addWidget(info_label)
 
         # 1. 基础组件（固定宽度）
-        basic_title = StrongBodyLabel("1. 基础组件（固定宽度 400px）")
+        basic_title = StrongBodyLabel("1. Basic component (fixed width 400px)")
         layout.addWidget(basic_title)
 
         self.combo_box = MultiSelectionComboBox(
             fixed_width=400  # 固定宽度
         )
-        self.combo_box.set_placeholder_text("选择模式...")
+        self.combo_box.set_placeholder_text("Select mode...")
 
         # 从枚举获取所有 ConfigItem
         items = [mode.value for mode in ModeEnum]
@@ -109,20 +104,20 @@ class MultiSelectionComboBoxDemo(FluentWindow):
         layout.addWidget(self.combo_box)
 
         # 显示当前选中的值
-        self.result_label = CaptionLabel("当前选中: 无")
+        self.result_label = CaptionLabel("Selected: none")
         layout.addWidget(self.result_label)
 
         # 2. SettingCard（使用 min/max_width，在 setting card 可用宽度内自适应）
-        card_title = StrongBodyLabel("2. 设置卡片 (SettingCard, min=200px, max=自动计算)")
+        card_title = StrongBodyLabel("2. Setting card (SettingCard, min=200px, max=auto)")
         layout.addWidget(card_title)
 
         self.setting_card = MultiSelectionComboBoxSettingCard(
             icon=FluentIcon.GAME,
-            title="模式选择",
-            content="选择运行模式",
+            title="Mode Selection",
+            content="Select run mode",
             options_enum=ModeEnum
         )
-        self.setting_card.value_changed.connect(lambda v: print(f"SettingCard 选中: {v}"))
+        self.setting_card.value_changed.connect(lambda v: print(f"SettingCard selected: {v}"))
         layout.addWidget(self.setting_card)
 
     def _toggle_theme(self) -> None:
@@ -135,16 +130,16 @@ class MultiSelectionComboBoxDemo(FluentWindow):
     def _update_theme_btn(self) -> None:
         """更新主题按钮文本"""
         if qconfig.theme == Theme.LIGHT:
-            self.theme_btn.setText("🌙 切换到暗色主题")
+            self.theme_btn.setText("🌙 Switch to Dark Theme")
         else:
-            self.theme_btn.setText("☀️ 切换到亮色主题")
+            self.theme_btn.setText("☀️ Switch to Light Theme")
 
     def _on_selection_changed(self, values: list) -> None:
         """当选择改变时更新显示"""
         if values:
-            self.result_label.setText(f"✅ 当前选中 ({len(values)}项): {', '.join(str(v) for v in values)}")
+            self.result_label.setText(f"✅ Selected ({len(values)} items): {', '.join(str(v) for v in values)}")
         else:
-            self.result_label.setText("❌ 当前选中: 无")
+            self.result_label.setText("❌ Selected: none")
 
 
 def main() -> None:

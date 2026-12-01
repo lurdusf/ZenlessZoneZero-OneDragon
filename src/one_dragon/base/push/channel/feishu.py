@@ -28,7 +28,7 @@ class FeiShu(PushChannel):
         config_schema = [
             PushChannelConfigField(
                 var_suffix="CHANNEL",
-                title="服务类型",
+                title="Service Type",
                 icon="APPLICATION",
                 field_type=FieldTypeEnum.COMBO,
                 options=["飞书", "Lark"],
@@ -37,33 +37,33 @@ class FeiShu(PushChannel):
             ),
             PushChannelConfigField(
                 var_suffix="KEY",
-                title="Webhook地址后缀",
+                title="Webhook URL Suffix",
                 icon="CERTIFICATE",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="请输入飞书机器人的Webhook地址后缀",
+                placeholder="Enter the Feishu bot Webhook URL suffix",
                 required=True
             ),
             PushChannelConfigField(
                 var_suffix="BOT_SECRET",
-                title="机器人签名校验密钥",
+                title="Bot Signature Verification Key",
                 icon="CERTIFICATE",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="创建机器人时勾选签名校验显示的密钥",
+                placeholder="The key shown when signature verification is enabled while creating the bot",
             ),
             PushChannelConfigField(
                 var_suffix="APPID",
-                title="自建应用 App ID",
+                title="Custom App App ID",
                 icon="APPLICATION",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="非必填，填写则用于发送图片",
+                placeholder="Optional, used for sending images if filled in",
                 required=False
             ),
             PushChannelConfigField(
                 var_suffix="APPSECRET",
-                title="自建应用 Secret",
+                title="Custom App Secret",
                 icon="VPN",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="非必填，填写则用于发送图片",
+                placeholder="Optional, used for sending images if filled in",
                 required=False
             )
         ]
@@ -115,7 +115,7 @@ class FeiShu(PushChannel):
             if image is not None and len(app_id) > 0 and len(app_secret) > 0:
                 image_key = self._upload_image(image, app_id, app_secret, base_url)
                 if image_key is None:
-                    return False, "图片上传失败"
+                    return False, "Image upload failed"
 
             # 构建消息内容
             if image_key:
@@ -160,10 +160,10 @@ class FeiShu(PushChannel):
             if result.get("StatusCode") == 0 or result.get("code") == 0:
                 return True, "推送成功"
             else:
-                return False, f"推送失败: {result}"
+                return False, f"Notification failed: {result}"
 
         except Exception as e:
-            return False, f"飞书推送异常: {str(e)}"
+            return False, f"Feishu notification error: {str(e)}"
 
     def _upload_image(self, image: MatLike, app_id: str, app_secret: str, base_url: str) -> str | None:
         """
@@ -219,23 +219,23 @@ class FeiShu(PushChannel):
             )
 
             if image_response.status_code != 200:
-                log.error(f"飞书图片上传失败 status_code={image_response.status_code}")
+                log.error(f"Feishu image upload failed status_code={image_response.status_code}")
                 return None
 
             response_json = image_response.json()
             if response_json.get('code', 1) != 0:
-                log.error(f"飞书图片上传失败 {response_json}")
+                log.error(f"Feishu image upload failed {response_json}")
                 return None
 
             image_key = response_json.get('data', {}).get('image_key')
             if image_key is None:
-                log.error(f"飞书图片上传失败 无法获取image_key {response_json}")
+                log.error(f"Feishu image upload failed, cannot get image_key {response_json}")
                 return None
 
             return image_key
 
         except Exception:
-            log.error("飞书图片上传异常", exc_info=True)
+            log.error("Feishu image upload error", exc_info=True)
             return None
 
     def validate_config(self, config: dict[str, str]) -> tuple[bool, str]:
@@ -252,9 +252,9 @@ class FeiShu(PushChannel):
         channel = config.get('CHANNEL', '')
 
         if len(key) == 0:
-            return False, "密钥不能为空"
+            return False, "Key cannot be empty"
 
         if len(channel) == 0:
-            return False, "服务类型不能为空"
+            return False, "Service type cannot be empty"
 
-        return True, "配置验证通过"
+        return True, "Config validation passed"

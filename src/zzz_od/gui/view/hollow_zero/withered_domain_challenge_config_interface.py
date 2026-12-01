@@ -94,7 +94,7 @@ class WitheredDomainChallengeConfigInterface(VerticalScrollInterface):
         self.error_message.setTextColor(FluentThemeColor.RED.value)
         widget.add_widget(self.error_message)
 
-        self.name_opt = TextSettingCard(icon=FluentIcon.GAME, title='配置名称', content='默认配置复制后可修改')
+        self.name_opt = TextSettingCard(icon=FluentIcon.GAME, title='配置名称', content='Copy the default config to make changes')
         self.name_opt.value_changed.connect(self._on_name_changed)
         widget.add_widget(self.name_opt)
 
@@ -105,11 +105,11 @@ class WitheredDomainChallengeConfigInterface(VerticalScrollInterface):
             self.agent_btn_list.append(agent_btn)
 
         self.agents_opt = MultiPushSettingCard(btn_list=self.agent_btn_list, icon=FluentIcon.PEOPLE,
-                                               title='目标配队', content='按照自动战斗配置 选择角色位置')
+                                               title='Target Team', content='Choose character slots according to the Auto Battle config')
         widget.add_widget(self.agents_opt)
 
         self.buy_only_priority_opt = SwitchSettingCard(icon=FluentIcon.BROOM,
-                                                       title='仅购买优先级', content='邦布商人购买时只购买符合优先级的')
+                                                       title='Buy Priority Only', content='Only buy priority items from the Bangboo merchant')
         self.buy_only_priority_opt.value_changed.connect(self._on_buy_only_priority_changed)
         widget.add_widget(self.buy_only_priority_opt)
 
@@ -117,7 +117,7 @@ class WitheredDomainChallengeConfigInterface(VerticalScrollInterface):
         self.auto_battle_opt.value_changed.connect(self._on_auto_battle_config_changed)
         widget.add_widget(self.auto_battle_opt)
 
-        self.path_finding_opt = ComboBoxSettingCard(icon=FluentIcon.MARKET, title='寻路方式',
+        self.path_finding_opt = ComboBoxSettingCard(icon=FluentIcon.MARKET, title='Pathfinding Method',
                                                     options_enum=HollowZeroChallengePathFinding)
         self.path_finding_opt.value_changed.connect(self._on_path_finding_changed)
         widget.add_widget(self.path_finding_opt)
@@ -233,7 +233,7 @@ class WitheredDomainChallengeConfigInterface(VerticalScrollInterface):
             self._update_pathfinding_input_display()
 
         if is_sample:
-            self._update_error_message('当前为默认配置，点击复制后可修改')
+            self._update_error_message('This is the default config, copy it to make changes')
         else:
             self._update_error_message('')
 
@@ -329,8 +329,8 @@ class WitheredDomainChallengeConfigInterface(VerticalScrollInterface):
         删除
         :return:
         """
-        _title = '删除确认'
-        _content = '即将删除该配置'
+        _title = 'Confirm Delete'
+        _content = 'This config will be deleted'
         _mb = MessageBox(gt(_title), gt(_content), self)
         _mb.yesButton.setText(gt("确定"))
         _mb.cancelButton.setText(gt("取消"))

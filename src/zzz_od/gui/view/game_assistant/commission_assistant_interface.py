@@ -59,16 +59,16 @@ class CommissionAssistantRunInterface(AppRunInterface):
         left_layout.addWidget(self.help_opt)
 
         self.pause_in_background_opt = SwitchSettingCard(
-            icon=FluentIcon.GAME, title='游戏在后台时暂停'
+            icon=FluentIcon.GAME, title='Pause When Game Is in Background'
         )
         right_layout.addWidget(self.pause_in_background_opt)
 
         self.dialog_option_opt = ComboBoxSettingCard(
-            icon=FluentIcon.CHAT, title='对话选项优先级', options_enum=DialogOptionEnum,
+            icon=FluentIcon.CHAT, title='Dialog Option Priority', options_enum=DialogOptionEnum,
         )
         right_layout.addWidget(self.dialog_option_opt)
 
-        self.dialog_click_interval_opt = DoubleSpinBoxSettingCard(icon=FluentIcon.DATE_TIME, title='对话点击间隔(秒)')
+        self.dialog_click_interval_opt = DoubleSpinBoxSettingCard(icon=FluentIcon.DATE_TIME, title='Dialog Click Interval (s)')
         self.dialog_click_interval_opt.spin_box.setSingleStep(0.05)
         left_layout.addWidget(self.dialog_click_interval_opt)
 
@@ -76,20 +76,20 @@ class CommissionAssistantRunInterface(AppRunInterface):
         right_layout.addWidget(self.story_mode_opt)
 
         self.sleep_after_empty_screen_opt = DoubleSpinBoxSettingCard(
-            icon=FluentIcon.DATE_TIME, title='无内容时等待时间(秒)', content='当画面检测不到任何内容时, 开启下一轮检测的等待时间')
+            icon=FluentIcon.DATE_TIME, title='Idle Wait Time (s)', content='Wait time before the next detection round when nothing is detected on screen')
         self.sleep_after_empty_screen_opt.spin_box.setSingleStep(0.5)
         left_layout.addWidget(self.sleep_after_empty_screen_opt)
 
-        self.dodge_config_opt = ComboBoxSettingCard(icon=FluentIcon.GAME, title='自动闪避')
+        self.dodge_config_opt = ComboBoxSettingCard(icon=FluentIcon.GAME, title='Auto Dodge')
         left_layout.addWidget(self.dodge_config_opt)
 
-        self.dodge_switch_opt = KeySettingCard(icon=FluentIcon.GAME, title='自动闪避开关', content='按键后，进入/退出自动闪避')
+        self.dodge_switch_opt = KeySettingCard(icon=FluentIcon.GAME, title='Auto Dodge Toggle', content='Press to enter/exit Auto Dodge')
         right_layout.addWidget(self.dodge_switch_opt)
 
         self.auto_battle_opt = ComboBoxSettingCard(icon=FluentIcon.GAME, title='自动战斗')
         left_layout.addWidget(self.auto_battle_opt)
 
-        self.auto_battle_switch_opt = KeySettingCard(icon=FluentIcon.GAME, title='自动战斗开关', content='按键后，进入/退出自动战斗')
+        self.auto_battle_switch_opt = KeySettingCard(icon=FluentIcon.GAME, title='Auto Battle Toggle', content='Press to enter/exit Auto Battle')
         right_layout.addWidget(self.auto_battle_switch_opt)
 
         return layout

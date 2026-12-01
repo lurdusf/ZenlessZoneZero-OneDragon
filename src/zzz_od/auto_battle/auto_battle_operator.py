@@ -40,7 +40,7 @@ class AutoBattleOperator(ConditionalOperator):
             read_from_merged=read_from_merged,
         )
         if not os.path.exists(original_file_path):
-            log.warning(f'自动战斗配置 {original_file_path} 不存在，回退到 {FALLBACK_TEMPLATE_NAME}')
+            log.warning(f'Auto Battle config {original_file_path} does not exist, falling back to {FALLBACK_TEMPLATE_NAME}')
             template_name = FALLBACK_TEMPLATE_NAME
 
         ConditionalOperator.__init__(
@@ -112,10 +112,10 @@ class AutoBattleOperator(ConditionalOperator):
         """
         try:
             ConditionalOperator.init(self)
-            log.info(f'自动战斗配置加载成功 {self.get_template_name()}')
+            log.info(f'Auto Battle config loaded {self.get_template_name()}')
             return True, ''
         except Exception:
-            log.error('自动战斗初始化失败 如果是共享配队文件请在群内提醒对应作者修复', exc_info=True)
+            log.error('Auto Battle initialization failed. If this is a shared team file, please ask its author in the group to fix it', exc_info=True)
             return False, '初始化失败'
 
     def get_atomic_op(self, op_def: OperationDef) -> AtomicOp:

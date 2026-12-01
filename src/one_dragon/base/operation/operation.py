@@ -261,7 +261,7 @@ class Operation(OperationBase):
             node_list.append(node)
             if node.is_start_node:
                 if start_node is not None and start_node.cn != node.cn:
-                    raise ValueError(f'存在多个起始节点 {start_node.cn} {node.cn}')
+                    raise ValueError(f'Multiple start nodes found {start_node.cn} {node.cn}')
                 start_node = node
 
             # 从方法对象上直接获取 @node_from 附加的节点信息
@@ -275,10 +275,10 @@ class Operation(OperationBase):
         for edge_desc in edge_desc_list:
             node_from = node_name_map.get(edge_desc.node_from_name)
             if node_from is None:
-                raise ValueError(f'找不到节点 {edge_desc.node_from_name}')
+                raise ValueError(f'Node not found {edge_desc.node_from_name}')
             node_to = node_name_map.get(edge_desc.node_to_name)
             if node_to is None:
-                raise ValueError(f'找不到节点 {edge_desc.node_to_name}')
+                raise ValueError(f'Node not found {edge_desc.node_to_name}')
 
             new_node = OperationEdge(
                 node_from,
@@ -328,11 +328,11 @@ class Operation(OperationBase):
             for node in node_list:
                 if op_in_map.get(node.cn, 0) == 0:
                     if start_node is not None and start_node.cn != node.cn:
-                        raise ValueError(f'存在多个起始节点 {start_node.cn} {node.cn}')
+                        raise ValueError(f'Multiple start nodes found {start_node.cn} {node.cn}')
                     start_node = node
 
         if start_node is None:
-            raise ValueError('找不到起始节点')
+            raise ValueError('Start node not found')
 
         start_node = self._add_check_game_node(start_node)
         # 初始化开始节点
@@ -376,7 +376,7 @@ class Operation(OperationBase):
             node: 节点
         """
         if node.cn in self._node_map:
-            raise ValueError(f'存在重复的节点 {node.cn}')
+            raise ValueError(f'Duplicate node {node.cn}')
         self._node_map[node.cn] = node
 
     def check_game_window(self) -> OperationRoundResult:
@@ -418,7 +418,7 @@ class Operation(OperationBase):
         try:
             self._init_before_execute()
         except Exception:
-            log.error('初始化失败', exc_info=True)
+            log.error('Initialization failed', exc_info=True)
             return self.op_fail('初始化失败')
 
         op_result: OperationResult | None = None
@@ -439,8 +439,8 @@ class Operation(OperationBase):
                 if (self._current_node is None
                         or (self._current_node is not None and not self._current_node.mute)
                 ):
-                    node_name = 'none' if self._current_node is None else self._current_node.cn
-                    from_node_name = 'none' if self._previous_node is None else self._previous_node.cn
+                    node_name = 'none' if self._current_node is None else gt(self._current_node.cn)
+                    from_node_name = 'none' if self._previous_node is None else gt(self._previous_node.cn)
                     round_result_status = 'none' if round_result is None else coalesce_gt(round_result.status, round_result.status_display, model='ui')
                     if (self._current_node is not None
                             and self._current_node.mute
@@ -448,7 +448,7 @@ class Operation(OperationBase):
                         pass
                     else:
                         arrow = f"{from_node_name} -> {node_name}" if self._previous_node is not None else node_name
-                        log.info('%s 节点 %s 返回状态 %s', self.display_name, arrow, round_result_status)
+                        log.info('%s node %s returned status %s', self.display_name, arrow, round_result_status)
                     self._emit_debug_round_trace(
                         from_node_name=from_node_name,
                         node_name=node_name,
@@ -460,13 +460,13 @@ class Operation(OperationBase):
                 round_result: OperationRoundResult = self.round_retry('异常')
                 if self.last_screenshot is not None:
                     file_name = self.save_screenshot()
-                    log.error('%s 执行出错 相关截图保存至 %s', self.display_name, file_name, exc_info=True)
+                    log.error('%s execution error, screenshot saved to %s', self.display_name, file_name, exc_info=True)
                 else:
-                    log.error('%s 执行出错', self.display_name, exc_info=True)
+                    log.error('%s execution error', self.display_name, exc_info=True)
                 self._emit_debug_timeline(
                     category="node",
                     title=self.display_name,
-                    detail=f"异常: {type(e).__name__}",
+                    detail=f"Exception: {type(e).__name__}",
                     level="ERROR",
                 )
             self._emit_debug_round_perf((time.time() - self.round_start_time) * 1000.0)
@@ -498,7 +498,7 @@ class Operation(OperationBase):
                     op_result = self.op_fail(round_result.status, round_result.data)
                     break
                 else:
-                    log.error('%s 执行返回结果错误 %s', self.display_name, op_result)
+                    log.error('%s returned an invalid result %s', self.display_name, op_result)
                     op_result = self.op_fail(round_result.status)
                     break
             else:  # 继续下一个节点
@@ -687,7 +687,7 @@ class Operation(OperationBase):
         Returns:
             str: 格式化的显示名称。
         """
-        return f'指令[ {self.op_name} ]'
+        return f'Op[ {gt(self.op_name)} ]'
 
     def after_operation_done(self, result: OperationResult):
         """处理操作完成后的处理。
@@ -697,13 +697,13 @@ class Operation(OperationBase):
         """
         self.ctx.unlisten_all_event(self)
         if result.success:
-            log.info('%s 执行成功 返回状态 %s', self.display_name, coalesce_gt(result.status, '成功', model='ui'))
+            log.info('%s succeeded, returned status %s', self.display_name, coalesce_gt(result.status, '成功', model='ui'))
         else:
-            log.error('%s 执行失败 返回状态 %s', self.display_name, coalesce_gt(result.status, '失败', model='ui'))
+            log.error('%s failed, returned status %s', self.display_name, coalesce_gt(result.status, '失败', model='ui'))
         self._emit_debug_timeline(
             category="operation",
             title=self.display_name,
-            detail=f"完成: {coalesce_gt(result.status, '成功' if result.success else '失败', model='ui')}",
+            detail=f"Done: {coalesce_gt(result.status, '成功' if result.success else '失败', model='ui')}",
             level="INFO" if result.success else "ERROR",
         )
 
@@ -1466,7 +1466,7 @@ class Operation(OperationBase):
         self._goto_screen_debounce_start_time = 0
         self._goto_screen_loading = False
         self._goto_screen_loading_start_time = 0
-        log.debug(f'当前识别画面 {current_screen_name}')
+        log.debug(f'Current recognized screen {current_screen_name}')
         if current_screen_name == screen_name:
             return self.round_success(current_screen_name, wait=success_wait, wait_round_time=success_wait_round)
 

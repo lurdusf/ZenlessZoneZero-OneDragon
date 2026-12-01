@@ -44,12 +44,12 @@ def copy_image_to_clipboard(image) -> bool:
         try:
             win32clipboard.EmptyClipboard()
             win32clipboard.SetClipboardData(win32con.CF_DIB, data)
-            log.debug('图片已复制到剪贴板')
+            log.debug('Image copied to clipboard')
             return True
         finally:
             win32clipboard.CloseClipboard()
     except Exception as e:
-        log.error('无法将图片复制到剪贴板: %s', e)
+        log.error('Cannot copy image to clipboard: %s', e)
         return False
 
 
@@ -58,7 +58,7 @@ def save_debug_image(image, file_name: Optional[str] = None, prefix: str = '', c
     if file_name is None:
         file_name = '%s_%d' % (prefix, round(time.time() * 1000))
     path = get_debug_image_path(file_name)
-    log.debug('临时图片保存 %s', path)
+    log.debug('Temporary image saved %s', path)
 
     bgr_image = cv2.cvtColor(image, cv2.COLOR_RGB2BGR)
     cv2.imwrite(path, bgr_image)

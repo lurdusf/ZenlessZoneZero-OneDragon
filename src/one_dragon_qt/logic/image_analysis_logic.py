@@ -72,7 +72,7 @@ class ImageAnalysisLogic:
         执行流水线
         """
         if self.context is None or self.context.source_image is None:
-            return None, ["请先加载图片"]
+            return None, ["Please load an image first"]
 
         # 直接调用 pipeline 的 execute，并传入 service
         self.context = self.pipeline.execute(

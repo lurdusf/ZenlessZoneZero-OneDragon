@@ -21,7 +21,7 @@ class AtomicBtnSwitchAgent(AtomicOp):
         self.ctx: AutoBattleContext = ctx
         self.agent_name: str = op_def.original_data.get('agent_name')
         if self.agent_name is None:
-            raise ValueError('未指定代理人名称 agent_name为空')
+            raise ValueError('Agent name not specified, agent_name is empty')
 
         self.pre_delay: float = op_def.pre_delay
         self.post_delay: float = op_def.post_delay

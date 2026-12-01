@@ -199,7 +199,7 @@ class WitheredDomainApp(ZApplication):
         try:
             self.ctx.withered_domain.init_before_hollow_start(self.mission_type_name, self.mission_name, self.level, self.phase)
         except Exception:
-            log.error('模型加载失败', exc_info=True)
+            log.error('Failed to load model', exc_info=True)
             return self.round_fail('模型加载失败 请重新下载模型')
         op = self._create_runner()
         return self.round_by_op_result(op.execute())

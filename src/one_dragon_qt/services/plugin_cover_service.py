@@ -107,7 +107,7 @@ class _DownloadTask(QRunnable):
             if ok:
                 temp_path.replace(self._target)
         except Exception as exc:  # noqa: BLE001 - 封面失败只是回退默认图，不影响界面
-            log.debug(f'下载插件封面失败 {self._key}: {exc}')
+            log.debug(f'Failed to download plugin cover {self._key}: {exc}')
             ok = False
         finally:
             if not ok:

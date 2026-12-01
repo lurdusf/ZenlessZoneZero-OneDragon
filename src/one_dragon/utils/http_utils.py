@@ -107,7 +107,7 @@ def download_file(
                 ) / sample_elapsed
                 if recent_speed < min_bytes_per_second:
                     raise DownloadTooSlowError(
-                        f'下载速度持续过低：{recent_speed / 1024:.0f} KB/s'
+                        f'Download speed too low for too long: {recent_speed / 1024:.0f} KB/s'
                     )
 
         if now - last_log_time >= 1:
@@ -137,7 +137,7 @@ def download_file(
 
         url = urllib.parse.urlparse(download_url)
         if url.scheme not in ('http', 'https'):
-            raise ValueError(f"不支持的下载协议：{download_url}")
+            raise ValueError(f"Unsupported download protocol: {download_url}")
 
         request = urllib.request.Request(download_url)
         # 读超时保持较短，避免网络停滞时取消请求长时间无响应。
@@ -151,7 +151,7 @@ def download_file(
                 temp_path = Path(file.name)
                 while True:
                     if progress_signal is not None and progress_signal.get('signal') == 'cancel':
-                        raise DownloadCancelledError("下载已取消")
+                        raise DownloadCancelledError("Download cancelled")
 
                     chunk = response.read(chunk_size)
                     if not chunk:
@@ -163,7 +163,7 @@ def download_file(
 
             if total_size > 0 and downloaded_bytes != total_size:
                 raise DownloadIncompleteError(
-                    f"下载不完整：{downloaded_bytes}/{total_size} bytes"
+                    f"Download incomplete: {downloaded_bytes}/{total_size} bytes"
                 )
 
             temp_path.replace(save_path)

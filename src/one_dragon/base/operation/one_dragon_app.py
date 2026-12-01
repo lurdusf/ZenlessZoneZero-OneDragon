@@ -54,7 +54,7 @@ class OneDragonApp(Application):
                 if current_instance is not None:
                     self._instance_list = [current_instance]
                 else:
-                    raise RuntimeError('未找到可以在一条龙中运行的实例')
+                    raise RuntimeError('No instance found that can run in OneDragon')
 
             self._instance_start_idx = 0
             if current_instance is not None:
@@ -97,7 +97,7 @@ class OneDragonApp(Application):
 
         self._instance_idx = next_idx
         self.ctx.switch_instance(next_instance.idx)
-        log.info('下一个实例 %s', self.ctx.one_dragon_config.current_active_instance.name)
+        log.info('Next instance %s', self.ctx.one_dragon_config.current_active_instance.name)
         return self.round_success()
 
     @node_from(from_name='切换实例配置', status='游戏路径不同')
@@ -108,7 +108,7 @@ class OneDragonApp(Application):
         if self._last_controller.is_game_window_ready:
             self._last_controller.close_game()
             return self.round_retry('检查是否关闭成功', wait=3)
-        log.info('等待游戏占用文件释放(10s)...')
+        log.info('Waiting for game to release file locks (10s)...')
         return self.round_success(wait=10)
 
     @node_from(from_name='切换实例配置')
@@ -126,7 +126,7 @@ class OneDragonApp(Application):
     @operation_node(name='切换账号重新打开游戏', screenshot_before_round=False)
     def after_close_game(self) -> OperationRoundResult:
         self.ctx.switch_instance(self._instance_list[self._instance_idx].idx)
-        log.info('下一个实例 %s', self.ctx.one_dragon_config.current_active_instance.name)
+        log.info('Next instance %s', self.ctx.one_dragon_config.current_active_instance.name)
         if self._instance_idx == self._instance_start_idx:
             return self.round_success()
         if self.op_to_enter_game is None:

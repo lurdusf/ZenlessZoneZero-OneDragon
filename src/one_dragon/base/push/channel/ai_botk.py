@@ -18,12 +18,12 @@ class AiBotK(PushChannel):
                 title="APIKEY",
                 icon="MESSAGE",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="请输入个人中心的 APIKEY",
+                placeholder="Enter the APIKEY from your personal center",
                 required=True
             ),
             PushChannelConfigField(
                 var_suffix="TYPE",
-                title="目标类型",
+                title="Target Type",
                 icon="PEOPLE",
                 field_type=FieldTypeEnum.COMBO,
                 options=["room", "contact"],
@@ -32,10 +32,10 @@ class AiBotK(PushChannel):
             ),
             PushChannelConfigField(
                 var_suffix="NAME",
-                title="目标名称",
+                title="Target Name",
                 icon="CLOUD",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="发送群名或者好友昵称，和 type 要对应",
+                placeholder="Group name or friend nickname to send to, must match type",
                 required=True
             )
         ]
@@ -103,14 +103,14 @@ class AiBotK(PushChannel):
                 if result.get("code") == 0:
                     return True, "推送成功"
                 else:
-                    return False, f"智能微秘书推送失败: {result.get('error', '未知错误')}"
+                    return False, f"Smart WeChat Secretary notification failed: {result.get('error', '未知错误')}"
             else:
-                return False, f"HTTP请求失败，状态码: {response.status_code}"
+                return False, f"HTTP request failed, status code: {response.status_code}"
 
         except requests.RequestException as e:
-            return False, f"网络请求异常: {str(e)}"
+            return False, f"Network request error: {str(e)}"
         except Exception as e:
-            return False, f"智能微秘书推送异常: {str(e)}"
+            return False, f"Smart WeChat Secretary notification error: {str(e)}"
 
     def validate_config(self, config: dict[str, str]) -> tuple[bool, str]:
         """
@@ -127,15 +127,15 @@ class AiBotK(PushChannel):
         target_name = config.get('NAME', '')
 
         if not api_key.strip():
-            return False, "APIKEY不能为空"
+            return False, "APIKEY cannot be empty"
 
         if not target_type.strip():
-            return False, "目标类型不能为空"
+            return False, "Target type cannot be empty"
 
         if target_type not in ["room", "contact"]:
-            return False, "目标类型必须是 room 或 contact"
+            return False, "Target type must be room or contact"
 
         if not target_name.strip():
-            return False, "目标名称不能为空"
+            return False, "Target name cannot be empty"
 
-        return True, "配置验证通过"
+        return True, "Config validation passed"

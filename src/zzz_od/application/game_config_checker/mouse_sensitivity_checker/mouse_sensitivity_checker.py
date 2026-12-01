@@ -59,13 +59,13 @@ class MouseSensitivityChecker(ZApplication):
 
         if angle is None:
             return self.round_fail(status='识别朝向失败')
-        log.info(f'当前识别朝向 {angle:.2f}')
+        log.info(f'Detected facing {angle:.2f}')
 
         if self.angle_check_times > 0:
             angle_diff = angle - self.last_angle
             if angle_diff > 180:
                 angle_diff -= 360
-            log.info(f'本次角度偏移 {angle_diff:.2f}')
+            log.info(f'Angle offset this round {angle_diff:.2f}')
             self.angle_diff_list.append(angle_diff)
 
         self.angle_check_times += 1
@@ -103,12 +103,12 @@ class MouseSensitivityChecker(ZApplication):
             turn_dx = self.ctx.game_config.turn_dx
             speed = abs(turn_dx * mean_diff) / self.gamepad_test_duration
             self.ctx.game_config.gamepad_turn_speed = speed
-            log.info(f'手柄转速 gamepad_turn_speed={speed:.2f} (turn_dx={turn_dx:.4f}, '
-                     f'平均角度差={mean_diff:.2f}°, 测试时长={self.gamepad_test_duration}s)')
+            log.info(f'Gamepad turn speed gamepad_turn_speed={speed:.2f} (turn_dx={turn_dx:.4f}, '
+                     f'avg angle diff={mean_diff:.2f}°, test duration={self.gamepad_test_duration}s)')
         else:
             dx = self.turn_distance / mean_diff
             self.ctx.game_config.turn_dx = dx
-            log.info(f'转向系数 turn_dx={dx:.6f}')
+            log.info(f'Turn coefficient turn_dx={dx:.6f}')
 
         return self.round_success('完成检测')
 

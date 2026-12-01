@@ -24,6 +24,6 @@ class ZStandaloneAppRunInterface(StandaloneRunInterface):
     def get_widget_at_top(self) -> QWidget:
         return HelpCard(
             url='https://one-dragon.com/zzz/zh/feat/feat_standalone_app.html',
-            title='应用运行说明',
-            content='从应用列表中选择单个功能模块独立运行，无需跑完整的一条龙流程',
+            title='About App Run',
+            content='Pick a single module from the app list and run it on its own, without the full OneDragon run',
         )

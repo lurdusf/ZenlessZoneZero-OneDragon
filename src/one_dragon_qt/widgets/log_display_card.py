@@ -194,7 +194,7 @@ class LogDisplayCard(PlainTextEdit):
             formatted_log = log_item
             
             # 1. 先处理红色错误关键字
-            error_keywords = ['失败', '错误', '异常', '警告', 'ERROR', 'WARNING', 'FAIL', 'Exception', 'Error']
+            error_keywords = ['失败', 'Error', '异常', '警告', 'ERROR', 'WARNING', 'FAIL', 'Exception', 'Error']
             for keyword in error_keywords:
                 if keyword in formatted_log:
                     formatted_log = formatted_log.replace(

@@ -80,7 +80,7 @@ def setup_chinese_font():
                 plt.close(fig)
 
                 CHINESE_FONT_AVAILABLE = True
-                print(f"已设置中文字体: {font_name}")
+                print(f"Chinese font set: {font_name}")
                 break
             except Exception:
                 continue
@@ -89,10 +89,10 @@ def setup_chinese_font():
             # 如果没有找到合适的字体，使用默认设置
             plt.rcParams['font.family'] = ['sans-serif']
             plt.rcParams['axes.unicode_minus'] = False
-            print("未找到合适的中文字体，将使用英文标题")
+            print("No suitable Chinese font found, using English titles")
 
     except Exception as e:
-        print(f"字体设置出现错误: {e}，将使用英文标题")
+        print(f"Font setup error: {e}, using English titles")
         CHINESE_FONT_AVAILABLE = False
 
 
@@ -126,46 +126,46 @@ def visualize_calculate(mini_map, results: dict):
     """
     # 创建大图，包含多个子图
     fig = plt.figure(figsize=(20, 16))
-    fig.suptitle(get_title('小地图角度检测过程可视化', 'Minimap Angle Detection Process'),
+    fig.suptitle(get_title('Minimap Angle Detection Process', 'Minimap Angle Detection Process'),
                  fontsize=16, fontweight='bold')
 
     # 1. 原始图像和预处理
     ax1 = plt.subplot(3, 4, 1)
     plt.imshow(mini_map)
-    plt.title(get_title('1. 原始小地图', '1. Original Minimap'))
+    plt.title(get_title('1. Original Minimap', '1. Original Minimap'))
     plt.axis('off')
 
     ax2 = plt.subplot(3, 4, 2)
     plt.imshow(results['original'], cmap='gray')
-    plt.title(get_title('2. 视野', '2. View Mask'))
+    plt.title(get_title('2. View Mask', '2. View Mask'))
     plt.axis('off')
 
     # 2. 极坐标变换
     ax4 = plt.subplot(3, 4, 4)
     plt.imshow(results['polar_transform'], cmap='gray')
-    plt.title(get_title('4. 极坐标变换', '4. Polar Transform'))
-    plt.xlabel(get_title('角度', 'Angle'))
-    plt.ylabel(get_title('半径', 'Radius'))
+    plt.title(get_title('4. Polar Transform', '4. Polar Transform'))
+    plt.xlabel(get_title('Angle', 'Angle'))
+    plt.ylabel(get_title('Radius', 'Radius'))
 
     # 3. 梯度检测
     ax5 = plt.subplot(3, 4, 5)
     gradient_display = np.clip(results['gradient'], -100, 100)  # 限制显示范围
     plt.imshow(gradient_display, cmap='RdBu')
-    plt.title(get_title('5. 梯度检测', '5. Gradient Detection'))
-    plt.xlabel(get_title('角度', 'Angle'))
-    plt.ylabel(get_title('半径', 'Radius'))
+    plt.title(get_title('5. Gradient Detection', '5. Gradient Detection'))
+    plt.xlabel(get_title('Angle', 'Angle'))
+    plt.ylabel(get_title('Radius', 'Radius'))
     plt.colorbar()
 
     # 4. 边界检测结果
     ax6 = plt.subplot(3, 4, 6)
     x_axis = np.arange(len(results['left_boundary']))
     plt.plot(x_axis, results['left_boundary'], 'r-',
-             label=get_title('左边界', 'Left Boundary'), linewidth=2)
+             label=get_title('Left Boundary', 'Left Boundary'), linewidth=2)
     plt.plot(x_axis, results['right_boundary'], 'b-',
-             label=get_title('右边界', 'Right Boundary'), linewidth=2)
-    plt.title(get_title('6. 边界检测结果', '6. Boundary Detection'))
-    plt.xlabel(get_title('角度索引', 'Angle Index'))
-    plt.ylabel(get_title('强度', 'Intensity'))
+             label=get_title('Right Boundary', 'Right Boundary'), linewidth=2)
+    plt.title(get_title('6. Boundary Detection', '6. Boundary Detection'))
+    plt.xlabel(get_title('Angle Index', 'Angle Index'))
+    plt.ylabel(get_title('Intensity', 'Intensity'))
     plt.legend()
     plt.grid(True, alpha=0.3)
 
@@ -173,9 +173,9 @@ def visualize_calculate(mini_map, results: dict):
     ax7 = plt.subplot(3, 4, 7)
     conv_results = results['convolution_results']
     plt.imshow(conv_results, aspect='auto', cmap='hot')
-    plt.title(get_title('7. 卷积匹配结果', '7. Convolution Results'))
-    plt.xlabel(get_title('角度索引', 'Angle Index'))
-    plt.ylabel(get_title('偏移量', 'Offset'))
+    plt.title(get_title('7. Convolution Results', '7. Convolution Results'))
+    plt.xlabel(get_title('Angle Index', 'Angle Index'))
+    plt.ylabel(get_title('Offset', 'Offset'))
     plt.colorbar()
 
     # 6. 最终结果
@@ -187,18 +187,18 @@ def visualize_calculate(mini_map, results: dict):
 
         # 标记最大值点
         max_idx = results['max_index']
-        detection_label = get_title(f'检测角度位置: {max_idx}', f'Detected Position: {max_idx}')
+        detection_label = get_title(f'Detected angle position: {max_idx}', f'Detected Position: {max_idx}')
         plt.axvline(x=max_idx, color='red', linestyle='--', linewidth=2, label=detection_label)
         plt.scatter([max_idx], [final_result[max_idx]], color='red', s=100, zorder=5)
 
     view_angle = results['view_angle']
     if CHINESE_FONT_AVAILABLE:
-        title_text = f'8. 最终结果\n角度: {view_angle}° (标准极坐标), 置信度: {results["confidence"]}'
+        title_text = f'8. Final Result\nAngle: {view_angle}° (standard polar), Confidence: {results["confidence"]}'
     else:
         title_text = f'8. Final Result\nAngle: {view_angle}° (Standard Polar), Confidence: {results["confidence"]}'
     plt.title(title_text)
-    plt.xlabel(get_title('角度索引', 'Angle Index'))
-    plt.ylabel(get_title('响应强度', 'Response'))
+    plt.xlabel(get_title('Angle Index', 'Angle Index'))
+    plt.ylabel(get_title('Response', 'Response'))
     plt.legend()
     plt.grid(True, alpha=0.3)
 
@@ -207,7 +207,7 @@ def visualize_calculate(mini_map, results: dict):
     original_with_angle = _draw_angle_on_minimap(mini_map, view_angle)
     plt.imshow(original_with_angle, cmap='gray')
     if CHINESE_FONT_AVAILABLE:
-        title_text = f'9. 检测结果\n{view_angle}° (标准极坐标)'
+        title_text = f'9. Detection Result\n{view_angle}° (standard polar)'
     else:
         title_text = f'9. Detection Result\n{view_angle}° (Standard Polar)'
     plt.title(title_text)
@@ -266,60 +266,60 @@ def visualize_calculate_sector_angle(mini_map: MatLike, results: dict):
     """
     # 创建大图，包含多个子图
     fig = plt.figure(figsize=(20, 16))
-    fig.suptitle(get_title('小地图扇形角度检测过程可视化', 'Minimap Sector Angle Detection Process'),
+    fig.suptitle(get_title('Minimap Sector Angle Detection Process', 'Minimap Sector Angle Detection Process'),
                 fontsize=16, fontweight='bold')
 
     # 1. 原始图像和预处理（与原方法相同）
     ax1 = plt.subplot(3, 4, 1)
     plt.imshow(mini_map, cmap='gray')
-    plt.title(get_title('1. 原始小地图', '1. Original Minimap'))
+    plt.title(get_title('1. Original Minimap', '1. Original Minimap'))
     plt.axis('off')
 
     ax2 = plt.subplot(3, 4, 2)
     plt.imshow(results['original'], cmap='gray')
-    plt.title(get_title('2. 视野', '2. View Mask'))
+    plt.title(get_title('2. View Mask', '2. View Mask'))
     plt.axis('off')
 
     # 2. 极坐标变换
     ax4 = plt.subplot(3, 4, 4)
     plt.imshow(results['polar_transform'], cmap='gray')
-    plt.title(get_title('4. 极坐标变换', '4. Polar Transform'))
-    plt.xlabel(get_title('角度', 'Angle'))
-    plt.ylabel(get_title('半径', 'Radius'))
+    plt.title(get_title('4. Polar Transform', '4. Polar Transform'))
+    plt.xlabel(get_title('Angle', 'Angle'))
+    plt.ylabel(get_title('Radius', 'Radius'))
 
     # 3. 梯度检测
     ax5 = plt.subplot(3, 4, 5)
     gradient_display = np.clip(results['gradient'], -100, 100)  # 限制显示范围
     plt.imshow(gradient_display, cmap='RdBu')
-    plt.title(get_title('5. 梯度检测', '5. Gradient Detection'))
-    plt.xlabel(get_title('角度', 'Angle'))
-    plt.ylabel(get_title('半径', 'Radius'))
+    plt.title(get_title('5. Gradient Detection', '5. Gradient Detection'))
+    plt.xlabel(get_title('Angle', 'Angle'))
+    plt.ylabel(get_title('Radius', 'Radius'))
     plt.colorbar()
 
     # 4. 原始边界检测结果
     ax6 = plt.subplot(3, 4, 6)
-    plt.plot(results['left_boundary'], 'r-', label=get_title('左边界', 'Left Boundary'), linewidth=2)
-    plt.plot(results['right_boundary'], 'b-', label=get_title('右边界', 'Right Boundary'), linewidth=2)
-    plt.title(get_title('6. 原始边界检测', '6. Raw Boundary Detection'))
-    plt.xlabel(get_title('角度索引', 'Angle Index'))
-    plt.ylabel(get_title('响应强度', 'Response'))
+    plt.plot(results['left_boundary'], 'r-', label=get_title('Left Boundary', 'Left Boundary'), linewidth=2)
+    plt.plot(results['right_boundary'], 'b-', label=get_title('Right Boundary', 'Right Boundary'), linewidth=2)
+    plt.title(get_title('6. Raw Boundary Detection', '6. Raw Boundary Detection'))
+    plt.xlabel(get_title('Angle Index', 'Angle Index'))
+    plt.ylabel(get_title('Response', 'Response'))
     plt.legend()
     plt.grid(True, alpha=0.3)
 
     # 5. 平滑后的边界检测结果
     ax7 = plt.subplot(3, 4, 7)
-    plt.plot(results['left_boundary_smoothed'], 'r-', label=get_title('左边界(平滑)', 'Left Boundary (Smoothed)'), linewidth=2)
-    plt.plot(results['right_boundary_smoothed'], 'b-', label=get_title('右边界(平滑)', 'Right Boundary (Smoothed)'), linewidth=2)
+    plt.plot(results['left_boundary_smoothed'], 'r-', label=get_title('Left Boundary (Smoothed)', 'Left Boundary (Smoothed)'), linewidth=2)
+    plt.plot(results['right_boundary_smoothed'], 'b-', label=get_title('Right Boundary (Smoothed)', 'Right Boundary (Smoothed)'), linewidth=2)
 
     # 标记最大值位置
     plt.axvline(x=results['left_max_index'], color='red', linestyle='--', alpha=0.7,
-               label=f"{get_title('左边界峰值', 'Left Peak')}: {results['left_angle']:.1f}°")
+               label=f"{get_title('Left Peak', 'Left Peak')}: {results['left_angle']:.1f}°")
     plt.axvline(x=results['right_max_index'], color='blue', linestyle='--', alpha=0.7,
-               label=f"{get_title('右边界峰值', 'Right Peak')}: {results['right_angle']:.1f}°")
+               label=f"{get_title('Right Peak', 'Right Peak')}: {results['right_angle']:.1f}°")
 
-    plt.title(get_title('7. 平滑边界检测', '7. Smoothed Boundary Detection'))
-    plt.xlabel(get_title('角度索引', 'Angle Index'))
-    plt.ylabel(get_title('响应强度', 'Response'))
+    plt.title(get_title('7. Smoothed Boundary Detection', '7. Smoothed Boundary Detection'))
+    plt.xlabel(get_title('Angle Index', 'Angle Index'))
+    plt.ylabel(get_title('Response', 'Response'))
     plt.legend()
     plt.grid(True, alpha=0.3)
 
@@ -363,13 +363,13 @@ def visualize_calculate_sector_angle(mini_map: MatLike, results: dict):
     # 绘制扇形区域
     plt.fill(np.concatenate([[0], sector_x, [0]]),
             np.concatenate([[0], sector_y, [0]]),
-            alpha=0.3, color='yellow', label=get_title('检测扇形', 'Detected Sector'))
+            alpha=0.3, color='yellow', label=get_title('Detected Sector', 'Detected Sector'))
 
     # 绘制边界线
     plt.plot([0, np.cos(left_rad)], [0, np.sin(left_rad)], 'r-', linewidth=3,
-            label=f"{get_title('左边界', 'Left Boundary')}: {results['left_angle']:.1f}°")
+            label=f"{get_title('Left Boundary', 'Left Boundary')}: {results['left_angle']:.1f}°")
     plt.plot([0, np.cos(right_rad)], [0, np.sin(right_rad)], 'b-', linewidth=3,
-            label=f"{get_title('右边界', 'Right Boundary')}: {results['right_angle']:.1f}°")
+            label=f"{get_title('Right Boundary', 'Right Boundary')}: {results['right_angle']:.1f}°")
 
     # 添加角度标注
     plt.text(0.7*np.cos(left_rad), 0.7*np.sin(left_rad), f"{results['left_angle']:.1f}°",
@@ -380,7 +380,7 @@ def visualize_calculate_sector_angle(mini_map: MatLike, results: dict):
     plt.xlim(-1.2, 1.2)
     plt.ylim(-1.2, 1.2)
     plt.gca().set_aspect('equal')
-    plt.title(f"{get_title('8. 扇形角度', '8. Sector Angle')}: {results['sector_angle']:.1f}°")
+    plt.title(f"{get_title('8. Sector Angle', '8. Sector Angle')}: {results['sector_angle']:.1f}°")
     plt.legend(loc='upper right', bbox_to_anchor=(1.3, 1))
     plt.grid(True, alpha=0.3)
 
@@ -391,7 +391,7 @@ def visualize_calculate_sector_angle(mini_map: MatLike, results: dict):
                                                       results['right_angle'])
     plt.imshow(original_with_sector, cmap='gray')
     if CHINESE_FONT_AVAILABLE:
-        title_text = f'9. 检测结果\n扇形角度: {results["sector_angle"]:.1f}°\n置信度: {results["confidence"]:.3f}'
+        title_text = f'9. Detection Result\nSector Angle: {results["sector_angle"]:.1f}°\nConfidence: {results["confidence"]:.3f}'
     else:
         title_text = f'9. Detection Result\nSector Angle: {results["sector_angle"]:.1f}°\nConfidence: {results["confidence"]:.3f}'
     plt.title(title_text)
@@ -405,12 +405,12 @@ def visualize_calculate_sector_angle(mini_map: MatLike, results: dict):
     colors = ['red' if confidence < 0.3 else 'orange' if confidence < 0.6 else 'green']
     bars = plt.bar(['Confidence'], [confidence], color=colors[0], alpha=0.7)
     plt.ylim(0, 1)
-    plt.ylabel(get_title('置信度', 'Confidence'))
-    plt.title(get_title('10. 检测质量', '10. Detection Quality'))
+    plt.ylabel(get_title('Confidence', 'Confidence'))
+    plt.title(get_title('10. Detection Quality', '10. Detection Quality'))
 
     # 添加置信度阈值线
-    plt.axhline(y=0.3, color='orange', linestyle='--', alpha=0.7, label=get_title('可接受阈值', 'Acceptable Threshold'))
-    plt.axhline(y=0.6, color='green', linestyle='--', alpha=0.7, label=get_title('良好阈值', 'Good Threshold'))
+    plt.axhline(y=0.3, color='orange', linestyle='--', alpha=0.7, label=get_title('Acceptable Threshold', 'Acceptable Threshold'))
+    plt.axhline(y=0.6, color='green', linestyle='--', alpha=0.7, label=get_title('Good Threshold', 'Good Threshold'))
 
     # 添加数值标签
     plt.text(0, confidence + 0.05, f'{confidence:.3f}', ha='center', va='bottom', fontweight='bold')

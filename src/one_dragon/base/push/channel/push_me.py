@@ -23,7 +23,7 @@ class PushMe(PushChannel):
                 title="KEY",
                 icon="MESSAGE",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="请输入 PushMe 的 KEY",
+                placeholder="Enter the PushMe KEY",
                 required=True
             ),
             PushChannelConfigField(
@@ -31,7 +31,7 @@ class PushMe(PushChannel):
                 title="URL",
                 icon="SEND",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="请输入 PushMe 的 URL",
+                placeholder="Enter the PushMe URL",
                 required=False
             )
         ]
@@ -91,11 +91,11 @@ class PushMe(PushChannel):
             if response.status_code == 200 and response.text == "success":
                 return True, "推送成功"
             else:
-                return False, f"推送失败：状态码 {response.status_code}，响应 {response.text}"
+                return False, f"Notification failed: status code {response.status_code}, response {response.text}"
 
         except Exception as e:
-            log.error("PushMe 推送异常", exc_info=True)
-            return False, f"PushMe 推送异常：{str(e)}"
+            log.error("PushMe notification error", exc_info=True)
+            return False, f"PushMe notification error: {str(e)}"
 
     def validate_config(self, config: dict[str, str]) -> tuple[bool, str]:
         """
@@ -110,6 +110,6 @@ class PushMe(PushChannel):
         push_key = config.get('KEY', '')
 
         if len(push_key) == 0:
-            return False, "KEY 不能为空"
+            return False, "KEY cannot be empty"
 
-        return True, "配置验证通过"
+        return True, "Config validation passed"

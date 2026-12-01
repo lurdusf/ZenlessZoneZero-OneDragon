@@ -97,7 +97,7 @@ class CvService:
         pipeline = self.load_pipeline(pipeline_name)
         if pipeline is None:
             ctx = CvPipelineContext(image, service=self, debug_mode=debug_mode, start_time=start_time, timeout=timeout)
-            ctx.error_str = f"流水线 {pipeline_name} 加载失败"
+            ctx.error_str = f"Failed to load pipeline {pipeline_name}"
             return ctx
 
         result = pipeline.execute(image, service=self, debug_mode=debug_mode, start_time=start_time, timeout=timeout)

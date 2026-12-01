@@ -34,12 +34,12 @@ _RECV_TIMEOUT_SECONDS: float = 1.0  # 单次收消息超时，用来定期检查
 
 # 平台侧常见拒绝原因，拼在错误信息后面，省得用户拿错误码去查文档
 _ERROR_HINTS: dict[int, str] = {
-    40034105: '主动消息无权限：群聊需群主在手机 QQ 的群机器人设置里打开“机器人在群内主动发言”',
-    40034100: '主动消息发送太频繁：同一接收方每分钟最多 20 条、每天最多 1000 条',
-    40054004: '机器人还没添加对方为好友，单聊需先把机器人加为好友',
-    40054013: '接收方拒收了消息：需要接收方在手机 QQ 打开该机器人资料页，开启“接收机器人推送”',
-    40054007: '消息长度超出上限',
-    40034011: 'markdown 内容无效',
+    40034105: 'No permission for proactive messages: for group chats, the group owner must enable "Bot speaks proactively in group" in the group bot settings of mobile QQ',
+    40034100: 'Proactive messages sent too often: at most 20 per minute and 1000 per day per recipient',
+    40054004: 'The bot has not added the recipient as a friend; for private chat, add the bot as a friend first',
+    40054013: 'The recipient rejected the message: they need to open the bot\'s profile in mobile QQ and enable "Receive bot notifications"',
+    40054007: 'Message exceeds length limit',
+    40034011: 'Invalid markdown content',
 }
 
 
@@ -64,33 +64,33 @@ class QQBot(PushChannel):
         config_schema = [
             PushChannelConfigField(
                 var_suffix="APP_ID",
-                title="机器人 AppID",
+                title="Bot AppID",
                 icon="APPLICATION",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="QQ 开放平台 -> 机器人 -> 开发设置 -> AppID",
+                placeholder="QQ Open Platform -> Bot -> Development Settings -> AppID",
                 required=True
             ),
             PushChannelConfigField(
                 var_suffix="CLIENT_SECRET",
-                title="机器人 AppSecret",
+                title="Bot AppSecret",
                 icon="VPN",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="QQ 开放平台 -> 机器人 -> 开发设置 -> AppSecret",
+                placeholder="QQ Open Platform -> Bot -> Development Settings -> AppSecret",
                 required=True
             ),
             PushChannelConfigField(
                 var_suffix="OPENID",
-                title="单聊 OpenID",
+                title="Private Chat OpenID",
                 icon="PEOPLE",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="点上方“绑定单聊”自动填入"
+                placeholder='Click "Bind Private Chat" above to fill in automatically'
             ),
             PushChannelConfigField(
                 var_suffix="GROUP_OPENID",
-                title="群聊 GroupOpenID",
+                title="Group Chat GroupOpenID",
                 icon="PEOPLE",
                 field_type=FieldTypeEnum.TEXT,
-                placeholder="点上方“绑定群聊”自动填入"
+                placeholder='Click "Bind Group Chat" above to fill in automatically'
             )
         ]
 
@@ -139,8 +139,8 @@ class QQBot(PushChannel):
         try:
             return self._send(config, title, content, image, proxy_url)
         except Exception as e:
-            log.error('QQ 官方机器人推送异常', exc_info=True)
-            return False, f'推送异常：{e}'
+            log.error('QQ Official Bot notification error', exc_info=True)
+            return False, f'Notification error: {e}'
 
     def validate_config(self, config: dict[str, str]) -> tuple[bool, str]:
         """
@@ -158,15 +158,15 @@ class QQBot(PushChannel):
         group_openid = config.get('GROUP_OPENID', '').strip()
 
         if len(app_id) == 0:
-            return False, "机器人 AppID 不能为空"
+            return False, "Bot AppID cannot be empty"
 
         if len(client_secret) == 0:
-            return False, "机器人 AppSecret 不能为空"
+            return False, "Bot AppSecret cannot be empty"
 
         if len(openid) == 0 and len(group_openid) == 0:
-            return False, "请先点“绑定单聊”或“绑定群聊”获取接收方 OpenID"
+            return False, 'Click "Bind Private Chat" or "Bind Group Chat" first to get the recipient OpenID'
 
-        return True, "配置验证通过"
+        return True, "Config validation passed"
 
     def _send(
         self,
@@ -179,7 +179,7 @@ class QQBot(PushChannel):
         """逐个接收目标发送消息，最后附图。单个目标失败不影响其他目标，但有接收方没收到就按失败返回，图片失败只降级为纯文本。"""
         ok, msg = self.validate_config(config)
         if not ok:
-            log.error(f"QQ 官方机器人校验失败：{msg}")
+            log.error(f"QQ Official Bot validation failed: {msg}")
             return False, msg
 
         proxies = self.get_proxy(proxy_url)
@@ -189,7 +189,7 @@ class QQBot(PushChannel):
             proxies,
         )
         if len(err) > 0:
-            log.error(f"QQ 官方机器人{err}")
+            log.error(f"QQ Official Bot {err}")
             return False, err
 
         targets = self._targets(config)
@@ -202,8 +202,8 @@ class QQBot(PushChannel):
         for target_name, base_path in targets:
             ok, err = self._send_message(base_path, payload, access_token, proxies)
             if not ok:
-                errors.append(f"{target_name}消息发送失败：{err}")
-                log.warning(f"QQ 官方机器人{target_name}消息发送失败：{err}")
+                errors.append(f"{target_name} message failed to send: {err}")
+                log.warning(f"QQ Official Bot {target_name} message failed to send: {err}")
                 continue
 
             ok_count += 1
@@ -213,14 +213,14 @@ class QQBot(PushChannel):
             ok, err = self._send_image(base_path, image, access_token, proxies)
             if not ok:
                 # 文本已经送达，图片失败只记警告，不把整次推送判为失败
-                log.warning(f"QQ 官方机器人{target_name}图片发送失败，已降级为纯文本：{err}")
+                log.warning(f"QQ Official Bot {target_name} image failed to send, fell back to plain text: {err}")
 
         if len(errors) > 0:
             # 有接收方没收到就按失败返回：只返回成功的话调用方只会提示成功，错误被吞掉
-            prefix = f"{ok_count}/{len(targets)} 个接收方推送成功；" if ok_count > 0 else ''
+            prefix = f"{ok_count}/{len(targets)} recipients notified; " if ok_count > 0 else ''
             return False, f"{prefix}{'；'.join(errors)}"
 
-        log.info(f"QQ 官方机器人推送成功，目标数：{ok_count}")
+        log.info(f"QQ Official Bot notification sent, targets: {ok_count}")
         return True, "推送成功"
 
     def _targets(self, config: dict[str, str]) -> list[tuple[str, str]]:
@@ -261,11 +261,11 @@ class QQBot(PushChannel):
                 retries=self._MAX_RETRY,
             )
             if data is None:
-                return '', f"获取 access_token 失败：{err}"
+                return '', f"Failed to get access_token: {err}"
 
             access_token = str(data.get('access_token') or '')
             if len(access_token) == 0:
-                return '', f"获取 access_token 失败：{data}"
+                return '', f"Failed to get access_token: {data}"
 
             # 解析失败按 60 秒处理，避免把异常响应缓存两小时
             expires_in = self._to_int(data.get('expires_in'), 60)
@@ -299,7 +299,7 @@ class QQBot(PushChannel):
         """发送图片消息（msg_type=7）：先分片上传换 file_info，再发富媒体消息"""
         image_io = self.image_to_bytes(image)
         if image_io is None:
-            return False, '图片转换失败'
+            return False, 'Image conversion failed'
 
         file_info, err = self._upload_image(base_path, image_io.getvalue(), access_token, proxies)
         if len(err) > 0:
@@ -341,12 +341,12 @@ class QQBot(PushChannel):
             timeout=20,
         )
         if prepared is None:
-            return '', f'上传准备失败：{err}'
+            return '', f'Upload preparation failed: {err}'
 
         upload_id = str(prepared.get('upload_id') or '')
         parts = prepared.get('parts')
         if len(upload_id) == 0 or not isinstance(parts, list):
-            return '', f'上传准备返回不完整：{prepared}'
+            return '', f'Upload preparation returned incomplete data: {prepared}'
 
         default_block_size = self._to_int(prepared.get('block_size'), 0)
         offset = 0
@@ -361,7 +361,7 @@ class QQBot(PushChannel):
 
             presigned_url = str(part.get('presigned_url') or '')
             if len(presigned_url) == 0:
-                return '', '上传准备未返回分片地址'
+                return '', 'Upload preparation did not return chunk URLs'
 
             ok, err = self._put_chunk(presigned_url, chunk, proxies)
             if not ok:
@@ -381,7 +381,7 @@ class QQBot(PushChannel):
                 timeout=20,
             )
             if len(err) > 0:
-                return '', f'分片确认失败：{err}'
+                return '', f'Chunk confirmation failed: {err}'
             offset += len(chunk)
 
         # 合并分片，取回 file_info
@@ -397,11 +397,11 @@ class QQBot(PushChannel):
             timeout=20,
         )
         if merged is None:
-            return '', f'分片合并失败：{err}'
+            return '', f'Chunk merge failed: {err}'
 
         file_info = str(merged.get('file_info') or '')
         if len(file_info) == 0:
-            return '', f'分片合并未返回 file_info：{merged}'
+            return '', f'Chunk merge did not return file_info: {merged}'
         return file_info, ''
 
     def _put_chunk(
@@ -422,18 +422,18 @@ class QQBot(PushChannel):
                     timeout=60,
                 )
             except requests.RequestException as e:
-                err = f'分片上传请求异常：{e}'
+                err = f'Chunk upload request error: {e}'
             else:
                 if response.status_code < 300:
                     return True, ''
                 detail = (response.text or '').strip() or f"HTTP {response.status_code}"
-                err = f'分片上传失败（HTTP {response.status_code}）：{detail}'
+                err = f'Chunk upload failed (HTTP {response.status_code}): {detail}'
                 if response.status_code < 500 and response.status_code not in (400, 429):
                     return False, err
 
             if attempt < self._MAX_RETRY:
                 delay = self._RETRY_DELAY * (2 ** attempt)
-                log.warning(f'QQ 官方机器人{err}，{delay:.1f} 秒后重试')
+                log.warning(f'QQ Official Bot {err}, retrying in {delay:.1f} s')
                 time.sleep(delay)
 
         return False, err
@@ -462,22 +462,22 @@ class QQBot(PushChannel):
             try:
                 response = requests.post(url, json=payload, headers=headers, proxies=proxies, timeout=timeout)
             except requests.RequestException as e:
-                err = f'请求异常：{e}'
+                err = f'Request error: {e}'
             else:
                 detail = (response.text or '').strip() or f"HTTP {response.status_code}"
                 if response.status_code < 400:
                     try:
                         data = json.loads(detail)
                     except ValueError:
-                        return None, f'响应不是 JSON 对象：{detail}'
+                        return None, f'Response is not a JSON object: {detail}'
                     if not isinstance(data, dict):
-                        return None, f'响应不是 JSON 对象：{detail}'
+                        return None, f'Response is not a JSON object: {detail}'
                     # 业务错误也会随 HTTP 200 返回
                     if not data.get('code'):
                         return data, ''
-                    return None, f"接口返回错误码 {data.get('code')}：{data.get('message') or detail}{self._error_hint(data.get('code'))}"
+                    return None, f"API returned error code {data.get('code')}: {data.get('message') or detail}{self._error_hint(data.get('code'))}"
 
-                err = f'请求失败（HTTP {response.status_code}）：{detail}'
+                err = f'Request failed (HTTP {response.status_code}): {detail}'
                 with contextlib.suppress(ValueError, AttributeError):
                     err += self._error_hint(json.loads(detail).get('code'))
                 # 400 可能携带可重试的业务码（如分片未就绪），按可重试处理
@@ -486,7 +486,7 @@ class QQBot(PushChannel):
 
             if attempt < retries:
                 delay = self._RETRY_DELAY * (2 ** attempt)
-                log.warning(f'QQ 官方机器人{err}，{delay:.1f} 秒后重试')
+                log.warning(f'QQ Official Bot {err}, retrying in {delay:.1f} s')
                 time.sleep(delay)
 
         return None, err
@@ -515,8 +515,8 @@ def bind_user_openid(
         client_secret,
         cancel_event,
         time.time() + _BIND_TIMEOUT_SECONDS,
-        auth_message='QQ 机器人鉴权失败，请检查 AppID/AppSecret，并确认已开通单聊事件权限',
-        timeout_message='绑定超时，请在 60 秒内用手机 QQ 私聊机器人发送验证码',
+        auth_message='QQ bot authentication failed, please check AppID/AppSecret and make sure private chat event permission is enabled',
+        timeout_message='Binding timed out, please send the verification code to the bot in a private chat on mobile QQ within 60 seconds',
     )
     if session is None:
         return '', err
@@ -566,8 +566,8 @@ def bind_group_openid(
         client_secret,
         cancel_event,
         time.time() + _BIND_TIMEOUT_SECONDS,
-        auth_message='QQ 机器人鉴权失败，请检查 AppID/AppSecret，并确认已开通群聊事件权限',
-        timeout_message='绑定超时，请在 60 秒内把机器人拉进群，或在群里 @机器人 发送验证码',
+        auth_message='QQ bot authentication failed, please check AppID/AppSecret and make sure group chat event permission is enabled',
+        timeout_message='Binding timed out, please add the bot to a group within 60 seconds, or @bot with the verification code in the group',
     )
     if session is None:
         return '', err
@@ -586,12 +586,12 @@ def bind_group_openid(
                 matched = verify_code in str(data.get('content') or '')
                 if len(group_openid) > 0 and matched:
                     return group_openid, ''
-                on_status('已收到群内 @机器人消息，但未获取到群 OpenID，请重试' if matched
-                          else '已收到群内 @机器人消息，但验证码不匹配，请发送当前显示的验证码')
+                on_status('Received an @bot message in the group, but failed to get the group OpenID, please retry' if matched
+                          else 'Received an @bot message in the group, but the verification code does not match, please send the code currently shown')
             elif event_type == 'GROUP_ADD_ROBOT':
                 if len(group_openid) > 0:
                     return group_openid, ''
-                on_status('已收到机器人入群事件，但未获取到群 OpenID，请重试')
+                on_status('Received the bot-joined-group event, but failed to get the group OpenID, please retry')
         return '', session.error
     finally:
         session.close()
@@ -633,7 +633,7 @@ class _GatewaySession:
     def _receive_events(self) -> Iterator[tuple[str, dict]]:
         while True:
             if self._cancel_event.is_set():
-                self.error = '已取消绑定'
+                self.error = 'Binding canceled'
                 return
             if time.time() > self._deadline:
                 self.error = self._timeout_message
@@ -644,7 +644,7 @@ class _GatewaySession:
             except websocket.WebSocketTimeoutException:
                 raw = ''
             except websocket.WebSocketConnectionClosedException:
-                self.error = 'QQ 网关连接已断开，请重试'
+                self.error = 'QQ gateway disconnected, please retry'
                 return
 
             self._heartbeat()
@@ -692,7 +692,7 @@ def _open_session(
         tuple[_GatewaySession | None, str]: 网关连接、错误信息
     """
     if len(app_id) == 0 or len(client_secret) == 0:
-        return None, '请先填写机器人 AppID 与 AppSecret'
+        return None, 'Please fill in the bot AppID and AppSecret first'
 
     # 复用渠道的取 token 逻辑，绑定与推送走同一套地址和重试；直连，不读系统代理
     proxies: dict[str, str | None] = {'http': None, 'https': None, 'all': None}
@@ -707,18 +707,18 @@ def _open_session(
     try:
         ws = websocket.create_connection(gateway_url, timeout=10)
     except websocket.WebSocketException as e:
-        return None, f'连接 QQ 网关失败：{e}'
+        return None, f'Failed to connect to QQ gateway: {e}'
 
     try:
         hello = json.loads(ws.recv())
     except (websocket.WebSocketException, ValueError) as e:
         _close_quietly(ws)
-        return None, f'连接 QQ 网关失败：{e}'
+        return None, f'Failed to connect to QQ gateway: {e}'
 
     # Hello（op=10）里带心跳间隔，别的 opcode 说明握手异常
     if hello.get('op') != 10:
         _close_quietly(ws)
-        return None, f"网关返回异常 opcode {hello.get('op')}，期望 Hello (10)"
+        return None, f"Gateway returned unexpected opcode {hello.get('op')}, expected Hello (10)"
 
     hello_data = hello.get('d') if isinstance(hello.get('d'), dict) else {}
     try:
@@ -733,11 +733,11 @@ def _open_session(
         }))
     except websocket.WebSocketException as e:
         _close_quietly(ws)
-        return None, f'连接 QQ 网关失败：{e}'
+        return None, f'Failed to connect to QQ gateway: {e}'
 
     # 握手用较长超时，之后靠短超时的收消息循环定期检查取消与发送心跳
     ws.settimeout(_RECV_TIMEOUT_SECONDS)
-    log.info('QQ 官方机器人已连接网关，等待消息事件')
+    log.info('QQ Official Bot connected to gateway, waiting for message events')
     return _GatewaySession(ws, heartbeat_ms, deadline, cancel_event, auth_message, timeout_message), ''
 
 
@@ -758,11 +758,11 @@ def _get_gateway_url(access_token: str, proxies: dict[str, str | None]) -> tuple
         )
         data = response.json()
     except (requests.RequestException, ValueError) as e:
-        return '', f'获取网关地址失败：{e}'
+        return '', f'Failed to get gateway URL: {e}'
 
     url = str(data.get('url') or '') if isinstance(data, dict) else ''
     if len(url) == 0:
-        return '', f'获取网关地址失败：{data}'
+        return '', f'Failed to get gateway URL: {data}'
     return url, ''
 
 

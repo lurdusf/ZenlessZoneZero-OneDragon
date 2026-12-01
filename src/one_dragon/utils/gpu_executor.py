@@ -57,7 +57,7 @@ def should_serialize_session(session) -> bool:
     try:
         providers = session.get_providers()
     except Exception:
-        log.warning('获取ONNX Runtime执行提供程序失败，将保守串行化执行', exc_info=True)
+        log.warning('Failed to get ONNX Runtime execution providers, falling back to conservative serial execution', exc_info=True)
         return True
     return should_serialize_providers(providers)
 

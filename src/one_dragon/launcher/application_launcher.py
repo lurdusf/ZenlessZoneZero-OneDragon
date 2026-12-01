@@ -14,7 +14,7 @@ class ApplicationLauncher(LauncherBase):
     """一条龙应用启动器基类"""
 
     def __init__(self):
-        LauncherBase.__init__(self, "一条龙 应用启动器")
+        LauncherBase.__init__(self, "OneDragon App Launcher")
         self.ctx: OneDragonContext | None = None
 
     @staticmethod
@@ -30,7 +30,7 @@ class ApplicationLauncher(LauncherBase):
         try:
             return [convert_func(item) for item in items]
         except ValueError:
-            log.error(f"无效的参数值: {value}")
+            log.error(f"Invalid argument value: {value}")
             return []
 
     def create_context(self) -> OneDragonContext:
@@ -49,7 +49,7 @@ class ApplicationLauncher(LauncherBase):
                            if any(instance.idx == idx for instance in self.ctx.one_dragon_config.instance_list)]
 
         if valid_instances:
-            log.info(f"指定运行实例: {valid_instances}")
+            log.info(f"Instances to run: {valid_instances}")
             return True
         else:
             self.ctx.one_dragon_config.clear_temp_instance_indices()
@@ -65,7 +65,7 @@ class ApplicationLauncher(LauncherBase):
         if args.instance:
             instance_indices = self.parse_comma_separated_values(args.instance, int)
             if not self.set_temp_instance_config(instance_indices):
-                log.error("未找到有效的实例")
+                log.error("No valid instance found")
                 self.ctx.after_app_shutdown()
                 sys.exit(1)
 
