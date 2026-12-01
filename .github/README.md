@@ -50,6 +50,18 @@ What is **not** changed:
 All credit for the tool goes to the original authors. Please report bugs that are not about the translation
 to the [original repository](https://github.com/OneDragon-Anything/ZenlessZoneZero-OneDragon/issues).
 
+## 📦 How to install
+
+1. Open the [latest release](https://github.com/lurdusf/ZenlessZoneZero-OneDragon/releases/latest).
+2. Download `ZenlessZoneZero-OneDragon-<version>-WithRuntime-Full.zip` (everything included, no Python needed).
+3. Extract it to a folder **without Chinese characters or spaces in the path**, e.g. `D:\OneDragon`.
+4. Run `OneDragon-RuntimeLauncher.exe`. Windows may warn that the app is unrecognised (the fork's executables
+   are not code-signed): click **More info → Run anyway**.
+5. In the game, set the language to **Simplified Chinese (简体中文)** and the resolution to **1920×1080**.
+
+The release page explains the other packages (installer, lite package, update-only packages).
+Do not download "Source code".
+
 ## 🚀 Features
 
 <div align="left">
