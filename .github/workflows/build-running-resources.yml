@@ -12,9 +12,11 @@ env:
 
 jobs:
   set-timestamp:
+    if: ${{ github.repository_owner == 'OneDragon-Anything' }}
     uses: ./.github/workflows/common-set-timestamp.yml
 
   build-running-resources:
+    if: ${{ github.repository_owner == 'OneDragon-Anything' }}
     needs: set-timestamp
     runs-on: windows-latest
     permissions:

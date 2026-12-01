@@ -8,9 +8,11 @@ on:
 
 jobs:
   set-timestamp:
+    if: ${{ github.repository_owner == 'OneDragon-Anything' }}
     uses: ./.github/workflows/common-set-timestamp.yml
 
   update-redemption-codes:
+    if: ${{ github.repository_owner == 'OneDragon-Anything' }}
     needs: set-timestamp
     runs-on: ubuntu-latest
     permissions:

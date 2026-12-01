@@ -7,6 +7,7 @@ on:
 
 jobs:
   manage-stale-issues:
+    if: ${{ github.repository_owner == 'OneDragon-Anything' }}
     runs-on: ubuntu-latest
     permissions:
       issues: write
