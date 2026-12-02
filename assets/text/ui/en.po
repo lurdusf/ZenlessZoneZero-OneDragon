@@ -11696,3 +11696,75 @@ msgstr "W-Engine EXP (音擎经验)"
 
 msgid "驱动盘经验"
 msgstr "Drive Disc EXP (驱动盘经验)"
+
+msgid "卡芙卡"
+msgstr "Kafka (卡芙卡)"
+
+msgid "卡芙卡-强化特殊技"
+msgstr "Kafka - EX Special Attack (卡芙卡-强化特殊技)"
+
+msgid "卡芙卡-支援攻击"
+msgstr "Kafka - Assist Attack (卡芙卡-支援攻击)"
+
+msgid "卡芙卡-普通攻击"
+msgstr "Kafka - Basic Attack (卡芙卡-普通攻击)"
+
+msgid "卡芙卡-终结技"
+msgstr "Kafka - Ultimate (卡芙卡-终结技)"
+
+msgid "卡芙卡-连携攻击"
+msgstr "Kafka - Chain Attack (卡芙卡-连携攻击)"
+
+msgid "卡芙卡-闪A"
+msgstr "Kafka - Dash Attack (卡芙卡-闪A)"
+
+msgid "挽昼"
+msgstr "Sunbringer (挽昼)"
+
+msgid "挽昼-强化特殊技"
+msgstr "Sunbringer - EX Special Attack (挽昼-强化特殊技)"
+
+msgid "挽昼-支援攻击"
+msgstr "Sunbringer - Assist Attack (挽昼-支援攻击)"
+
+msgid "挽昼-普通攻击"
+msgstr "Sunbringer - Basic Attack (挽昼-普通攻击)"
+
+msgid "挽昼-终结技"
+msgstr "Sunbringer - Ultimate (挽昼-终结技)"
+
+msgid "挽昼-连携攻击"
+msgstr "Sunbringer - Chain Attack (挽昼-连携攻击)"
+
+msgid "挽昼-长按普攻"
+msgstr "Sunbringer - Hold Basic Attack (挽昼-长按普攻)"
+
+msgid "挽昼-闪A"
+msgstr "Sunbringer - Dash Attack (挽昼-闪A)"
+
+msgid "燎源属性"
+msgstr "Blaze"
+
+msgid "知更鸟"
+msgstr "Robin (知更鸟)"
+
+msgid "知更鸟-大招循环"
+msgstr "Robin - Ultimate Loop (知更鸟-大招循环)"
+
+msgid "知更鸟-星耀时刻"
+msgstr "Robin - Starshine Moment (知更鸟-星耀时刻)"
+
+msgid "知更鸟-特殊技"
+msgstr "Robin - Special Attack (知更鸟-特殊技)"
+
+msgid "知更鸟-终结技"
+msgstr "Robin - Ultimate (知更鸟-终结技)"
+
+msgid "速切模板-卡芙卡"
+msgstr "Quick Swap - Kafka (速切模板-卡芙卡)"
+
+msgid "速切模板-挽昼"
+msgstr "Quick Swap - Sunbringer (速切模板-挽昼)"
+
+msgid "速切模板-知更鸟"
+msgstr "Quick Swap - Robin (速切模板-知更鸟)"
