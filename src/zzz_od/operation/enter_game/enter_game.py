@@ -69,6 +69,14 @@ class EnterGame(ZOperation):
         self.resource_download_start_time = None
         self.interact_ignore_word_list.clear()
 
+        # 登录画面（「点击进入游戏」等）不响应后台模式的 PostMessage 点击，会一直重试并反复移动鼠标。
+        # 登录时游戏刚打开、本来就在前台，因此登录期间临时用前台模式，结束后恢复后台模式。
+        self.restore_background_mode: bool = False
+        if self.ctx.controller.background_mode:
+            log.info('Logging in with foreground mode; background mode will be restored afterwards')
+            self.ctx.controller.enable_foreground_mode()
+            self.restore_background_mode = True
+
         # B服登录时采用BitBlt截图
         if self.ctx.game_account_config.game_region == GameRegionEnum.CNB.value.value:
             log.info('Bilibili login detected, using Bitblt screenshot method')
@@ -688,6 +696,10 @@ class EnterGame(ZOperation):
     # B服登录后恢复原有截图方法
     # noinspection PyUnusedLocal
     def restore_screenshot_func(self, result: OperationResult) -> None:
+        if getattr(self, 'restore_background_mode', False):
+            log.info('Login finished, restoring background mode')
+            self.ctx.controller.enable_background_mode(self.ctx.game_config.background_gamepad_type)
+            self.restore_background_mode = False
         if self.ctx.game_account_config.game_region == GameRegionEnum.CNB.value.value:
             log.info('Bilibili login finished, restoring original screenshot method: ' + self.screenshot_func)
             self.ctx.controller.screenshot_controller.init_screenshot(self.screenshot_func)
